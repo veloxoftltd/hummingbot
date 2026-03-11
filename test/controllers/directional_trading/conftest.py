@@ -231,8 +231,13 @@ def mock_market_data_provider() -> MagicMock:
 
     Use this fixture to mock market data provider behavior in controller tests.
     Configure return values as needed in individual tests.
+
+    Note: Uses spec=None to avoid import errors when hummingbot isn't fully compiled.
+    The actual MarketDataProvider spec will be used once tests are implemented.
     """
-    from hummingbot.data_feed.market_data_provider import MarketDataProvider
-    mock_provider = MagicMock(spec=MarketDataProvider)
+    # Avoid importing hummingbot modules that require Cython compilation
+    # Tests using this fixture will skip in WAVE 0 anyway
+    mock_provider = MagicMock()
     mock_provider.time = MagicMock(return_value=1704067200)  # 2024-01-01 00:00:00 UTC
+    mock_provider.get_candles_df = MagicMock(return_value=None)
     return mock_provider
