@@ -50,14 +50,15 @@ Plans:
   4. Portfolio enforces 20% max drawdown limit with automatic position reduction
   5. Trailing stop loss adjusts dynamically based on volatility (ATR-based)
   6. Real-time dashboard shows daily PnL, current drawdown, and trade count
-**Plans**: 5 plans in 4 waves
+**Plans**: 6 plans in 5 waves
 
 Plans:
 - [ ] 02-00-PLAN.md — Wave 0: TDD test stubs for all risk modules
 - [ ] 02-01-PLAN.md — Wave 1: ATR barriers (stop loss, take profit, trailing stop)
 - [ ] 02-02-PLAN.md — Wave 1: Kelly Criterion position sizing with MTF stacking
 - [ ] 02-03-PLAN.md — Wave 2: DrawdownMonitor state machine
-- [ ] 02-04-PLAN.md — Wave 3: Controller integration and real-time dashboard
+- [ ] 02-04-PLAN.md — Wave 4: Controller config and risk component initialization
+- [ ] 02-05-PLAN.md — Wave 5: Controller integration and real-time dashboard
 
 ### Phase 3: Validation Framework
 **Goal**: Strategies proven robust through out-of-sample testing, not curve-fitted
@@ -111,7 +112,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Signal Optimization | 5/5 | Complete   | 2026-03-11 |
-| 2. Risk Management | 0/5 | Not started | - |
+| 2. Risk Management | 0/6 | Not started | - |
 | 3. Validation Framework | 0/TBD | Not started | - |
 | 4. Live Deployment | 0/TBD | Not started | - |
 | 5. Strategy Diversification | 0/TBD | Not started | - |
