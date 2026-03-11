@@ -392,3 +392,25 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
 
         # Full DataFrame for backtesting
         self.processed_data["features"] = df
+
+        # ============ ATR BARRIERS (RISK-01, RISK-02, RISK-05) ============
+        barriers = calculate_atr_barriers(df, self.atr_barrier_config)
+        if barriers is not None:
+            self.processed_data["stop_loss"] = barriers["stop_loss"]
+            self.processed_data["take_profit"] = barriers["take_profit"]
+            self.processed_data["trailing_stop"] = barriers["trailing_stop"]
+            self.processed_data["atr"] = barriers["atr"]
+        else:
+            # Insufficient data for ATR, use conservative defaults
+            self.processed_data["stop_loss"] = Decimal("0.02")  # 2%
+            self.processed_data["take_profit"] = Decimal("0.04")  # 4%
+            self.processed_data["trailing_stop"] = None
+            self.processed_data["atr"] = None
+
+        # ============ KELLY POSITION SIZING (RISK-03) ============
+        # Stack Kelly with MTF multiplier from Phase 1
+        mtf_multiplier = self.processed_data.get("position_size_multiplier", 1.0)
+        self.processed_data["kelly_position_fraction"] = self.kelly_position_fraction
+        self.processed_data["adjusted_position_multiplier"] = (
+            self.kelly_position_fraction * mtf_multiplier
+        )
