@@ -414,3 +414,48 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
         self.processed_data["adjusted_position_multiplier"] = (
             self.kelly_position_fraction * mtf_multiplier
         )
+
+    def format_status(self) -> str:
+        """Display risk management dashboard.
+
+        Shows per user decision:
+        - Health indicator (green/yellow/red)
+        - Current drawdown percentage
+        - Peak equity
+        - Daily PnL
+        - Trade count today
+        """
+        lines = []
+
+        # Health indicator based on drawdown state
+        state = self.drawdown_monitor.state
+        if state == DrawdownState.TRADING:
+            health = "[GREEN] TRADING"
+        elif state == DrawdownState.WARNING:
+            health = "[YELLOW] WARNING"
+        else:
+            health = "[RED] HALTED"
+
+        lines.append(f"Portfolio Health: {health}")
+        lines.append(f"Current Drawdown: {float(self.drawdown_monitor.drawdown_pct) * 100:.2f}%")
+        lines.append(f"Peak Equity: ${float(self.drawdown_monitor.peak_equity):,.2f}")
+        lines.append(f"Daily PnL: ${float(self._daily_pnl):,.2f}")
+        lines.append(f"Trade Count (today): {self._trade_count_today}")
+
+        # Add signal info
+        signal = self.processed_data.get("signal", 0)
+        regime = self.processed_data.get("regime", 0)
+        lines.append("")
+        lines.append(f"Current Signal: {signal}")
+        lines.append(f"Market Regime: {'TRENDING' if abs(regime) > 0 else 'RANGING'}")
+
+        # Add risk parameters
+        stop_loss = self.processed_data.get("stop_loss")
+        take_profit = self.processed_data.get("take_profit")
+        if stop_loss:
+            lines.append("")
+            lines.append(f"Stop Loss: {float(stop_loss) * 100:.2f}%")
+            lines.append(f"Take Profit: {float(take_profit) * 100:.2f}%")
+            lines.append(f"Position Size: {self.processed_data.get('adjusted_position_multiplier', 0) * 100:.1f}%")
+
+        return "\n".join(lines)
