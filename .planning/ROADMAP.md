@@ -106,7 +106,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Signal Optimization | 1/5 | In Progress | - |
+| 1. Signal Optimization | 2/5 | In Progress | - |
 | 2. Risk Management | 0/TBD | Not started | - |
 | 3. Validation Framework | 0/TBD | Not started | - |
 | 4. Live Deployment | 0/TBD | Not started | - |
