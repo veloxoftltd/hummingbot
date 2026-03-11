@@ -16,11 +16,11 @@ Requirements for profitable trading system. Each maps to roadmap phases.
 
 ### Risk Management
 
-- [ ] **RISK-01**: Bot enforces stop loss on all positions (1-2% max loss per trade)
-- [ ] **RISK-02**: Bot sets take profit with minimum 2:1 risk-reward ratio
+- [x] **RISK-01**: Bot enforces stop loss on all positions (1-2% max loss per trade)
+- [x] **RISK-02**: Bot sets take profit with minimum 2:1 risk-reward ratio
 - [ ] **RISK-03**: Bot uses adaptive position sizing (Kelly Criterion or Half Kelly)
 - [ ] **RISK-04**: Portfolio enforces max drawdown limit (20% for aggressive)
-- [ ] **RISK-05**: Bot implements trailing stop loss (volatility-adjusted)
+- [x] **RISK-05**: Bot implements trailing stop loss (volatility-adjusted)
 - [ ] **RISK-06**: Real-time monitoring shows daily PnL, drawdown, and trade count
 
 ### Validation
@@ -83,11 +83,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SIG-02 | Phase 1 | **Complete** |
 | SIG-03 | Phase 1 | Complete |
 | SIG-04 | Phase 1 | **Complete** |
-| RISK-01 | Phase 2 | Pending |
-| RISK-02 | Phase 2 | Pending |
+| RISK-01 | Phase 2 | **Complete** |
+| RISK-02 | Phase 2 | **Complete** |
 | RISK-03 | Phase 2 | Pending |
 | RISK-04 | Phase 2 | Pending |
-| RISK-05 | Phase 2 | Pending |
+| RISK-05 | Phase 2 | **Complete** |
 | RISK-06 | Phase 2 | Pending |
 | VAL-01 | Phase 3 | Pending |
 | VAL-02 | Phase 3 | Pending |
@@ -109,4 +109,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-11*
-*Last updated: 2026-03-11 after Plan 01-03*
+*Last updated: 2026-03-11 after Plan 02-01*

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 02-00-PLAN.md
-last_updated: "2026-03-11T16:25:00Z"
-last_activity: 2026-03-11 — Completed 02-00-PLAN.md (TDD Test Stubs)
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-03-11T16:24:52Z"
+last_activity: 2026-03-11 — Completed 02-01-PLAN.md (ATR Barriers)
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 11
-  completed_plans: 6
-  percent: 55
+  completed_plans: 7
+  percent: 64
 ---
 
 # Project State
@@ -26,28 +26,28 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 2 of 5 (Risk Management)
-Plan: 1 of 6 (02-00-PLAN.md completed)
+Plan: 2 of 6 (02-01-PLAN.md completed)
 Status: In progress
-Last activity: 2026-03-11 — Completed 02-00-PLAN.md (TDD Test Stubs)
+Last activity: 2026-03-11 — Completed 02-01-PLAN.md (ATR Barriers)
 
-Progress: [█████░░░░░] 55%
+Progress: [██████░░░░] 64%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 10.3 min
-- Total execution time: 1.0 hours
+- Total plans completed: 7
+- Average duration: 9.7 min
+- Total execution time: 1.1 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Signal Optimization | 5 | 57 min | 11.4 min |
-| 2. Risk Management | 1 | 5 min | 5 min |
+| 2. Risk Management | 2 | 11 min | 5.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (6 min), 01-02 (18 min), 01-03 (12 min), 01-04 (15 min), 02-00 (5 min)
+- Last 5 plans: 01-02 (18 min), 01-03 (12 min), 01-04 (15 min), 02-00 (5 min), 02-01 (6 min)
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - Ranging markets skip entirely (signal=0) rather than mean-reversion
 - Vectorized signal computation required for backtesting - backtester passes full candle history
 - Validation checks use conservative thresholds (50% win rate, 1.0 profit factor)
+- ATR period 14 (industry standard) for barrier calculations
+- Return None for edge cases (insufficient data, NaN) vs raising exceptions
+- risk_utils package pattern for modular risk management utilities
 
 ### Pending Todos
 
@@ -94,6 +97,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T16:25:00Z
-Stopped at: Completed 02-00-PLAN.md
-Resume file: .planning/phases/02-risk-management/02-01-PLAN.md
+Last session: 2026-03-11T16:24:52Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: .planning/phases/02-risk-management/02-02-PLAN.md
