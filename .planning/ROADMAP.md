@@ -53,7 +53,7 @@ Plans:
 **Plans**: 6 plans in 5 waves
 
 Plans:
-- [ ] 02-00-PLAN.md — Wave 0: TDD test stubs for all risk modules
+- [x] 02-00-PLAN.md — Wave 0: TDD test stubs for all risk modules
 - [ ] 02-01-PLAN.md — Wave 1: ATR barriers (stop loss, take profit, trailing stop)
 - [ ] 02-02-PLAN.md — Wave 1: Kelly Criterion position sizing with MTF stacking
 - [ ] 02-03-PLAN.md — Wave 2: DrawdownMonitor state machine
@@ -112,7 +112,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Signal Optimization | 5/5 | Complete   | 2026-03-11 |
-| 2. Risk Management | 0/6 | Not started | - |
+| 2. Risk Management | 1/6 | In progress | - |
 | 3. Validation Framework | 0/TBD | Not started | - |
 | 4. Live Deployment | 0/TBD | Not started | - |
 | 5. Strategy Diversification | 0/TBD | Not started | - |
