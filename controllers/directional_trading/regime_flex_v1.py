@@ -221,6 +221,33 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
             ]
         super().__init__(config, *args, **kwargs)
 
+        # Initialize risk management components (Phase 2)
+        self.drawdown_monitor = DrawdownMonitor(
+            alert_threshold=config.drawdown_alert_threshold,
+            halt_threshold=config.drawdown_halt_threshold,
+            resume_threshold=config.drawdown_resume_threshold,
+        )
+
+        # ATR barrier config (used in update_processed_data)
+        self.atr_barrier_config = ATRBarrierConfig(
+            atr_length=config.atr_barrier_length,
+            stop_loss_atr_mult=config.stop_loss_atr_mult,
+            take_profit_rr_ratio=config.take_profit_rr_ratio,
+            trailing_delta_atr_mult=config.trailing_delta_atr_mult,
+        )
+
+        # Calculate Kelly fraction once (doesn't change during session)
+        self.kelly_position_fraction = calculate_half_kelly(
+            win_rate=config.kelly_win_rate,
+            reward_risk_ratio=config.kelly_rr_ratio,
+            kelly_fraction=config.kelly_fraction,
+        )
+
+        # Dashboard metrics (reset daily in live trading)
+        self._daily_pnl = Decimal("0")
+        self._trade_count_today = 0
+        self._last_trade_date = None
+
     async def update_processed_data(self):
         """Update processed data with VECTORIZED signal computation.
 
