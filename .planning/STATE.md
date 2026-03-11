@@ -26,18 +26,18 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 3 of 5 (Validation Framework)
-Plan: 1 of 4 (03-00-PLAN.md completed)
+Plan: 2 of 4 (03-01-PLAN.md completed)
 Status: In progress
-Last activity: 2026-03-11 — Completed 03-00-PLAN.md (TDD Test Stubs)
+Last activity: 2026-03-11 — Completed 03-01-PLAN.md (Walk-Forward Validator)
 
-Progress: [████████░░] 80%
+Progress: [█████████░] 87%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12
-- Average duration: 7.6 min
-- Total execution time: 1.4 hours
+- Total plans completed: 13
+- Average duration: 7.3 min
+- Total execution time: 1.5 hours
 
 **By Phase:**
 
@@ -45,11 +45,11 @@ Progress: [████████░░] 80%
 |-------|-------|-------|----------|
 | 1. Signal Optimization | 5 | 57 min | 11.4 min |
 | 2. Risk Management | 6 | 27 min | 4.5 min |
-| 3. Validation Framework | 1 | 3 min | 3 min |
+| 3. Validation Framework | 2 | 7 min | 3.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (3 min), 02-03 (3 min), 02-04 (5 min), 02-05 (5 min), 03-00 (3 min)
-- Trend: Fast execution (TDD RED phase stubs)
+- Last 5 plans: 02-03 (3 min), 02-04 (5 min), 02-05 (5 min), 03-00 (3 min), 03-01 (4 min)
+- Trend: Fast execution (TDD implementation)
 
 *Updated after each plan completion*
 
@@ -88,6 +88,8 @@ Recent decisions affecting current work:
 - format_status() follows Hummingbot pattern for controller dashboards
 - Conservative defaults (2%/4%) when ATR data insufficient
 - Controller tests skip when Cython extensions not compiled
+- Lazy load BacktestingEngineBase to avoid circular imports
+- Combine validate_days + test_days into single OOS period per research
 
 ### Pending Todos
 
@@ -109,6 +111,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T20:14:19Z
-Stopped at: Completed 03-00-PLAN.md (TDD Test Stubs)
-Resume file: .planning/phases/03-validation-framework/03-01-PLAN.md
+Last session: 2026-03-11T20:16:16Z
+Stopped at: Completed 03-01-PLAN.md (Walk-Forward Validator)
+Resume file: .planning/phases/03-validation-framework/03-02-PLAN.md
