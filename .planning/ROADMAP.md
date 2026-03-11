@@ -13,7 +13,7 @@ Transform the existing RegimeFlexV1 bots from zero trade execution to consistent
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Signal Optimization** - Fix zero-trade problem with multi-indicator confluence and multi-timeframe confirmation (completed 2026-03-11)
-- [ ] **Phase 2: Risk Management** - Implement trailing stops, adaptive position sizing, and portfolio drawdown limits
+- [x] **Phase 2: Risk Management** - Implement trailing stops, adaptive position sizing, and portfolio drawdown limits (completed 2026-03-11)
 - [ ] **Phase 3: Validation Framework** - Walk-forward optimization and out-of-sample testing to prevent curve-fitting
 - [ ] **Phase 4: Live Deployment** - Deploy on testnet with small capital to validate real-world performance
 - [ ] **Phase 5: Strategy Diversification** - Add regime-specific strategies (grid trading, funding arbitrage)
@@ -58,7 +58,7 @@ Plans:
 - [x] 02-02-PLAN.md — Wave 1: Kelly Criterion position sizing with MTF stacking
 - [x] 02-03-PLAN.md — Wave 2: DrawdownMonitor state machine
 - [x] 02-04-PLAN.md — Wave 4: Controller config and risk component initialization
-- [ ] 02-05-PLAN.md — Wave 5: Controller integration and real-time dashboard
+- [x] 02-05-PLAN.md — Wave 5: Controller integration and real-time dashboard
 
 ### Phase 3: Validation Framework
 **Goal**: Strategies proven robust through out-of-sample testing, not curve-fitted
@@ -112,7 +112,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Signal Optimization | 5/5 | Complete   | 2026-03-11 |
-| 2. Risk Management | 5/6 | In progress | - |
+| 2. Risk Management | 6/6 | Complete | 2026-03-11 |
 | 3. Validation Framework | 0/TBD | Not started | - |
 | 4. Live Deployment | 0/TBD | Not started | - |
 | 5. Strategy Diversification | 0/TBD | Not started | - |
