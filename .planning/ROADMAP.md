@@ -1,0 +1,109 @@
+# Roadmap: Profitable Crypto Trading Bots
+
+## Overview
+
+Transform the existing RegimeFlexV1 bots from zero trade execution to consistent profitability through five phases: optimizing signals with proven multi-indicator confluence, implementing robust risk management, validating with walk-forward testing to prevent overfitting, deploying with small capital on testnet, and diversifying with regime-specific strategies. Each phase delivers observable improvements that compound toward the core goal: bots that execute profitable trades.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Signal Optimization** - Fix zero-trade problem with multi-indicator confluence and multi-timeframe confirmation
+- [ ] **Phase 2: Risk Management** - Implement trailing stops, adaptive position sizing, and portfolio drawdown limits
+- [ ] **Phase 3: Validation Framework** - Walk-forward optimization and out-of-sample testing to prevent curve-fitting
+- [ ] **Phase 4: Live Deployment** - Deploy on testnet with small capital to validate real-world performance
+- [ ] **Phase 5: Strategy Diversification** - Add regime-specific strategies (grid trading, funding arbitrage)
+
+## Phase Details
+
+### Phase 1: Signal Optimization
+**Goal**: RegimeFlexV1 bots generate profitable trade signals in current market conditions
+**Depends on**: Nothing (first phase)
+**Requirements**: SIG-01, SIG-02, SIG-03, SIG-04, STRAT-01, STRAT-02
+**Success Criteria** (what must be TRUE):
+  1. Bot generates >10 trades per week per symbol (vs current 0 trades)
+  2. Backtest shows >50% win rate with 77% target from RSI+MACD+BB confluence
+  3. Backtest remains profitable after 0.1% transaction costs per trade
+  4. Multi-timeframe confirmation (1h entry + 4h trend + 1D direction) validates signals
+  5. ADX regime detection correctly switches between trending and ranging modes
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+### Phase 2: Risk Management
+**Goal**: Bots protect capital with robust position sizing and exit strategies
+**Depends on**: Phase 1
+**Requirements**: RISK-01, RISK-02, RISK-03, RISK-04, RISK-05, RISK-06
+**Success Criteria** (what must be TRUE):
+  1. Every position has stop loss enforced (1-2% max loss per trade)
+  2. Every position has take profit with minimum 2:1 risk-reward ratio
+  3. Position sizes adapt using Kelly Criterion (Half Kelly for safety)
+  4. Portfolio enforces 20% max drawdown limit with automatic position reduction
+  5. Trailing stop loss adjusts dynamically based on volatility (ATR-based)
+  6. Real-time dashboard shows daily PnL, current drawdown, and trade count
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+### Phase 3: Validation Framework
+**Goal**: Strategies proven robust through out-of-sample testing, not curve-fitted
+**Depends on**: Phase 2
+**Requirements**: VAL-01, VAL-02, VAL-03
+**Success Criteria** (what must be TRUE):
+  1. Walk-forward optimization implemented with rolling windows (70% train, 15% validate, 15% test)
+  2. Out-of-sample performance within 15% of in-sample results (not >30% degradation)
+  3. Parameter sensitivity testing shows strategy robust across reasonable threshold ranges
+  4. Backtest validation report documents all test results with clear pass/fail criteria
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+### Phase 4: Live Deployment
+**Goal**: Bots execute profitably in real market conditions on testnet
+**Depends on**: Phase 3
+**Requirements**: VAL-04, EXEC-01, EXEC-02, EXEC-03
+**Success Criteria** (what must be TRUE):
+  1. Bots run on Binance Perpetual testnet for minimum 2 weeks (50+ trades target)
+  2. Live performance within 20% of backtest expectations (accounting for slippage)
+  3. Limit orders (maker) used where possible for fee reduction (0.02% vs 0.04% taker)
+  4. Order slippage tracked and optimized to <0.1% per trade
+  5. DNS/connectivity issues resolved with no missed order executions
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+### Phase 5: Strategy Diversification
+**Goal**: Multi-strategy portfolio with regime-appropriate strategies
+**Depends on**: Phase 4
+**Requirements**: STRAT-03, STRAT-04, STRAT-05
+**Success Criteria** (what must be TRUE):
+  1. Grid trading controller deployed for ranging markets (ADX <25)
+  2. Funding rate arbitrage strategy captures market-neutral income
+  3. System automatically switches strategies based on detected market regime
+  4. Multi-strategy portfolio has allocation rules with position limits per strategy
+  5. Portfolio Sharpe ratio >1.0 with combined strategies
+**Plans**: TBD
+
+Plans:
+- [ ] TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Signal Optimization | 0/TBD | Not started | - |
+| 2. Risk Management | 0/TBD | Not started | - |
+| 3. Validation Framework | 0/TBD | Not started | - |
+| 4. Live Deployment | 0/TBD | Not started | - |
+| 5. Strategy Diversification | 0/TBD | Not started | - |
