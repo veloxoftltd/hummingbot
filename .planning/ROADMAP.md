@@ -21,19 +21,23 @@ Decimal phases appear between their surrounding integers in numeric order.
 ## Phase Details
 
 ### Phase 1: Signal Optimization
-**Goal**: RegimeFlexV1 bots generate profitable trade signals in current market conditions
+**Goal**: RegimeFlexV1 bots generate profitable trade signals using 2-of-3 indicator confluence with multi-timeframe confirmation
 **Depends on**: Nothing (first phase)
 **Requirements**: SIG-01, SIG-02, SIG-03, SIG-04, STRAT-01, STRAT-02
 **Success Criteria** (what must be TRUE):
   1. Bot generates >10 trades per week per symbol (vs current 0 trades)
   2. Backtest shows >50% win rate with 77% target from RSI+MACD+BB confluence
   3. Backtest remains profitable after 0.1% transaction costs per trade
-  4. Multi-timeframe confirmation (1h entry + 4h trend + 1D direction) validates signals
+  4. Multi-timeframe confirmation (5m entry + 1h trend + 4h direction) validates signals
   5. ADX regime detection correctly switches between trending and ranging modes
-**Plans**: TBD
+**Plans**: 5 plans in 4 waves
 
 Plans:
-- [ ] TBD
+- [ ] 01-00-PLAN.md — Wave 0: Test infrastructure (stubs for TDD)
+- [ ] 01-01-PLAN.md — Wave 1: Signal confluence module (2-of-3 RSI+MACD+BB)
+- [ ] 01-02-PLAN.md — Wave 1: Multi-timeframe soft filter (position sizing)
+- [ ] 01-03-PLAN.md — Wave 2: Enhanced RegimeFlexV1 controller integration
+- [ ] 01-04-PLAN.md — Wave 3: Backtest validation with 0.1% transaction costs
 
 ### Phase 2: Risk Management
 **Goal**: Bots protect capital with robust position sizing and exit strategies
@@ -98,11 +102,11 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Signal Optimization | 0/TBD | Not started | - |
+| 1. Signal Optimization | 0/5 | Planned | - |
 | 2. Risk Management | 0/TBD | Not started | - |
 | 3. Validation Framework | 0/TBD | Not started | - |
 | 4. Live Deployment | 0/TBD | Not started | - |
