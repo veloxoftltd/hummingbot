@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-03-11T16:31:10Z"
-last_activity: 2026-03-11 — Completed 02-02-PLAN.md (Kelly Sizer)
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-03-11T16:36:53Z"
+last_activity: 2026-03-11 — Completed 02-03-PLAN.md (Drawdown Monitor)
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 11
-  completed_plans: 8
-  percent: 73
+  completed_plans: 9
+  percent: 82
 ---
 
 # Project State
@@ -26,28 +26,28 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 2 of 5 (Risk Management)
-Plan: 3 of 6 (02-02-PLAN.md completed)
+Plan: 4 of 6 (02-03-PLAN.md completed)
 Status: In progress
-Last activity: 2026-03-11 — Completed 02-02-PLAN.md (Kelly Sizer)
+Last activity: 2026-03-11 — Completed 02-03-PLAN.md (Drawdown Monitor)
 
-Progress: [███████░░░] 73%
+Progress: [████████░░] 82%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
-- Average duration: 9.1 min
-- Total execution time: 1.2 hours
+- Total plans completed: 9
+- Average duration: 8.4 min
+- Total execution time: 1.3 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Signal Optimization | 5 | 57 min | 11.4 min |
-| 2. Risk Management | 3 | 14 min | 4.7 min |
+| 2. Risk Management | 4 | 17 min | 4.3 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (12 min), 01-04 (15 min), 02-00 (5 min), 02-01 (6 min), 02-02 (3 min)
+- Last 5 plans: 01-04 (15 min), 02-00 (5 min), 02-01 (6 min), 02-02 (3 min), 02-03 (3 min)
 - Trend: Stable (risk plans faster due to TDD stubs from 02-00)
 
 *Updated after each plan completion*
@@ -79,6 +79,9 @@ Recent decisions affecting current work:
 - Half Kelly (0.5x) as default for reduced volatility
 - No artificial bounds on Kelly > 50% (aggressive risk tolerance)
 - Negative edge returns 0 (never negative position)
+- Binary stop/go at 20% drawdown (no intermediate position reduction)
+- Resume trading at <= 10% drawdown
+- Peak equity tracking (all-time high, never decreases)
 
 ### Pending Todos
 
@@ -100,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T16:31:10Z
-Stopped at: Completed 02-02-PLAN.md
-Resume file: .planning/phases/02-risk-management/02-03-PLAN.md
+Last session: 2026-03-11T16:36:53Z
+Stopped at: Completed 02-03-PLAN.md
+Resume file: .planning/phases/02-risk-management/02-04-PLAN.md
