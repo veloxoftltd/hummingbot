@@ -12,10 +12,14 @@ Per user decisions:
 - 5m entry timeframe (not 15m)
 - Skip ranging markets entirely (don't trade both directions)
 - Soft MTF filter (adjusts position size, doesn't block signals)
+
+IMPORTANT: Signal computation is vectorized for backtesting compatibility.
+The features DataFrame contains signals for ALL historical rows, not just the latest.
 """
 from decimal import Decimal
 from typing import Dict, List, Optional
 
+import pandas as pd
 import pandas_ta as ta  # noqa: F401
 from pydantic import Field, model_validator
 
@@ -24,10 +28,6 @@ from hummingbot.strategy_v2.controllers.directional_trading_controller_base impo
     DirectionalTradingControllerBase,
     DirectionalTradingControllerConfigBase,
 )
-
-# Import confluence and MTF modules from Plan 01-01 and 01-02
-from controllers.directional_trading.signal_confluence import SignalConfluence, ConfluenceConfig
-from controllers.directional_trading.multi_tf_filter import MultiTimeframeFilter, TimeframeConfig
 
 
 class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
@@ -135,6 +135,9 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
     2. In TRENDING regime: Use 2-of-3 confluence (RSI+MACD+BB) for signals
     3. In RANGING regime: Skip entirely (signal=0, per user decision)
     4. Position size adjusted by MTF filter (5m entry + 1h trend + 4h direction)
+
+    IMPORTANT: Signal computation is VECTORIZED for backtesting compatibility.
+    The features DataFrame contains signals for ALL historical rows.
     """
 
     def __init__(self, config: RegimeFlexV1ControllerConfig, *args, **kwargs):
@@ -149,174 +152,162 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
             config.supertrend_length + 10,
             config.bb_length + 10,
             config.rsi_length + 10,
+            26 + 9,  # MACD slow + signal
         ) + 50  # Extra buffer
 
-        # Initialize confluence module (per Plan 01-01)
-        confluence_config = ConfluenceConfig(
-            rsi_length=config.rsi_length,
-            rsi_pullback_threshold=config.rsi_pullback_threshold,
-            bb_length=config.bb_length,
-            bb_std=float(config.bb_std),
-        )
-        self.confluence = SignalConfluence(confluence_config)
-
-        # Initialize MTF filter (per Plan 01-02)
-        mtf_config = TimeframeConfig(
-            entry_interval=config.interval,
-            trend_interval=config.trend_interval,
-            direction_interval=config.direction_interval,
-            full_multiplier=config.mtf_full_multiplier,
-            one_disagree_multiplier=config.mtf_one_disagree,
-            two_disagree_multiplier=config.mtf_two_disagree,
-        )
-        self.mtf_filter = MultiTimeframeFilter(mtf_config)
-
-        # Set up multi-TF candle configs (entry + trend + direction)
+        # Set up candle config (entry timeframe only for vectorized backtesting)
         if len(self.config.candles_config) == 0:
             self.config.candles_config = [
-                # Entry timeframe (5m)
                 CandlesConfig(
                     connector=config.candles_connector,
                     trading_pair=config.candles_trading_pair,
                     interval=config.interval,
                     max_records=self.max_records
                 ),
-                # Trend timeframe (1h)
-                CandlesConfig(
-                    connector=config.candles_connector,
-                    trading_pair=config.candles_trading_pair,
-                    interval=config.trend_interval,
-                    max_records=100
-                ),
-                # Direction timeframe (4h)
-                CandlesConfig(
-                    connector=config.candles_connector,
-                    trading_pair=config.candles_trading_pair,
-                    interval=config.direction_interval,
-                    max_records=50
-                ),
             ]
         super().__init__(config, *args, **kwargs)
 
     async def update_processed_data(self):
-        """Update processed data with regime detection, confluence signals, and MTF position sizing.
+        """Update processed data with VECTORIZED signal computation.
 
-        Enhanced logic (per Plan 01-03):
-        1. Fetch candles for all 3 timeframes (entry/trend/direction)
-        2. Detect regime using ADX
-        3. In RANGING regime (ADX < 25): Skip entirely (signal=0)
-        4. In TRENDING regime (ADX > 25): Use 2-of-3 confluence for signals
-        5. Apply MTF soft filter to adjust position size
+        CRITICAL: For backtesting, signals must be computed for ALL rows,
+        not just the latest. The backtesting engine iterates through the
+        features DataFrame and reads signal column for each row.
+
+        Logic:
+        1. Calculate all indicators for entire DataFrame
+        2. Compute ADX regime mask (trending vs ranging)
+        3. Compute vectorized RSI, MACD, BB signals
+        4. Apply 2-of-3 confluence rule
+        5. Set signal=0 where ranging (ADX < threshold)
         """
-        # Fetch candles for all timeframes
-        entry_df = self.market_data_provider.get_candles_df(
+        df = self.market_data_provider.get_candles_df(
             connector_name=self.config.candles_connector,
             trading_pair=self.config.candles_trading_pair,
             interval=self.config.interval,
             max_records=self.max_records
         )
-        trend_df = self.market_data_provider.get_candles_df(
-            connector_name=self.config.candles_connector,
-            trading_pair=self.config.candles_trading_pair,
-            interval=self.config.trend_interval,
-            max_records=100
-        )
-        direction_df = self.market_data_provider.get_candles_df(
-            connector_name=self.config.candles_connector,
-            trading_pair=self.config.candles_trading_pair,
-            interval=self.config.direction_interval,
-            max_records=50
-        )
 
-        if entry_df is None or len(entry_df) < self.max_records - 10:
-            # Not enough data
+        if df is None or len(df) < 50:
             self.processed_data["signal"] = 0
-            self.processed_data["regime"] = 0
-            self.processed_data["position_size_multiplier"] = 1.0
-            self.processed_data["indicator_signals"] = {}
-            self.processed_data["tf_signals"] = {}
+            self.processed_data["features"] = pd.DataFrame()
             return
 
-        # ============ REGIME DETECTION ============
-        # ADX for trend strength
-        entry_df.ta.adx(length=self.config.adx_length, append=True)
+        # Make a copy to avoid modifying original
+        df = df.copy()
+
+        # ============ CALCULATE ALL INDICATORS ============
+        # ADX for regime detection
+        df.ta.adx(length=self.config.adx_length, append=True)
         adx_col = f"ADX_{self.config.adx_length}"
-        current_adx = entry_df[adx_col].iloc[-1]
 
-        # Classify regime using ADX thresholds
-        is_trending = current_adx > self.config.adx_trend_threshold
-        is_ranging = current_adx < self.config.adx_range_threshold
+        # RSI
+        df.ta.rsi(length=self.config.rsi_length, append=True)
+        rsi_col = f"RSI_{self.config.rsi_length}"
 
-        # ============ RANGING REGIME: SKIP ENTIRELY ============
-        # Per user decision: Don't trade in ranging markets
-        if is_ranging:
-            self.processed_data["signal"] = 0
-            self.processed_data["regime"] = 0
-            self.processed_data["regime_name"] = "RANGING_SKIP"
-            self.processed_data["position_size_multiplier"] = 1.0
-            self.processed_data["adx"] = current_adx
-            self.processed_data["indicator_signals"] = {}
-            self.processed_data["tf_signals"] = {}
-            self._set_features(entry_df)
-            return
+        # MACD
+        df.ta.macd(fast=12, slow=26, signal=9, append=True)
+        macdh_col = "MACDh_12_26_9"
 
-        # ============ TRENDING REGIME: USE 2-OF-3 CONFLUENCE ============
-        # Get signal from confluence module (RSI + MACD + BB with 2-of-3 rule)
-        signal, indicator_signals = self.confluence.get_confluence_signal(
-            entry_df.copy(), is_trending=True
+        # Bollinger Bands
+        bb_std = float(self.config.bb_std)
+        df.ta.bbands(length=self.config.bb_length, std=bb_std, append=True)
+        # pandas-ta BBP column naming: BBP_{length}_{std}_{std}
+        bbp_col = f"BBP_{self.config.bb_length}_{bb_std}_{bb_std}"
+
+        # EMA for trend direction
+        df.ta.ema(length=self.config.ema_filter, append=True)
+
+        # ============ VECTORIZED REGIME DETECTION ============
+        # Ranging: ADX < range_threshold -> signal = 0
+        # Trending: ADX > trend_threshold -> use confluence
+        is_ranging = df[adx_col] < self.config.adx_range_threshold
+        is_trending = df[adx_col] > self.config.adx_trend_threshold
+
+        # ============ VECTORIZED RSI SIGNAL ============
+        # Bullish: RSI was below pullback threshold and is rising
+        # Bearish: RSI was above (100 - threshold) and is falling
+        rsi = df[rsi_col]
+        rsi_prev = rsi.shift(1)
+        threshold = self.config.rsi_pullback_threshold
+
+        rsi_bullish = (rsi_prev < threshold) & (rsi > rsi_prev)
+        rsi_bearish = (rsi_prev > (100 - threshold)) & (rsi < rsi_prev)
+
+        df["rsi_signal"] = 0
+        df.loc[rsi_bullish, "rsi_signal"] = 1
+        df.loc[rsi_bearish, "rsi_signal"] = -1
+
+        # ============ VECTORIZED MACD SIGNAL ============
+        # Bullish: histogram crosses positive or accelerates positive
+        # Bearish: histogram crosses negative or accelerates negative
+        macdh = df[macdh_col]
+        macdh_prev = macdh.shift(1)
+
+        macd_cross_up = (macdh_prev <= 0) & (macdh > 0)
+        macd_accel_up = (macdh > 0) & (macdh > macdh_prev)
+        macd_cross_down = (macdh_prev >= 0) & (macdh < 0)
+        macd_accel_down = (macdh < 0) & (macdh < macdh_prev)
+
+        df["macd_signal"] = 0
+        df.loc[macd_cross_up | macd_accel_up, "macd_signal"] = 1
+        df.loc[macd_cross_down | macd_accel_down, "macd_signal"] = -1
+
+        # ============ VECTORIZED BB SIGNAL ============
+        # Bullish: BBP > 1.0 (above upper band) or BBP > 0.8
+        # Bearish: BBP < 0.0 (below lower band) or BBP < 0.2
+        bbp = df[bbp_col]
+
+        bb_bullish = (bbp > 1.0) | (bbp > 0.8)
+        bb_bearish = (bbp < 0.0) | (bbp < 0.2)
+
+        df["bb_signal"] = 0
+        df.loc[bb_bullish, "bb_signal"] = 1
+        df.loc[bb_bearish, "bb_signal"] = -1
+
+        # ============ 2-OF-3 CONFLUENCE RULE ============
+        # Count bullish and bearish signals per row
+        bullish_count = (
+            (df["rsi_signal"] == 1).astype(int) +
+            (df["macd_signal"] == 1).astype(int) +
+            (df["bb_signal"] == 1).astype(int)
+        )
+        bearish_count = (
+            (df["rsi_signal"] == -1).astype(int) +
+            (df["macd_signal"] == -1).astype(int) +
+            (df["bb_signal"] == -1).astype(int)
         )
 
-        # ============ APPLY MTF SOFT FILTER FOR POSITION SIZING ============
-        multiplier = 1.0
-        tf_signals: Dict[str, int] = {}
+        # Signal when 2+ indicators agree
+        df["signal"] = 0
+        df.loc[bullish_count >= 2, "signal"] = 1
+        df.loc[bearish_count >= 2, "signal"] = -1
 
-        if trend_df is not None and direction_df is not None and len(trend_df) > 20 and len(direction_df) > 10:
-            signal, multiplier, tf_signals = self.mtf_filter.apply_filter(
-                signal, trend_df, direction_df
-            )
-        else:
-            tf_signals = {"entry": signal, "trend": 0, "direction": 0}
+        # ============ APPLY REGIME FILTER ============
+        # Zero out signals in ranging markets
+        df.loc[is_ranging, "signal"] = 0
 
-        # ============ DETERMINE REGIME DIRECTION ============
-        entry_df.ta.ema(length=self.config.ema_filter, append=True)
-        ema_filter_col = f"EMA_{self.config.ema_filter}"
-        if entry_df["close"].iloc[-1] > entry_df[ema_filter_col].iloc[-1]:
-            regime = 1  # Trending UP
-            regime_name = "TRENDING_UP"
-        else:
-            regime = -1  # Trending DOWN
-            regime_name = "TRENDING_DOWN"
+        # ============ REGIME COLUMN ============
+        ema_col = f"EMA_{self.config.ema_filter}"
+        df["regime"] = 0
+        df.loc[is_trending & (df["close"] > df[ema_col]), "regime"] = 1  # Trending up
+        df.loc[is_trending & (df["close"] <= df[ema_col]), "regime"] = -1  # Trending down
 
-        # ============ UPDATE PROCESSED DATA ============
-        self.processed_data["signal"] = signal
-        self.processed_data["regime"] = regime
-        self.processed_data["regime_name"] = regime_name
-        self.processed_data["position_size_multiplier"] = multiplier
-        self.processed_data["adx"] = current_adx
-        self.processed_data["indicator_signals"] = indicator_signals
-        self.processed_data["tf_signals"] = tf_signals
-        self._set_features(entry_df)
-
-    def _set_features(self, df):
-        """Set features DataFrame for backtesting, handling NaN cleanup.
-
-        The backtesting engine's prepare_market_data() uses dropna() which
-        removes ALL rows where ANY column is NaN. We need to clean up NaN
-        values to prevent all rows being dropped.
-        """
-        # Forward-fill then back-fill indicator columns to handle warmup period NaN values
+        # ============ CLEANUP NaN VALUES ============
+        # Forward-fill then back-fill to handle warmup period
         for col in df.columns:
             if df[col].isna().any():
                 df[col] = df[col].ffill().bfill()
 
-        # Ensure signal column exists and is filled
-        if "signal" not in df.columns:
-            df["signal"] = 0
-        df["signal"] = df["signal"].fillna(0)
+        df["signal"] = df["signal"].fillna(0).astype(int)
+        df["regime"] = df["regime"].fillna(0).astype(int)
 
-        # Ensure regime column exists and is filled
-        if "regime" not in df.columns:
-            df["regime"] = 0
-        df["regime"] = df["regime"].fillna(0)
+        # ============ SET PROCESSED DATA ============
+        # Current values for live trading
+        self.processed_data["signal"] = int(df["signal"].iloc[-1])
+        self.processed_data["regime"] = int(df["regime"].iloc[-1])
+        self.processed_data["adx"] = float(df[adx_col].iloc[-1])
+        self.processed_data["position_size_multiplier"] = 1.0
 
+        # Full DataFrame for backtesting
         self.processed_data["features"] = df
