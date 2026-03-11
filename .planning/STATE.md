@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-03-11T16:24:52Z"
-last_activity: 2026-03-11 — Completed 02-01-PLAN.md (ATR Barriers)
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-03-11T16:31:10Z"
+last_activity: 2026-03-11 — Completed 02-02-PLAN.md (Kelly Sizer)
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 11
-  completed_plans: 7
-  percent: 64
+  completed_plans: 8
+  percent: 73
 ---
 
 # Project State
@@ -26,29 +26,29 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 2 of 5 (Risk Management)
-Plan: 2 of 6 (02-01-PLAN.md completed)
+Plan: 3 of 6 (02-02-PLAN.md completed)
 Status: In progress
-Last activity: 2026-03-11 — Completed 02-01-PLAN.md (ATR Barriers)
+Last activity: 2026-03-11 — Completed 02-02-PLAN.md (Kelly Sizer)
 
-Progress: [██████░░░░] 64%
+Progress: [███████░░░] 73%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
-- Average duration: 9.7 min
-- Total execution time: 1.1 hours
+- Total plans completed: 8
+- Average duration: 9.1 min
+- Total execution time: 1.2 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Signal Optimization | 5 | 57 min | 11.4 min |
-| 2. Risk Management | 2 | 11 min | 5.5 min |
+| 2. Risk Management | 3 | 14 min | 4.7 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (18 min), 01-03 (12 min), 01-04 (15 min), 02-00 (5 min), 02-01 (6 min)
-- Trend: Stable
+- Last 5 plans: 01-03 (12 min), 01-04 (15 min), 02-00 (5 min), 02-01 (6 min), 02-02 (3 min)
+- Trend: Stable (risk plans faster due to TDD stubs from 02-00)
 
 *Updated after each plan completion*
 
@@ -76,6 +76,9 @@ Recent decisions affecting current work:
 - ATR period 14 (industry standard) for barrier calculations
 - Return None for edge cases (insufficient data, NaN) vs raising exceptions
 - risk_utils package pattern for modular risk management utilities
+- Half Kelly (0.5x) as default for reduced volatility
+- No artificial bounds on Kelly > 50% (aggressive risk tolerance)
+- Negative edge returns 0 (never negative position)
 
 ### Pending Todos
 
@@ -97,6 +100,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T16:24:52Z
-Stopped at: Completed 02-01-PLAN.md
-Resume file: .planning/phases/02-risk-management/02-02-PLAN.md
+Last session: 2026-03-11T16:31:10Z
+Stopped at: Completed 02-02-PLAN.md
+Resume file: .planning/phases/02-risk-management/02-03-PLAN.md
