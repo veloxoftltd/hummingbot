@@ -34,7 +34,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [ ] 01-00-PLAN.md — Wave 0: Test infrastructure (stubs for TDD)
-- [ ] 01-01-PLAN.md — Wave 1: Signal confluence module (2-of-3 RSI+MACD+BB)
+- [x] 01-01-PLAN.md — Wave 1: Signal confluence module (2-of-3 RSI+MACD+BB)
 - [ ] 01-02-PLAN.md — Wave 1: Multi-timeframe soft filter (position sizing)
 - [ ] 01-03-PLAN.md — Wave 2: Enhanced RegimeFlexV1 controller integration
 - [ ] 01-04-PLAN.md — Wave 3: Backtest validation with 0.1% transaction costs
@@ -106,7 +106,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Signal Optimization | 0/5 | Planned | - |
+| 1. Signal Optimization | 1/5 | In Progress | - |
 | 2. Risk Management | 0/TBD | Not started | - |
 | 3. Validation Framework | 0/TBD | Not started | - |
 | 4. Live Deployment | 0/TBD | Not started | - |

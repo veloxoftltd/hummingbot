@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 1 of 5 (Signal Optimization)
-Plan: 0 of TBD
-Status: Ready to plan
-Last activity: 2026-03-11 — Roadmap created with 5 phases covering all 22 v1 requirements
+Plan: 1 of 5
+Status: Executing
+Last activity: 2026-03-11 — Completed 01-01-PLAN.md (Signal Confluence)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 4%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
-- Average duration: N/A
-- Total execution time: 0 hours
+- Total plans completed: 1
+- Average duration: 6 min
+- Total execution time: 0.1 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 1. Signal Optimization | 1 | 6 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: None yet
-- Trend: N/A
+- Last 5 plans: 01-01 (6 min)
+- Trend: N/A (need more data)
 
 *Updated after each plan completion*
 
@@ -45,6 +45,9 @@ Recent decisions affecting current work:
 - Research-first approach: Don't guess — find what actually works
 - Fix signals before adding strategies: Current bots don't trade; that's the first problem
 - Aggressive risk tolerance: User wants maximum returns, willing to accept drawdowns
+- RSI uses pullback threshold (45) for bounce detection, not traditional oversold (30)
+- MACD signals on histogram direction change OR acceleration (not just crossover)
+- 2-of-3 rule: signal generated when any 2 indicators agree
 
 ### Pending Todos
 
@@ -66,5 +69,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-11
-Stopped at: Roadmap creation complete, ready for Phase 1 planning
+Stopped at: Completed 01-01-PLAN.md (Signal Confluence module)
 Resume file: None

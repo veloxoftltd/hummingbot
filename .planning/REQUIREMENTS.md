@@ -9,10 +9,10 @@ Requirements for profitable trading system. Each maps to roadmap phases.
 
 ### Signal Generation
 
-- [ ] **SIG-01**: Bot implements multi-indicator confluence (RSI + MACD + BB combination for 77% win rate)
+- [x] **SIG-01**: Bot implements multi-indicator confluence (RSI + MACD + BB combination for 77% win rate)
 - [ ] **SIG-02**: Bot confirms signals across multiple timeframes (1h entry + 4h trend + 1D direction)
 - [ ] **SIG-03**: Backtest includes realistic transaction costs (0.1% minimum per trade)
-- [ ] **SIG-04**: Signal thresholds calibrated to generate >10 trades per week per bot
+- [x] **SIG-04**: Signal thresholds calibrated to generate >10 trades per week per bot
 
 ### Risk Management
 
@@ -79,10 +79,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SIG-01 | Phase 1 | Pending |
+| SIG-01 | Phase 1 | **Complete** |
 | SIG-02 | Phase 1 | Pending |
 | SIG-03 | Phase 1 | Pending |
-| SIG-04 | Phase 1 | Pending |
+| SIG-04 | Phase 1 | **Complete** |
 | RISK-01 | Phase 2 | Pending |
 | RISK-02 | Phase 2 | Pending |
 | RISK-03 | Phase 2 | Pending |
