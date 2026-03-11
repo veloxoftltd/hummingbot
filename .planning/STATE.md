@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 1 of 5 (Signal Optimization)
-Plan: 1 of 5
-Status: Executing
+Plan: 2 of 5
+Status: Ready for next plan
 Last activity: 2026-03-11 — Completed 01-01-PLAN.md (Signal Confluence)
 
-Progress: [█░░░░░░░░░] 4%
+Progress: [██░░░░░░░░] 8%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
+- Total plans completed: 2
 - Average duration: 6 min
-- Total execution time: 0.1 hours
+- Total execution time: 0.2 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Signal Optimization | 1 | 6 min | 6 min |
+| 1. Signal Optimization | 2 | 12 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (6 min)
-- Trend: N/A (need more data)
+- Last 5 plans: 01-00 (6 min), 01-01 (6 min)
+- Trend: Stable
 
 *Updated after each plan completion*
 
@@ -45,6 +45,8 @@ Recent decisions affecting current work:
 - Research-first approach: Don't guess — find what actually works
 - Fix signals before adding strategies: Current bots don't trade; that's the first problem
 - Aggressive risk tolerance: User wants maximum returns, willing to accept drawdowns
+- pytest.skip() for TDD RED phase stubs
+- Numpy seed 42 for reproducible test data
 - RSI uses pullback threshold (45) for bounce detection, not traditional oversold (30)
 - MACD signals on histogram direction change OR acceleration (not just crossover)
 - 2-of-3 rule: signal generated when any 2 indicators agree

@@ -33,7 +33,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 5 plans in 4 waves
 
 Plans:
-- [ ] 01-00-PLAN.md — Wave 0: Test infrastructure (stubs for TDD)
+- [x] 01-00-PLAN.md — Wave 0: Test infrastructure (stubs for TDD)
 - [x] 01-01-PLAN.md — Wave 1: Signal confluence module (2-of-3 RSI+MACD+BB)
 - [ ] 01-02-PLAN.md — Wave 1: Multi-timeframe soft filter (position sizing)
 - [ ] 01-03-PLAN.md — Wave 2: Enhanced RegimeFlexV1 controller integration
