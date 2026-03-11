@@ -25,13 +25,22 @@ from hummingbot.strategy_v2.controllers.directional_trading_controller_base impo
 
 
 class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
-    """Configuration for RegimeFlexV1 adaptive strategy."""
+    """Configuration for RegimeFlexV1 adaptive strategy.
+
+    Enhanced with confluence and multi-timeframe parameters per Plan 01-03.
+    """
 
     controller_name: str = "regime_flex_v1"
     candles_config: List[CandlesConfig] = []
     candles_connector: Optional[str] = Field(default=None)
     candles_trading_pair: Optional[str] = Field(default=None)
-    interval: str = Field(default="15m")
+
+    # Entry timeframe - changed from 15m to 5m per user decision
+    interval: str = Field(default="5m", description="Entry timeframe (5m per user decision)")
+
+    # Multi-timeframe intervals (per user decision: 5m entry + 1h trend + 4h direction)
+    trend_interval: str = Field(default="1h", description="Trend confirmation timeframe")
+    direction_interval: str = Field(default="4h", description="Direction confirmation timeframe")
 
     # Regime Detection Parameters
     adx_length: int = Field(default=14, description="ADX indicator length")
@@ -76,6 +85,30 @@ class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
     rsi_overbought: float = Field(
         default=70.0,
         description="RSI above this confirms overbought"
+    )
+
+    # Confluence parameters (per Plan 01-01)
+    rsi_pullback_threshold: float = Field(
+        default=45.0,
+        description="RSI dip threshold for pullback entry"
+    )
+    confluence_min_agree: int = Field(
+        default=2,
+        description="Minimum indicators to agree (2-of-3 rule)"
+    )
+
+    # Position size multipliers for MTF filter (per Plan 01-02)
+    mtf_full_multiplier: float = Field(
+        default=1.0,
+        description="Position size when all TFs agree"
+    )
+    mtf_one_disagree: float = Field(
+        default=0.5,
+        description="Position size when 1 TF disagrees"
+    )
+    mtf_two_disagree: float = Field(
+        default=0.25,
+        description="Position size when 2 TFs disagree"
     )
 
     @model_validator(mode="after")
