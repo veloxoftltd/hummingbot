@@ -13,6 +13,7 @@ from .sensitivity import (
     ParameterSensitivityAnalyzer,
     SensitivityResult,
 )
+from .report import ValidationReportGenerator
 
 __all__ = [
     "WalkForwardValidator",
@@ -20,4 +21,5 @@ __all__ = [
     "WalkForwardResult",
     "ParameterSensitivityAnalyzer",
     "SensitivityResult",
+    "ValidationReportGenerator",
 ]
