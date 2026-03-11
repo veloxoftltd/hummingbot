@@ -29,6 +29,14 @@ from hummingbot.strategy_v2.controllers.directional_trading_controller_base impo
     DirectionalTradingControllerConfigBase,
 )
 
+from controllers.directional_trading.risk_utils import (
+    ATRBarrierConfig,
+    DrawdownMonitor,
+    DrawdownState,
+    calculate_atr_barriers,
+    calculate_half_kelly,
+)
+
 
 class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
     """Configuration for RegimeFlexV1 adaptive strategy.
@@ -115,6 +123,52 @@ class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
     mtf_two_disagree: float = Field(
         default=0.25,
         description="Position size when 2 TFs disagree"
+    )
+
+    # Risk Management - ATR Barriers (RISK-01, RISK-02, RISK-05)
+    atr_barrier_length: int = Field(
+        default=14,
+        description="ATR period for barrier calculation"
+    )
+    stop_loss_atr_mult: float = Field(
+        default=2.0,
+        description="Stop loss = N * ATR (per user decision: 2x ATR)"
+    )
+    take_profit_rr_ratio: float = Field(
+        default=2.0,
+        description="Take profit = stop_loss * ratio (2:1 R:R)"
+    )
+    trailing_delta_atr_mult: float = Field(
+        default=1.5,
+        description="Trailing delta = N * ATR (per user decision: 1.5x ATR)"
+    )
+
+    # Risk Management - Kelly Sizing (RISK-03)
+    kelly_win_rate: float = Field(
+        default=0.50,
+        description="Historical win rate for Kelly (Phase 1 backtest: 50%)"
+    )
+    kelly_rr_ratio: float = Field(
+        default=2.0,
+        description="Risk/reward ratio for Kelly (2:1 per user decision)"
+    )
+    kelly_fraction: float = Field(
+        default=0.5,
+        description="Fraction of Kelly to use (0.5 = Half Kelly)"
+    )
+
+    # Risk Management - Drawdown (RISK-04)
+    drawdown_alert_threshold: float = Field(
+        default=0.10,
+        description="Drawdown % to trigger warning (10%)"
+    )
+    drawdown_halt_threshold: float = Field(
+        default=0.20,
+        description="Drawdown % to halt trading (20%)"
+    )
+    drawdown_resume_threshold: float = Field(
+        default=0.10,
+        description="Drawdown % to resume trading (10%)"
     )
 
     @model_validator(mode="after")
