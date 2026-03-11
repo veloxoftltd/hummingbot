@@ -69,10 +69,13 @@ Plans:
   2. Out-of-sample performance within 15% of in-sample results (not >30% degradation)
   3. Parameter sensitivity testing shows strategy robust across reasonable threshold ranges
   4. Backtest validation report documents all test results with clear pass/fail criteria
-**Plans**: TBD
+**Plans**: 4 plans in 3 waves
 
 Plans:
-- [ ] TBD
+- [ ] 03-00-PLAN.md — Wave 0: TDD test stubs for validation modules
+- [ ] 03-01-PLAN.md — Wave 1: WalkForwardValidator (rolling windows, degradation)
+- [ ] 03-02-PLAN.md — Wave 1: ParameterSensitivityAnalyzer (grid search, robustness)
+- [ ] 03-03-PLAN.md — Wave 2: Report generator and validation runner script
 
 ### Phase 4: Live Deployment
 **Goal**: Bots execute profitably in real market conditions on testnet
@@ -113,6 +116,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 1. Signal Optimization | 5/5 | Complete   | 2026-03-11 |
 | 2. Risk Management | 6/6 | Complete | 2026-03-11 |
-| 3. Validation Framework | 0/TBD | Not started | - |
+| 3. Validation Framework | 0/4 | Planned | - |
 | 4. Live Deployment | 0/TBD | Not started | - |
 | 5. Strategy Diversification | 0/TBD | Not started | - |
