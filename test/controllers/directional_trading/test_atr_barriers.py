@@ -1,241 +1,257 @@
-"""TDD test stubs for ATR-based barrier calculations (RISK-01, RISK-02, RISK-05).
+"""Tests for ATR-based barrier calculations (RISK-01, RISK-02, RISK-05).
 
-These tests document expected behavior for ATR-based stop loss, take profit, and trailing
-stop calculations. All tests are marked as skip for TDD RED phase - implementation will
-be done in Wave 1.
-
-User Decisions (from 02-CONTEXT.md):
-- Stop loss: 2x ATR below entry price
-- Max risk per trade: 2% of portfolio
-- Take profit: 2:1 R:R (take profit = 2x stop loss distance)
-- Trailing activation: After position reaches 1R profit (1x stop loss distance)
-- Trailing delta: 1.5x ATR behind price
-- Stop adjusts to volatility (tighter in calm, wider in volatile markets)
+Test behaviors:
+- Stop loss calculated as 2x ATR percentage
+- Take profit = 2x stop loss (2:1 R:R)
+- Trailing stop activates at 1R profit with 1.5x ATR delta
+- Barriers scale with volatility (ATR)
 """
+
+import numpy as np
+import pandas as pd
 import pytest
 from decimal import Decimal
 
 
 class TestATRStopLoss:
-    """Test ATR-based stop loss calculation (RISK-01).
+    """Test ATR-based stop loss calculation (RISK-01)."""
 
-    Stop loss is calculated as 2x ATR below entry price for long positions,
-    or above entry for short positions.
-    """
+    def test_stop_loss_calculation(self):
+        """Stop loss = 2x ATR / price per user decision.
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_stop_loss_calculation_long(self):
-        """Stop loss for long = entry_price - (2 * ATR) per user decision.
-
-        Given:
-            entry_price = 2000.0
-            atr_value = 20.0
-
-        Expected:
-            stop_loss_price = 2000.0 - (2 * 20.0) = 1960.0
+        ATR=100, price=5000 -> stop_loss = 2*100/5000 = 0.04 (4%)
         """
-        pass
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_stop_loss_calculation_short(self):
-        """Stop loss for short = entry_price + (2 * ATR) per user decision.
+        # Create DataFrame with known ATR value
+        np.random.seed(42)
+        n = 20
+        close_prices = [5000.0] * n
+        high_prices = [5050.0] * n
+        low_prices = [4950.0] * n  # TR = 100, so ATR should converge to ~100
 
-        Given:
-            entry_price = 2000.0
-            atr_value = 20.0
+        df = pd.DataFrame({
+            "high": high_prices,
+            "low": low_prices,
+            "close": close_prices
+        })
 
-        Expected:
-            stop_loss_price = 2000.0 + (2 * 20.0) = 2040.0
-        """
-        pass
+        result = calculate_atr_barriers(df, atr_length=14)
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
+        assert result is not None
+        # Stop loss should be approximately 2 * ATR / price
+        # With TR=100 and price=5000: 2 * 100 / 5000 = 0.04
+        assert isinstance(result["stop_loss"], Decimal)
+        # Allow tolerance since ATR converges over time
+        assert Decimal("0.03") <= result["stop_loss"] <= Decimal("0.05")
+
     def test_stop_loss_as_percentage(self):
-        """Stop loss converts to percentage (Decimal) for TripleBarrierConfig.
+        """Stop loss is returned as percentage (Decimal) suitable for TripleBarrierConfig."""
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
 
-        Given:
-            entry_price = 2000.0
-            stop_loss_price = 1960.0
+        np.random.seed(42)
+        n = 20
+        df = pd.DataFrame({
+            "high": [100.0] * n,
+            "low": [98.0] * n,
+            "close": [99.0] * n
+        })
 
-        Expected:
-            stop_loss_pct = Decimal("0.02")  # 2% as percentage
-        """
-        pass
+        result = calculate_atr_barriers(df)
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_max_loss_limit_enforced(self):
-        """Stop loss respects 2% max portfolio loss rule.
-
-        If ATR-based stop would exceed 2% portfolio risk, position size
-        is reduced (not stop loss widened).
-
-        Given:
-            portfolio_value = 10000.0
-            max_risk_pct = 0.02
-            calculated_stop_pct = 0.04  # Would be 4% loss
-
-        Expected:
-            Position size adjusted so total risk = 2% of portfolio
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_volatility_scaling_calm_market(self):
-        """Stop is tighter in calm markets (lower ATR).
-
-        Given:
-            normal_atr = 20.0
-            calm_atr = 10.0  # Half normal
-
-        Expected:
-            calm_stop_distance = half of normal_stop_distance
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_volatility_scaling_volatile_market(self):
-        """Stop is wider in volatile markets (higher ATR).
-
-        Given:
-            normal_atr = 20.0
-            volatile_atr = 40.0  # Double normal
-
-        Expected:
-            volatile_stop_distance = double normal_stop_distance
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_atr_with_insufficient_data(self):
-        """Handles edge case of < 14 candles gracefully.
-
-        ATR requires minimum candle history (typically 14). When insufficient
-        data is available, should either:
-        - Use available data if >= minimum threshold
-        - Fall back to a default stop percentage
-        - Raise informative error
-
-        Given:
-            candle_count = 5
-            atr_period = 14
-
-        Expected:
-            Graceful handling (not crash)
-        """
-        pass
+        assert result is not None
+        assert isinstance(result["stop_loss"], Decimal)
+        # Stop loss as percentage should be between 0 and 1
+        assert Decimal("0") < result["stop_loss"] < Decimal("1")
 
 
 class TestATRTakeProfit:
-    """Test ATR-based take profit calculation (RISK-02).
+    """Test ATR-based take profit calculation (RISK-02)."""
 
-    Take profit uses 2:1 risk-reward ratio: TP distance = 2x SL distance.
-    """
+    def test_risk_reward_ratio(self):
+        """Take profit = 2x stop loss distance (2:1 R:R) per user decision.
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_risk_reward_ratio_long(self):
-        """Take profit = 2x stop loss distance for long (2:1 R:R).
-
-        Given:
-            entry_price = 2000.0
-            stop_loss_price = 1960.0  # 40 points below
-
-        Expected:
-            take_profit_price = 2080.0  # 80 points above (2x stop distance)
+        stop_loss=0.04 -> take_profit = 0.08
         """
-        pass
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_risk_reward_ratio_short(self):
-        """Take profit = 2x stop loss distance for short (2:1 R:R).
+        np.random.seed(42)
+        n = 20
+        df = pd.DataFrame({
+            "high": [5050.0] * n,
+            "low": [4950.0] * n,
+            "close": [5000.0] * n
+        })
 
-        Given:
-            entry_price = 2000.0
-            stop_loss_price = 2040.0  # 40 points above
+        result = calculate_atr_barriers(df)
 
-        Expected:
-            take_profit_price = 1920.0  # 80 points below (2x stop distance)
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_take_profit_as_percentage(self):
-        """Take profit converts to percentage (Decimal) for TripleBarrierConfig.
-
-        Given:
-            entry_price = 2000.0
-            take_profit_price = 2080.0
-
-        Expected:
-            take_profit_pct = Decimal("0.04")  # 4% as percentage
-        """
-        pass
+        assert result is not None
+        assert isinstance(result["take_profit"], Decimal)
+        # Take profit should be exactly 2x stop loss
+        expected_tp = result["stop_loss"] * Decimal("2")
+        assert result["take_profit"] == expected_tp
 
 
 class TestATRTrailingStop:
-    """Test ATR-based trailing stop (RISK-05).
+    """Test ATR-based trailing stop (RISK-05)."""
 
-    Trailing stop activates after 1R profit, trails at 1.5x ATR behind price.
-    """
+    def test_trailing_activation(self):
+        """Trailing activates when position reaches 1R profit.
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_trailing_activation_at_1r_long(self):
-        """Trailing activates when long position reaches 1R profit.
-
-        Given:
-            entry_price = 2000.0
-            stop_loss_price = 1960.0  # 1R = 40 points
-
-        Expected:
-            activation_price = 2040.0  # 1R profit level
+        activation_price should equal stop_loss (1R = stop distance)
         """
-        pass
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
+        from hummingbot.strategy_v2.executors.position_executor.data_types import TrailingStop
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_trailing_activation_at_1r_short(self):
-        """Trailing activates when short position reaches 1R profit.
+        np.random.seed(42)
+        n = 20
+        df = pd.DataFrame({
+            "high": [5050.0] * n,
+            "low": [4950.0] * n,
+            "close": [5000.0] * n
+        })
 
-        Given:
-            entry_price = 2000.0
-            stop_loss_price = 2040.0  # 1R = 40 points
+        result = calculate_atr_barriers(df)
 
-        Expected:
-            activation_price = 1960.0  # 1R profit level
+        assert result is not None
+        trailing = result["trailing_stop"]
+        assert isinstance(trailing, TrailingStop)
+        # Activation at 1R profit means activation_price == stop_loss
+        assert trailing.activation_price == result["stop_loss"]
+
+    def test_trailing_delta(self):
+        """Trailing delta = 1.5x ATR / price per user decision.
+
+        ATR=100, price=5000 -> delta = 1.5*100/5000 = 0.03 (3%)
         """
-        pass
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_trailing_delta_calculation(self):
-        """Trailing delta = 1.5x ATR behind price.
+        np.random.seed(42)
+        n = 20
+        df = pd.DataFrame({
+            "high": [5050.0] * n,
+            "low": [4950.0] * n,
+            "close": [5000.0] * n
+        })
 
-        Given:
-            atr_value = 20.0
+        result = calculate_atr_barriers(df)
 
-        Expected:
-            trailing_delta = 30.0  # 1.5 * 20
-        """
-        pass
+        assert result is not None
+        trailing = result["trailing_stop"]
+        # Trailing delta should be 1.5x ATR / price
+        # 1.5 / 2.0 = 0.75 ratio to stop_loss
+        expected_ratio = Decimal("0.75")
+        actual_ratio = trailing.trailing_delta / result["stop_loss"]
+        assert Decimal("0.7") <= actual_ratio <= Decimal("0.8")
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_trailing_delta_as_decimal(self):
-        """Trailing delta converts to Decimal for TrailingStop config.
 
-        Given:
-            entry_price = 2000.0
-            trailing_delta_price = 30.0
+class TestVolatilityScaling:
+    """Test volatility adaptation (RISK-01, RISK-05)."""
 
-        Expected:
-            trailing_delta = Decimal("0.015")  # As percentage of entry
-        """
-        pass
+    def test_volatility_scaling(self):
+        """Higher ATR -> wider stops, lower ATR -> tighter stops."""
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
 
-    @pytest.mark.skip(reason="TDD stub - implement in Wave 1")
-    def test_trailing_stop_output_format(self):
-        """Output matches TrailingStop dataclass format.
+        np.random.seed(42)
+        n = 20
 
-        Expected output:
-            TrailingStop(
-                activation_price=Decimal("0.02"),  # As percentage
-                trailing_delta=Decimal("0.015")    # As percentage
-            )
-        """
-        pass
+        # Low volatility: TR = 20
+        df_low_vol = pd.DataFrame({
+            "high": [5010.0] * n,
+            "low": [4990.0] * n,
+            "close": [5000.0] * n
+        })
+
+        # High volatility: TR = 200
+        df_high_vol = pd.DataFrame({
+            "high": [5100.0] * n,
+            "low": [4900.0] * n,
+            "close": [5000.0] * n
+        })
+
+        result_low = calculate_atr_barriers(df_low_vol)
+        result_high = calculate_atr_barriers(df_high_vol)
+
+        assert result_low is not None
+        assert result_high is not None
+        # Higher volatility should have wider stops
+        assert result_high["stop_loss"] > result_low["stop_loss"]
+        assert result_high["take_profit"] > result_low["take_profit"]
+        assert result_high["trailing_stop"].trailing_delta > result_low["trailing_stop"].trailing_delta
+
+
+class TestEdgeCases:
+    """Test edge cases and error handling."""
+
+    def test_atr_with_insufficient_data(self):
+        """< 14 candles returns None (insufficient data for ATR calculation)."""
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
+
+        # Only 10 candles, but ATR needs 14 by default
+        df = pd.DataFrame({
+            "high": [100.0] * 10,
+            "low": [98.0] * 10,
+            "close": [99.0] * 10
+        })
+
+        result = calculate_atr_barriers(df, atr_length=14)
+        assert result is None
+
+    def test_atr_nan_handling(self):
+        """If ATR is NaN, returns None."""
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
+
+        # DataFrame with NaN values
+        df = pd.DataFrame({
+            "high": [np.nan] * 20,
+            "low": [np.nan] * 20,
+            "close": [np.nan] * 20
+        })
+
+        result = calculate_atr_barriers(df)
+        assert result is None
+
+    def test_zero_price_raises(self):
+        """If price is 0, raises ValueError."""
+        from controllers.directional_trading.risk_utils import calculate_atr_barriers
+
+        np.random.seed(42)
+        df = pd.DataFrame({
+            "high": [1.0] * 20,
+            "low": [0.5] * 20,
+            "close": [0.0] * 20  # Zero price
+        })
+
+        with pytest.raises(ValueError, match="price"):
+            calculate_atr_barriers(df)
+
+
+class TestATRBarrierConfig:
+    """Test ATRBarrierConfig Pydantic model."""
+
+    def test_default_config_values(self):
+        """ATRBarrierConfig has sensible defaults per user decisions."""
+        from controllers.directional_trading.risk_utils import ATRBarrierConfig
+
+        config = ATRBarrierConfig()
+
+        assert config.atr_length == 14
+        assert config.stop_loss_atr_mult == 2.0
+        assert config.take_profit_rr_ratio == 2.0
+        assert config.trailing_delta_atr_mult == 1.5
+
+    def test_custom_config(self):
+        """ATRBarrierConfig accepts custom parameters."""
+        from controllers.directional_trading.risk_utils import ATRBarrierConfig
+
+        config = ATRBarrierConfig(
+            atr_length=20,
+            stop_loss_atr_mult=1.5,
+            take_profit_rr_ratio=3.0,
+            trailing_delta_atr_mult=1.0
+        )
+
+        assert config.atr_length == 20
+        assert config.stop_loss_atr_mult == 1.5
+        assert config.take_profit_rr_ratio == 3.0
+        assert config.trailing_delta_atr_mult == 1.0
