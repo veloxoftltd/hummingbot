@@ -8,6 +8,7 @@ across grid values. Per user decisions:
 - Parameters: RSI pullback, ADX threshold, SL/TP ratios, MTF multipliers
 """
 import pytest
+import asyncio
 from unittest.mock import MagicMock, AsyncMock, patch
 from decimal import Decimal
 
@@ -66,23 +67,18 @@ class TestGridExecution:
 
     @pytest.fixture
     def mock_analyzer(self):
-        """Create analyzer with mocked engine."""
-        with patch(
-            "controllers.directional_trading.validation.sensitivity.BacktestingEngineBase"
-        ) as MockEngine:
-            from controllers.directional_trading.validation.sensitivity import ParameterSensitivityAnalyzer
-            mock_engine_instance = MagicMock()
-            MockEngine.return_value = mock_engine_instance
-            analyzer = ParameterSensitivityAnalyzer()
-            return analyzer, mock_engine_instance
+        """Create analyzer with mocked engine using dependency injection."""
+        from controllers.directional_trading.validation.sensitivity import ParameterSensitivityAnalyzer
+        mock_engine = MagicMock()
+        analyzer = ParameterSensitivityAnalyzer(engine=mock_engine)
+        return analyzer, mock_engine
 
     @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
     def test_config_cloned_with_single_param_override(self):
         """Given base config, creates variation with only target param changed."""
         pass
 
-    @pytest.mark.asyncio
-    async def test_runs_backtest_for_each_grid_value(self, mock_analyzer):
+    def test_runs_backtest_for_each_grid_value(self, mock_analyzer):
         """Given 5-value grid, runs 5 backtests with parameter variations."""
         analyzer, mock_engine = mock_analyzer
 
@@ -99,18 +95,17 @@ class TestGridExecution:
             "adx_trend_threshold": 25.0,
         }
 
-        result = await analyzer.analyze_parameter(
+        result = asyncio.run(analyzer.analyze_parameter(
             base_config=mock_config,
             param_name="rsi_pullback_threshold",
             start=1000,
             end=2000
-        )
+        ))
 
         # Should have run 5 backtests (one per grid value)
         assert len(result.profit_factors) == 5
 
-    @pytest.mark.asyncio
-    async def test_extracts_profit_factor_for_each_value(self, mock_analyzer):
+    def test_extracts_profit_factor_for_each_value(self, mock_analyzer):
         """Given grid results, returns list of profit factors matching grid order."""
         analyzer, mock_engine = mock_analyzer
 
@@ -128,12 +123,12 @@ class TestGridExecution:
         mock_config = MagicMock()
         mock_config.model_dump.return_value = {"rsi_pullback_threshold": 45.0}
 
-        result = await analyzer.analyze_parameter(
+        result = asyncio.run(analyzer.analyze_parameter(
             base_config=mock_config,
             param_name="rsi_pullback_threshold",
             start=1000,
             end=2000
-        )
+        ))
 
         assert result.profit_factors == profit_factors_sequence
 
