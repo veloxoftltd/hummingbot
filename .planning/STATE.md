@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 ## Current Position
 
 Phase: 1 of 5 (Signal Optimization)
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready for next plan
-Last activity: 2026-03-11 — Completed 01-02-PLAN.md (Multi-Timeframe Filter)
+Last activity: 2026-03-11 — Completed 01-03-PLAN.md (Enhanced Controller Integration)
 
-Progress: [███░░░░░░░] 12%
+Progress: [████░░░░░░] 16%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 10 min
-- Total execution time: 0.5 hours
+- Total execution time: 0.7 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Signal Optimization | 3 | 30 min | 10 min |
+| 1. Signal Optimization | 4 | 42 min | 10.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-00 (6 min), 01-01 (6 min), 01-02 (18 min)
-- Trend: Stable (longer TDD task)
+- Last 5 plans: 01-00 (6 min), 01-01 (6 min), 01-02 (18 min), 01-03 (12 min)
+- Trend: Stable
 
 *Updated after each plan completion*
 
@@ -52,6 +52,8 @@ Recent decisions affecting current work:
 - 2-of-3 rule: signal generated when any 2 indicators agree
 - Soft filter pattern: position size adjusted (0.25-1.0x) based on TF alignment, signal never blocked
 - Used pandas ewm() for EMA instead of pandas_ta for portability and testability
+- 5m entry timeframe (changed from 15m per user decision)
+- Ranging markets skip entirely (signal=0) rather than mean-reversion
 
 ### Pending Todos
 
@@ -73,5 +75,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-11
-Stopped at: Completed 01-02-PLAN.md (Multi-Timeframe Filter)
+Stopped at: Completed 01-03-PLAN.md (Enhanced Controller Integration)
 Resume file: None

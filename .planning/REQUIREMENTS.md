@@ -32,8 +32,8 @@ Requirements for profitable trading system. Each maps to roadmap phases.
 
 ### Strategy Diversity
 
-- [ ] **STRAT-01**: Bot detects market regime using ADX (trending vs ranging)
-- [ ] **STRAT-02**: System switches strategies based on detected regime
+- [x] **STRAT-01**: Bot detects market regime using ADX (trending vs ranging)
+- [x] **STRAT-02**: System switches strategies based on detected regime
 - [ ] **STRAT-03**: Grid trading controller for ranging markets (ADX < 25)
 - [ ] **STRAT-04**: Funding rate arbitrage for market-neutral income
 - [ ] **STRAT-05**: Multi-strategy portfolio with allocation rules
@@ -93,8 +93,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VAL-02 | Phase 3 | Pending |
 | VAL-03 | Phase 3 | Pending |
 | VAL-04 | Phase 4 | Pending |
-| STRAT-01 | Phase 1 | Pending |
-| STRAT-02 | Phase 1 | Pending |
+| STRAT-01 | Phase 1 | **Complete** |
+| STRAT-02 | Phase 1 | **Complete** |
 | STRAT-03 | Phase 5 | Pending |
 | STRAT-04 | Phase 5 | Pending |
 | STRAT-05 | Phase 5 | Pending |
@@ -109,4 +109,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-11*
-*Last updated: 2026-03-11 after research*
+*Last updated: 2026-03-11 after Plan 01-03*
