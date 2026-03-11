@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Signal Optimization** - Fix zero-trade problem with multi-indicator confluence and multi-timeframe confirmation (completed 2026-03-11)
 - [x] **Phase 2: Risk Management** - Implement trailing stops, adaptive position sizing, and portfolio drawdown limits (completed 2026-03-11)
-- [ ] **Phase 3: Validation Framework** - Walk-forward optimization and out-of-sample testing to prevent curve-fitting
+- [x] **Phase 3: Validation Framework** - Walk-forward optimization and out-of-sample testing to prevent curve-fitting (completed 2026-03-11)
 - [ ] **Phase 4: Live Deployment** - Deploy on testnet with small capital to validate real-world performance
 - [ ] **Phase 5: Strategy Diversification** - Add regime-specific strategies (grid trading, funding arbitrage)
 
@@ -75,7 +75,7 @@ Plans:
 - [x] 03-00-PLAN.md — Wave 0: TDD test stubs for validation modules
 - [x] 03-01-PLAN.md — Wave 1: WalkForwardValidator (rolling windows, degradation)
 - [x] 03-02-PLAN.md — Wave 1: ParameterSensitivityAnalyzer (grid search, robustness)
-- [ ] 03-03-PLAN.md — Wave 2: Report generator and validation runner script
+- [x] 03-03-PLAN.md — Wave 2: Report generator and validation runner script
 
 ### Phase 4: Live Deployment
 **Goal**: Bots execute profitably in real market conditions on testnet
@@ -116,6 +116,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 1. Signal Optimization | 5/5 | Complete   | 2026-03-11 |
 | 2. Risk Management | 6/6 | Complete | 2026-03-11 |
-| 3. Validation Framework | 3/4 | In Progress |  |
+| 3. Validation Framework | 4/4 | Complete   | 2026-03-11 |
 | 4. Live Deployment | 0/TBD | Not started | - |
 | 5. Strategy Diversification | 0/TBD | Not started | - |
