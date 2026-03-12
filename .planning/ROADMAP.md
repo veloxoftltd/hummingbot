@@ -95,7 +95,7 @@ Plans:
 - [x] 04-02-PLAN.md — Wave 1: LIMIT_MAKER entry orders with market fallback (EXEC-01)
 - [x] 04-03-PLAN.md — Wave 1: Exponential backoff retry and Docker DNS config (EXEC-03)
 - [x] 04-04-PLAN.md — Wave 2: Testnet deployment runner and daily summary (VAL-04)
-- [ ] 04-05-PLAN.md — Gap closure: YAML config generation for bot deployment (VAL-04)
+- [x] 04-05-PLAN.md — Gap closure: YAML config generation for bot deployment (VAL-04)
 - [ ] 04-06-PLAN.md — Gap closure: Database loading for daily summary (VAL-04)
 
 ### Phase 5: Strategy Diversification

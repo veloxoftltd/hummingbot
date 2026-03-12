@@ -109,4 +109,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-11*
-*Last updated: 2026-03-12 after Plan 04-02*
+*Last updated: 2026-03-12 after Plan 04-05*
