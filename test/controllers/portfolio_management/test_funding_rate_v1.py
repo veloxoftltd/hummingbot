@@ -1,9 +1,24 @@
-"""Tests for FundingRateV1 controller - covers STRAT-04."""
+"""Tests for FundingRateV1 controller - covers STRAT-04.
+
+Requirements covered:
+- STRAT-04: Funding rate arbitrage for market-neutral income
+- Rate threshold for profitability (0.01% per 8h)
+- Entry timing window (30-60 min before funding)
+- Spot hedge for delta-neutral positions
+- Exit after funding payment + delay
+"""
 from decimal import Decimal
 
 import pytest
 
 from test.controllers.portfolio_management.conftest import MockFundingInfo
+
+# Import the controller (now implemented)
+from controllers.portfolio_management.funding_rate_v1 import (
+    FundingRateV1Controller,
+    FundingRateV1Config,
+)
+from hummingbot.core.data_type.common import TradeType
 
 
 class TestFundingRateV1RateThreshold:
@@ -11,27 +26,17 @@ class TestFundingRateV1RateThreshold:
 
     def test_rate_below_threshold_returns_false(self):
         """Rate < 0.01% should return is_rate_profitable=False."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
         # Rate is 0.005% (below 0.01% threshold)
-        mock_funding_info_low_rate = MockFundingInfo(rate=Decimal("0.00005"))
-        result = controller.is_rate_profitable(mock_funding_info_low_rate)
+        mock_funding_info = MockFundingInfo(rate=Decimal("0.00005"))
+        result = controller.is_rate_profitable(mock_funding_info)
 
         assert result is False, "Rate below threshold should return False"
 
     def test_rate_at_threshold_returns_true(self):
         """Rate >= 0.01% should return is_rate_profitable=True."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -43,33 +48,23 @@ class TestFundingRateV1RateThreshold:
 
     def test_rate_above_threshold_returns_true(self):
         """Rate > 0.01% should return is_rate_profitable=True."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
         # Rate is 0.02% (above 0.01% threshold)
-        mock_funding_info_high_rate = MockFundingInfo(rate=Decimal("0.0002"))
-        result = controller.is_rate_profitable(mock_funding_info_high_rate)
+        mock_funding_info = MockFundingInfo(rate=Decimal("0.0002"))
+        result = controller.is_rate_profitable(mock_funding_info)
 
         assert result is True, "Rate above threshold should return True"
 
     def test_negative_rate_uses_absolute_value(self):
         """Negative rate should use absolute value for threshold check."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
         # Rate is -0.01% (absolute value at threshold)
-        mock_funding_info_negative = MockFundingInfo(rate=Decimal("-0.0001"))
-        result = controller.is_rate_profitable(mock_funding_info_negative)
+        mock_funding_info = MockFundingInfo(rate=Decimal("-0.0001"))
+        result = controller.is_rate_profitable(mock_funding_info)
 
         assert result is True, "Negative rate should use absolute value"
 
@@ -79,11 +74,6 @@ class TestFundingRateV1EntryTiming:
 
     def test_45_min_before_funding_in_window(self):
         """45 minutes before funding should return in_entry_window=True."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -100,11 +90,6 @@ class TestFundingRateV1EntryTiming:
 
     def test_10_min_before_funding_not_in_window(self):
         """10 minutes before funding should return in_entry_window=False (too late)."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -120,11 +105,6 @@ class TestFundingRateV1EntryTiming:
 
     def test_90_min_before_funding_not_in_window(self):
         """90 minutes before funding should return in_entry_window=False (too early)."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -140,11 +120,6 @@ class TestFundingRateV1EntryTiming:
 
     def test_edge_30_min_before_funding_in_window(self):
         """30 minutes before funding (edge) should be in window."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -160,11 +135,6 @@ class TestFundingRateV1EntryTiming:
 
     def test_edge_60_min_before_funding_in_window(self):
         """60 minutes before funding (edge) should be in window."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -184,12 +154,6 @@ class TestFundingRateV1HedgeIntegration:
 
     def test_hedge_pair_creates_two_configs(self):
         """create_hedge_pair should return 2 PositionExecutorConfigs."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-        from hummingbot.core.data_type.common import TradeType
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -205,12 +169,6 @@ class TestFundingRateV1HedgeIntegration:
 
     def test_hedge_pair_opposite_sides(self):
         """Hedge pair should have opposite sides (perp SHORT -> spot LONG)."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-        from hummingbot.core.data_type.common import TradeType
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -226,12 +184,6 @@ class TestFundingRateV1HedgeIntegration:
 
     def test_hedge_pair_matching_amounts(self):
         """Hedge pair should have matching amounts for delta-neutral."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-        from hummingbot.core.data_type.common import TradeType
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -252,11 +204,6 @@ class TestFundingRateV1ExitLogic:
 
     def test_should_exit_after_funding_plus_delay(self):
         """Should exit after funding timestamp + exit_delay."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
@@ -275,11 +222,6 @@ class TestFundingRateV1ExitLogic:
 
     def test_should_not_exit_before_funding(self):
         """Should NOT exit before funding has occurred."""
-        from controllers.portfolio_management.funding_rate_v1 import (
-            FundingRateV1Config,
-            FundingRateV1Controller,
-        )
-
         config = FundingRateV1Config()
         controller = FundingRateV1Controller(config)
 
