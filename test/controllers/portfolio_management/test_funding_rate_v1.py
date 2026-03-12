@@ -1,6 +1,5 @@
 """Tests for FundingRateV1 controller - covers STRAT-04."""
 from decimal import Decimal
-from unittest.mock import MagicMock
 
 import pytest
 
