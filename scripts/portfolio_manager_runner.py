@@ -65,7 +65,7 @@ class PortfolioManagerRunnerConfig(StrategyV2ConfigBase):
     # Connector configuration
     # Using paper_trade (no API keys needed)
     connector_name: str = Field(
-        default="paper_trade",
+        default="binance_paper_trade",
         description="Primary connector for perpetual trading"
     )
     spot_connector: Optional[str] = Field(
@@ -151,9 +151,9 @@ class PortfolioManagerRunner(StrategyV2Base):
     - Format status dashboard display
     """
 
-    # Default markets - using paper_trade (no API keys needed)
+    # Default markets - using binance_paper_trade (no API keys needed)
     markets = {
-        "paper_trade": {
+        "binance_paper_trade": {
             "LINK-USDT",
             "ADA-USDT",
             "DOT-USDT",
