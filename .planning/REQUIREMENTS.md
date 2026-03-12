@@ -36,7 +36,7 @@ Requirements for profitable trading system. Each maps to roadmap phases.
 - [x] **STRAT-02**: System switches strategies based on detected regime
 - [ ] **STRAT-03**: Grid trading controller for ranging markets (ADX < 25)
 - [ ] **STRAT-04**: Funding rate arbitrage for market-neutral income
-- [ ] **STRAT-05**: Multi-strategy portfolio with allocation rules
+- [x] **STRAT-05**: Multi-strategy portfolio with allocation rules
 
 ### Execution Quality
 
@@ -97,7 +97,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STRAT-02 | Phase 1 | **Complete** |
 | STRAT-03 | Phase 5 | Pending |
 | STRAT-04 | Phase 5 | Pending |
-| STRAT-05 | Phase 5 | Pending |
+| STRAT-05 | Phase 5 | Complete |
 | EXEC-01 | Phase 4 | **Complete** |
 | EXEC-02 | Phase 4 | Complete |
 | EXEC-03 | Phase 4 | **Complete** |

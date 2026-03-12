@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-stopped_at: Phase 5 Plan 02 complete
-last_updated: "2026-03-12T11:00:00.000Z"
-last_activity: 2026-03-12 — Completed 05-02-PLAN.md (Funding Rate Controller)
+stopped_at: Phase 5 Plan 03 complete
+last_updated: "2026-03-12T11:02:45.000Z"
+last_activity: 2026-03-12 — Completed 05-03-PLAN.md (Portfolio Manager)
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 26
-  completed_plans: 24
-  percent: 92
+  completed_plans: 25
+  percent: 96
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-11)
 
 **Core value:** Bots must execute profitable trades
-**Current focus:** Phase 4 Complete - Ready for Phase 5
+**Current focus:** Phase 5 in progress - PortfolioManager complete
 
 ## Current Position
 
 Phase: 5 of 5 (Strategy Diversification) - IN PROGRESS
-Plan: 3 of 5 (05-02-PLAN.md completed)
-Status: Funding Rate Controller implemented, tests passing
-Last activity: 2026-03-12 — Completed 05-02-PLAN.md (Funding Rate Controller)
+Plan: 4 of 5 (05-03-PLAN.md completed)
+Status: Portfolio Manager implemented, 12 tests passing
+Last activity: 2026-03-12 — Completed 05-03-PLAN.md (Portfolio Manager)
 
-Progress: [█████████░] 92%
+Progress: [█████████░] 96%
 
 ## Performance Metrics
 
@@ -47,10 +47,10 @@ Progress: [█████████░] 92%
 | 2. Risk Management | 6 | 27 min | 4.5 min |
 | 3. Validation Framework | 4 | 20 min | 5.0 min |
 | 4. Live Deployment | 4 | 21 min | 5.3 min |
-| 5. Strategy Diversification | 2 | 19 min | 9.5 min |
+| 5. Strategy Diversification | 3 | 24 min | 8.0 min |
 
 **Recent Trend:**
-- Last 5 plans: 04-01 (7 min), 04-05 (3 min), 04-06 (4 min), 05-01 (9 min), 05-02 (10 min)
+- Last 5 plans: 04-05 (3 min), 04-06 (4 min), 05-01 (9 min), 05-02 (10 min), 05-03 (5 min)
 - Trend: Fast execution (TDD implementation)
 
 *Updated after each plan completion*
@@ -118,6 +118,10 @@ Recent decisions affecting current work:
 - [Phase 05-02]: Rate threshold uses abs() for both positive and negative rates
 - [Phase 05-02]: Entry window 30-60 min before funding (per CONTEXT.md)
 - [Phase 05-02]: Lazy imports in __init__.py to handle Cython-dependent modules
+- [Phase 05-03]: ADX < 25 activates grid, ADX > 25 activates directional
+- [Phase 05-03]: Funding opportunity (rate >= 0.01%, 30-60min window) overrides regime selection
+- [Phase 05-03]: Cooldown 1 hour between switches; funding can override
+- [Phase 05-03]: Per-symbol limit $500, total portfolio $5000
 
 ### Pending Todos
 
@@ -139,6 +143,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T11:00:00.000Z
-Stopped at: Completed 05-02-PLAN.md
-Resume file: .planning/phases/05-strategy-diversification/05-03-PLAN.md
+Last session: 2026-03-12T11:02:45.000Z
+Stopped at: Completed 05-03-PLAN.md
+Resume file: .planning/phases/05-strategy-diversification/05-04-PLAN.md
