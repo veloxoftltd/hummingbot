@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 5 context gathered
-last_updated: "2026-03-12T10:21:50.220Z"
-last_activity: 2026-03-12 — Completed 04-06-PLAN.md (Daily Summary DB Loading)
+status: in-progress
+stopped_at: Phase 5 Plan 02 complete
+last_updated: "2026-03-12T11:00:00.000Z"
+last_activity: 2026-03-12 — Completed 05-02-PLAN.md (Funding Rate Controller)
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 22
-  completed_plans: 22
-  percent: 100
+  total_plans: 26
+  completed_plans: 24
+  percent: 92
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-11)
 
 ## Current Position
 
-Phase: 4 of 5 (Live Deployment) - COMPLETE
-Plan: 7 of 7 (04-06-PLAN.md completed - gap closure)
-Status: Phase 4 complete, VAL-04 fully closed
-Last activity: 2026-03-12 — Completed 04-06-PLAN.md (Daily Summary DB Loading)
+Phase: 5 of 5 (Strategy Diversification) - IN PROGRESS
+Plan: 3 of 5 (05-02-PLAN.md completed)
+Status: Funding Rate Controller implemented, tests passing
+Last activity: 2026-03-12 — Completed 05-02-PLAN.md (Funding Rate Controller)
 
-Progress: [██████████] 100%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -47,9 +47,10 @@ Progress: [██████████] 100%
 | 2. Risk Management | 6 | 27 min | 4.5 min |
 | 3. Validation Framework | 4 | 20 min | 5.0 min |
 | 4. Live Deployment | 4 | 21 min | 5.3 min |
+| 5. Strategy Diversification | 2 | 19 min | 9.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 03-02 (5 min), 03-03 (8 min), 04-00 (7 min), 04-01 (7 min)
+- Last 5 plans: 04-01 (7 min), 04-05 (3 min), 04-06 (4 min), 05-01 (9 min), 05-02 (10 min)
 - Trend: Fast execution (TDD implementation)
 
 *Updated after each plan completion*
@@ -110,6 +111,9 @@ Recent decisions affecting current work:
 - [Phase 04]: Testnet deployment: 5 symbols (LINK, ADA, DOT, XRP, DOGE), $1k per bot, 25% drawdown halt
 - [Phase 04-05]: YAML config files use controller_type and controller_name for v2_with_controllers.py compatibility
 - [Phase 04-06]: PnL calculated per-symbol with position tracking (LONG/SHORT)
+- [Phase 05-01]: Grid trading activates when ADX < 25 (same threshold as RegimeFlexV1)
+- [Phase 05-01]: ATR-based grid spacing: low vol=5 levels, normal=4, high=3
+- [Phase 05-01]: Breakout exit when ADX > 30 (5 points above activation)
 
 ### Pending Todos
 
@@ -131,6 +135,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T10:21:50.217Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-strategy-diversification/05-CONTEXT.md
+Last session: 2026-03-12T10:52:00.000Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: .planning/phases/05-strategy-diversification/05-02-PLAN.md

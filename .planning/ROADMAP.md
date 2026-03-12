@@ -112,7 +112,7 @@ Plans:
 
 Plans:
 - [x] 05-00-PLAN.md — Wave 0: TDD test stubs for portfolio management modules
-- [ ] 05-01-PLAN.md — Wave 1: GridTradingV1 controller (ADX < 25, ATR spacing)
+- [x] 05-01-PLAN.md — Wave 1: GridTradingV1 controller (ADX < 25, ATR spacing)
 - [ ] 05-02-PLAN.md — Wave 1: FundingRateV1 controller (spot-perpetual arbitrage)
 - [ ] 05-03-PLAN.md — Wave 2: PortfolioManager (strategy coordination, transitions)
 - [ ] 05-04-PLAN.md — Wave 3: Portfolio backtest and deployment configuration
@@ -128,4 +128,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. Risk Management | 6/6 | Complete | 2026-03-11 |
 | 3. Validation Framework | 4/4 | Complete   | 2026-03-11 |
 | 4. Live Deployment | 7/7 | Complete | 2026-03-12 |
-| 5. Strategy Diversification | 1/5 | In Progress | - |
+| 5. Strategy Diversification | 2/5 | In Progress | - |
