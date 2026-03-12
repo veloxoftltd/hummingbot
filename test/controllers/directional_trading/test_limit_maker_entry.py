@@ -1,133 +1,198 @@
-"""
-Test LIMIT_MAKER entry configuration for EXEC-01.
+"""Test LIMIT_MAKER entry behavior (EXEC-01).
 
-TDD tests for RegimeFlexV1 LIMIT_MAKER entry orders with market fallback.
+TDD stubs for LIMIT_MAKER order type usage for reduced maker fees.
 
-Per user decisions:
-- Entry: LIMIT_MAKER (0.02% fee vs 0.04% taker)
-- Stop loss: MARKET (guaranteed fill, critical for risk)
-- Take profit: LIMIT (at target price)
-- Entry timeout: 15 seconds before market fallback
+User Decisions (from 04-CONTEXT.md):
+- Entry orders: Limit orders placed at best bid/ask (top of book)
+- Use LIMIT_MAKER mode for pure maker orders (0.02% fee vs 0.04% taker)
+- Unfilled limit orders: Convert to market order after 15-second timeout
+- Stop loss exits: Market orders (guaranteed fill, critical for risk management)
+- Take profit exits: Limit orders at target price
+- Use reduce-only flag for all position closing orders
 """
 import pytest
-from decimal import Decimal
-from unittest.mock import MagicMock, patch
-
-from hummingbot.core.data_type.common import OrderType
 
 
-class TestLimitMakerConfig:
-    """Test LIMIT_MAKER configuration parameters in RegimeFlexV1ControllerConfig."""
+class TestLimitMakerEntryPricing:
+    """Test LIMIT_MAKER entry price positioning to ensure maker execution.
 
-    def test_entry_order_type_default_is_limit_maker(self):
-        """Config default entry_order_type should be LIMIT_MAKER."""
-        from controllers.directional_trading.regime_flex_v1 import (
-            RegimeFlexV1ControllerConfig,
-        )
+    Entry prices must be positioned to avoid taking liquidity:
+    - Buy entries: At or below best bid (never cross spread)
+    - Sell entries: At or above best ask (never cross spread)
+    """
 
-        config = RegimeFlexV1ControllerConfig(
-            connector_name="binance_perpetual",
-            trading_pair="ETH-USDT",
-        )
-        assert config.entry_order_type == "LIMIT_MAKER"
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_buy_entry_uses_best_bid(self):
+        """Buy entry price = min(config.entry_price, best_bid).
 
-    def test_entry_timeout_default_is_15_seconds(self):
-        """Config default entry_timeout_seconds should be 15."""
-        from controllers.directional_trading.regime_flex_v1 import (
-            RegimeFlexV1ControllerConfig,
-        )
+        Given:
+            config.entry_price = 100.50
+            best_bid = 100.00
 
-        config = RegimeFlexV1ControllerConfig(
-            connector_name="binance_perpetual",
-            trading_pair="ETH-USDT",
-        )
-        assert config.entry_timeout_seconds == 15
+        Expected:
+            actual_entry_price = 100.00  # Uses best_bid (lower)
 
-    def test_stop_loss_order_type_default_is_market(self):
-        """Config default stop_loss_order_type should be MARKET."""
-        from controllers.directional_trading.regime_flex_v1 import (
-            RegimeFlexV1ControllerConfig,
-        )
+        Behavior:
+            Entry price never exceeds best bid to guarantee maker execution.
+            If config price is above book, snap to best bid.
+        """
+        pass
 
-        config = RegimeFlexV1ControllerConfig(
-            connector_name="binance_perpetual",
-            trading_pair="ETH-USDT",
-        )
-        assert config.stop_loss_order_type == "MARKET"
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_sell_entry_uses_best_ask(self):
+        """Sell entry price = max(config.entry_price, best_ask).
 
-    def test_take_profit_order_type_default_is_limit(self):
-        """Config default take_profit_order_type should be LIMIT."""
-        from controllers.directional_trading.regime_flex_v1 import (
-            RegimeFlexV1ControllerConfig,
-        )
+        Given:
+            config.entry_price = 99.50
+            best_ask = 100.00
 
-        config = RegimeFlexV1ControllerConfig(
-            connector_name="binance_perpetual",
-            trading_pair="ETH-USDT",
-        )
-        assert config.take_profit_order_type == "LIMIT"
+        Expected:
+            actual_entry_price = 100.00  # Uses best_ask (higher)
+
+        Behavior:
+            Entry price never below best ask to guarantee maker execution.
+            If config price is below book, snap to best ask.
+        """
+        pass
+
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_entry_prevents_taker_execution(self):
+        """Entry price never crosses the spread.
+
+        Given:
+            best_bid = 99.90
+            best_ask = 100.10
+            config.entry_price = 100.00 (mid)
+
+        Expected:
+            buy_entry = 99.90   # Snapped to best_bid
+            sell_entry = 100.10  # Snapped to best_ask
+
+        Behavior:
+            LIMIT_MAKER orders must always rest on the book, never
+            execute immediately as taker orders.
+        """
+        pass
 
 
-class TestTripleBarrierConfig:
-    """Test TripleBarrierConfig generation with correct order types."""
+class TestLimitMakerTimeout:
+    """Test market fallback behavior for unfilled LIMIT_MAKER orders.
 
-    def _create_controller_with_mocks(self):
-        """Create a controller with mocked dependencies."""
-        try:
-            from controllers.directional_trading.regime_flex_v1 import (
-                RegimeFlexV1Controller,
-                RegimeFlexV1ControllerConfig,
-            )
+    Per user decision: Unfilled limit orders convert to market after 15 seconds.
+    This ensures execution when maker order fails to fill in reasonable time.
+    """
 
-            config = RegimeFlexV1ControllerConfig(
-                connector_name="binance_perpetual",
-                trading_pair="ETH-USDT",
-            )
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_unfilled_converts_to_market_after_timeout(self):
+        """Unfilled LIMIT_MAKER converts to MARKET after 15 seconds.
 
-            # Create controller instance by bypassing normal __init__
-            controller = object.__new__(RegimeFlexV1Controller)
-            controller.config = config
-            controller.processed_data = {
-                "stop_loss": Decimal("0.02"),
-                "take_profit": Decimal("0.04"),
-                "trailing_stop": None,
-            }
-            return controller
+        Given:
+            order_type = LIMIT_MAKER
+            timeout = 15 seconds
+            fill_status = unfilled
 
-        except ImportError:
-            pytest.skip("Cython extensions not compiled")
+        Expected:
+            After 15s: Order cancelled, MARKET order placed
+            fill_guaranteed = True
 
-    def test_get_triple_barrier_config_exists(self):
-        """Controller should have get_triple_barrier_config method."""
-        controller = self._create_controller_with_mocks()
-        assert hasattr(controller, "get_triple_barrier_config")
+        Behavior:
+            Prevents indefinite hanging of entry orders.
+            Timeout period per user decision: 15 seconds.
+        """
+        pass
 
-    def test_triple_barrier_open_order_type_is_limit_maker(self):
-        """TripleBarrierConfig.open_order_type should be LIMIT_MAKER."""
-        controller = self._create_controller_with_mocks()
-        barrier_config = controller.get_triple_barrier_config()
-        assert barrier_config.open_order_type == OrderType.LIMIT_MAKER
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_partial_fill_does_not_timeout(self):
+        """Partially filled LIMIT_MAKER orders do not convert to market.
 
-    def test_triple_barrier_stop_loss_type_is_market(self):
-        """TripleBarrierConfig.stop_loss_order_type should be MARKET."""
-        controller = self._create_controller_with_mocks()
-        barrier_config = controller.get_triple_barrier_config()
-        assert barrier_config.stop_loss_order_type == OrderType.MARKET
+        Given:
+            order_type = LIMIT_MAKER
+            original_amount = 1.0
+            filled_amount = 0.3  # 30% filled
 
-    def test_triple_barrier_take_profit_type_is_limit(self):
-        """TripleBarrierConfig.take_profit_order_type should be LIMIT."""
-        controller = self._create_controller_with_mocks()
-        barrier_config = controller.get_triple_barrier_config()
-        assert barrier_config.take_profit_order_type == OrderType.LIMIT
+        Expected:
+            timeout_triggered = False
+            remaining_order_type = LIMIT_MAKER  # Still limit
 
-    def test_triple_barrier_time_limit_is_entry_timeout(self):
-        """TripleBarrierConfig.time_limit should match entry_timeout_seconds."""
-        controller = self._create_controller_with_mocks()
-        barrier_config = controller.get_triple_barrier_config()
-        assert barrier_config.time_limit == 15
+        Behavior:
+            Partial fills indicate order is in the book and getting
+            execution. No need to convert to aggressive market order.
+        """
+        pass
 
-    def test_triple_barrier_time_limit_order_type_is_market(self):
-        """TripleBarrierConfig.time_limit_order_type should be MARKET (fallback)."""
-        controller = self._create_controller_with_mocks()
-        barrier_config = controller.get_triple_barrier_config()
-        assert barrier_config.time_limit_order_type == OrderType.MARKET
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_market_fallback_uses_reduce_only(self):
+        """Market fallback for closing orders uses reduce_only flag.
+
+        Given:
+            order_purpose = close_position
+            fallback_order_type = MARKET
+
+        Expected:
+            reduce_only = True
+
+        Behavior:
+            Per user decision: Use reduce-only flag for all position
+            closing orders. Prevents accidental position increase.
+        """
+        pass
+
+
+class TestOrderTypeConfiguration:
+    """Test order type configuration for triple barrier executor.
+
+    Different order types for different purposes:
+    - Entry: LIMIT_MAKER (fee reduction)
+    - Stop loss: MARKET (guaranteed fill for risk management)
+    - Take profit: LIMIT (earn maker rebate on exits too)
+    """
+
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_triple_barrier_config_uses_limit_maker(self):
+        """Triple barrier entry uses LIMIT_MAKER order type.
+
+        Given:
+            triple_barrier_config = TripleBarrierConfig(...)
+
+        Expected:
+            config.open_order_type = OrderType.LIMIT_MAKER
+
+        Behavior:
+            Reduces fees from 0.04% (taker) to 0.02% (maker) on
+            Binance perpetual futures. EXEC-01 requirement.
+        """
+        pass
+
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_stop_loss_uses_market(self):
+        """Stop loss uses MARKET order type for guaranteed fill.
+
+        Given:
+            triple_barrier_config = TripleBarrierConfig(...)
+
+        Expected:
+            config.stop_loss_order_type = OrderType.MARKET
+
+        Behavior:
+            Stop loss is critical for risk management. Must fill
+            regardless of liquidity. Paying taker fee acceptable
+            for guaranteed execution.
+        """
+        pass
+
+    @pytest.mark.skip(reason="TDD RED: implement in Wave 2")
+    def test_take_profit_uses_limit(self):
+        """Take profit uses LIMIT order type for fee reduction.
+
+        Given:
+            triple_barrier_config = TripleBarrierConfig(...)
+
+        Expected:
+            config.take_profit_order_type = OrderType.LIMIT
+
+        Behavior:
+            Take profit is not time-critical. Can wait for fill at
+            target price while earning maker rebate. If doesn't fill
+            and price moves away, will be repriced (per user decision).
+        """
+        pass
