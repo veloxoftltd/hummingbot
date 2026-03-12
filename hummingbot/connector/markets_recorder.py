@@ -379,6 +379,8 @@ class MarketsRecorder:
 
         with self._sql_manager.get_new_session() as session:
             with session.begin():
+                # Capture expected_price for slippage tracking (EXEC-02)
+                # evt.price == evt.price is a NaN check (NaN != NaN)
                 order_record: Order = Order(id=evt.order_id,
                                             config_file_path=self._config_file_path,
                                             strategy=self._strategy_name,
@@ -391,6 +393,7 @@ class MarketsRecorder:
                                             amount=Decimal(evt.amount),
                                             leverage=evt.leverage if evt.leverage else 1,
                                             price=Decimal(evt.price) if evt.price == evt.price else Decimal(0),
+                                            expected_price=Decimal(evt.price) if evt.price == evt.price else None,
                                             position=evt.position if evt.position else PositionAction.NIL.value,
                                             last_status=event_type.name,
                                             last_update_timestamp=timestamp,
