@@ -40,9 +40,9 @@ Requirements for profitable trading system. Each maps to roadmap phases.
 
 ### Execution Quality
 
-- [ ] **EXEC-01**: Bot uses limit orders (maker) where possible for fee reduction
+- [x] **EXEC-01**: Bot uses limit orders (maker) where possible for fee reduction
 - [ ] **EXEC-02**: Order slippage tracked and optimized (<0.1% target)
-- [ ] **EXEC-03**: DNS/connectivity issues don't prevent order execution
+- [x] **EXEC-03**: DNS/connectivity issues don't prevent order execution
 
 ## v2 Requirements
 
@@ -98,9 +98,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STRAT-03 | Phase 5 | Pending |
 | STRAT-04 | Phase 5 | Pending |
 | STRAT-05 | Phase 5 | Pending |
-| EXEC-01 | Phase 4 | Pending |
+| EXEC-01 | Phase 4 | **Complete** |
 | EXEC-02 | Phase 4 | Pending |
-| EXEC-03 | Phase 4 | Pending |
+| EXEC-03 | Phase 4 | **Complete** |
 
 **Coverage:**
 - v1 requirements: 22 total
@@ -109,4 +109,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-11*
-*Last updated: 2026-03-11 after Plan 02-05*
+*Last updated: 2026-03-12 after Plan 04-02*
