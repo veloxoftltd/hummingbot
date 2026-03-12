@@ -28,6 +28,8 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
+import yaml
+
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -71,6 +73,8 @@ TESTNET_CONFIG = {
     "target_trades": 50,                 # 50+ trades target
     "early_halt_drawdown": 0.25,         # 25% drawdown halt
 }
+
+CONFIG_DIR = "conf/controllers"
 
 
 def create_bot_config(trading_pair: str) -> RegimeFlexV1ControllerConfig:
@@ -122,6 +126,52 @@ def create_bot_config(trading_pair: str) -> RegimeFlexV1ControllerConfig:
             kelly_rr_ratio=2.0,
             kelly_fraction=0.5,
         )
+
+
+def save_config_to_yaml(config: RegimeFlexV1ControllerConfig, output_dir: str) -> str:
+    """
+    Save controller config as YAML file for v2_with_controllers.py.
+
+    Args:
+        config: RegimeFlexV1ControllerConfig instance
+        output_dir: Directory to save YAML file
+
+    Returns:
+        Path to saved file
+    """
+    os.makedirs(output_dir, exist_ok=True)
+
+    # Build YAML data with required fields for v2_with_controllers
+    # controller_type and controller_name are required by load_controller_configs()
+    yaml_data = {
+        "controller_type": "directional_trading",
+        "controller_name": "regime_flex_v1",
+        "connector_name": config.connector_name,
+        "trading_pair": config.trading_pair,
+        "interval": config.interval,
+        "trend_interval": config.trend_interval,
+        "direction_interval": config.direction_interval,
+        "entry_order_type": config.entry_order_type,
+        "entry_timeout_seconds": config.entry_timeout_seconds,
+        "stop_loss_order_type": config.stop_loss_order_type,
+        "take_profit_order_type": config.take_profit_order_type,
+        "drawdown_halt_threshold": config.drawdown_halt_threshold,
+        "drawdown_alert_threshold": config.drawdown_alert_threshold,
+        "drawdown_resume_threshold": config.drawdown_resume_threshold,
+        "kelly_win_rate": config.kelly_win_rate,
+        "kelly_rr_ratio": config.kelly_rr_ratio,
+        "kelly_fraction": config.kelly_fraction,
+    }
+
+    # Generate filename: regime_flex_v1_link_usdt.yml
+    symbol_slug = config.trading_pair.replace("-", "_").lower()
+    filename = f"regime_flex_v1_{symbol_slug}.yml"
+    filepath = os.path.join(output_dir, filename)
+
+    with open(filepath, "w") as f:
+        yaml.dump(yaml_data, f, default_flow_style=False, sort_keys=False)
+
+    return filepath
 
 
 def validate_environment() -> bool:
@@ -205,15 +255,33 @@ def main():
     print(f"Start time: {datetime.now().isoformat()}")
     print(f"Target end: {datetime.now().isoformat()} + {TESTNET_CONFIG['min_duration_days']} days")
 
-    # NOTE: Actual bot instantiation requires Hummingbot runtime
-    # This script prepares configs for use with:
-    #   start --script v2_with_controllers.py
-    #
-    # For automated deployment, configs should be saved to:
-    #   conf/controllers/regime_flex_v1_*.yml
+    # Save YAML configs for v2_with_controllers.py
+    saved_files = []
+    for config in configs:
+        filepath = save_config_to_yaml(config, CONFIG_DIR)
+        saved_files.append(filepath)
+        logger.info(f"Saved config: {filepath}")
 
-    logger.info("Testnet runner initialized. Configs ready for deployment.")
-    logger.info("To run bots, use: start --script v2_with_controllers.py")
+    print("\n" + "-" * 60)
+    print("CONFIG FILES SAVED")
+    print("-" * 60)
+    print(f"\nDirectory: {CONFIG_DIR}/")
+    for f in saved_files:
+        print(f"  - {os.path.basename(f)}")
+
+    print("\n" + "-" * 60)
+    print("NEXT STEPS - START BOTS")
+    print("-" * 60)
+    print("\nOption 1: Use launcher script (recommended)")
+    print("  ./scripts/launch_testnet.sh")
+    print("\nOption 2: Manual start in Hummingbot")
+    print("  1. Start Hummingbot: ./start")
+    print("  2. In Hummingbot CLI: start --script v2_with_controllers.py")
+    print("  3. When prompted for controllers_config, enter:")
+    config_names = [os.path.basename(f) for f in saved_files]
+    print(f"     {','.join(config_names)}")
+
+    logger.info("Testnet configs generated. Run launch_testnet.sh to deploy.")
 
     return 0
 
