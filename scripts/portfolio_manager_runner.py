@@ -150,6 +150,25 @@ class PortfolioManagerRunner(StrategyV2Base):
     - Format status dashboard display
     """
 
+    # Default markets - used when running without a config file
+    # These match the default symbols in PortfolioManagerRunnerConfig
+    markets = {
+        "binance_perpetual": {
+            "LINK-USDT",
+            "ADA-USDT",
+            "DOT-USDT",
+            "XRP-USDT",
+            "DOGE-USDT",
+        },
+        "binance": {
+            "LINK-USDT",
+            "ADA-USDT",
+            "DOT-USDT",
+            "XRP-USDT",
+            "DOGE-USDT",
+        },
+    }
+
     @classmethod
     def init_markets(cls, config: PortfolioManagerRunnerConfig):
         """Initialize markets for the strategy.
