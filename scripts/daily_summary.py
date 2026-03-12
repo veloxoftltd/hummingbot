@@ -24,6 +24,9 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Dict, List, Optional
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -34,9 +37,9 @@ try:
         calculate_slippage,
         format_slippage_summary,
     )
-    FULL_IMPORT_AVAILABLE = True
+    SLIPPAGE_IMPORT_AVAILABLE = True
 except ImportError:
-    FULL_IMPORT_AVAILABLE = False
+    SLIPPAGE_IMPORT_AVAILABLE = False
     # Minimal implementations for standalone use
     SLIPPAGE_ALERT_THRESHOLD = Decimal("0.001")  # 0.1%
 
@@ -64,6 +67,17 @@ except ImportError:
             f"max={float(max_slippage) * 100:.4f}%, "
             f"trades={trade_count}"
         )
+
+
+# Try to import Hummingbot database models
+try:
+    from hummingbot.model.trade_fill import TradeFill
+    from hummingbot.model.order import Order
+    DB_IMPORT_AVAILABLE = True
+except ImportError:
+    DB_IMPORT_AVAILABLE = False
+    TradeFill = None
+    Order = None
 
 
 # Expected backtest metrics for comparison (from Phase 1-3)
@@ -179,19 +193,126 @@ def load_trades_from_db(
         end_timestamp: End time in ms
 
     Returns:
-        List of trade dictionaries
+        List of trade dictionaries with:
+        - fill_price: Actual execution price
+        - expected_price: Price at order creation (for slippage)
+        - pnl: Profit/loss (calculated from entry/exit pairs)
+        - trade_type: BUY or SELL
+        - timestamp: Trade timestamp in ms
+        - symbol: Trading pair
     """
-    # NOTE: Actual implementation requires SQLAlchemy session
-    # This is a stub for the daily summary generation logic
-    #
-    # Real implementation would:
-    # 1. Connect to SQLite database at db_path
-    # 2. Query TradeFill table with timestamp filters
-    # 3. Join with Order table to get expected_price
-    # 4. Calculate PnL from position entry/exit pairs
-    #
-    # For testnet validation, manually inspect data/*.db
-    return []
+    if not DB_IMPORT_AVAILABLE:
+        logging.getLogger("daily_summary").warning(
+            "Hummingbot models not available. Run in Hummingbot environment."
+        )
+        return []
+
+    if not os.path.exists(db_path):
+        return []
+
+    try:
+        # Create SQLAlchemy engine and session
+        engine = create_engine(f"sqlite:///{db_path}")
+        Session = sessionmaker(bind=engine)
+        session = Session()
+
+        # Query TradeFill with timestamp filter
+        trades = TradeFill.get_trades(
+            sql_session=session,
+            start_time=start_timestamp,
+            end_time=end_timestamp,
+        )
+
+        if not trades:
+            session.close()
+            return []
+
+        # Convert to list of dicts with expected_price from Order
+        result = []
+        for trade in trades:
+            expected_price = None
+            if trade.order is not None:
+                expected_price = float(trade.order.expected_price) if trade.order.expected_price else None
+
+            result.append({
+                "fill_price": float(trade.price),
+                "expected_price": expected_price,
+                "trade_type": trade.trade_type,
+                "timestamp": trade.timestamp,
+                "symbol": trade.symbol,
+                "amount": float(trade.amount),
+                "pnl": 0,  # Calculated in post-processing
+            })
+
+        # Calculate PnL from entry/exit pairs
+        result = calculate_pnl_from_trades(result)
+
+        session.close()
+        return result
+
+    except Exception as e:
+        logging.getLogger("daily_summary").error(f"Database error: {e}")
+        return []
+
+
+def calculate_pnl_from_trades(trades: List[Dict]) -> List[Dict]:
+    """
+    Calculate PnL by matching entry and exit trades.
+
+    Simple approach:
+    - LONG: BUY at price X, SELL at price Y => PnL = (Y - X) * amount
+    - SHORT: SELL at X, BUY at Y => PnL = (X - Y) * amount
+    """
+    if not trades:
+        return trades
+
+    # Group by symbol
+    by_symbol: Dict[str, List[Dict]] = {}
+    for trade in trades:
+        symbol = trade.get("symbol", "UNKNOWN")
+        if symbol not in by_symbol:
+            by_symbol[symbol] = []
+        by_symbol[symbol].append(trade)
+
+    # Process each symbol's trades
+    for symbol, symbol_trades in by_symbol.items():
+        # Sort by timestamp
+        symbol_trades.sort(key=lambda t: t["timestamp"])
+
+        # Track open position
+        position_side = None  # "LONG" or "SHORT"
+        entry_price = Decimal("0")
+        entry_amount = Decimal("0")
+
+        for trade in symbol_trades:
+            trade_type = trade["trade_type"]
+            price = Decimal(str(trade["fill_price"]))
+            amount = Decimal(str(trade["amount"]))
+
+            if position_side is None:
+                # Opening position
+                position_side = "LONG" if trade_type == "BUY" else "SHORT"
+                entry_price = price
+                entry_amount = amount
+            elif (position_side == "LONG" and trade_type == "SELL") or \
+                 (position_side == "SHORT" and trade_type == "BUY"):
+                # Closing position - calculate PnL
+                if position_side == "LONG":
+                    pnl = (price - entry_price) * min(amount, entry_amount)
+                else:
+                    pnl = (entry_price - price) * min(amount, entry_amount)
+
+                trade["pnl"] = float(pnl)
+
+                # Reset position
+                position_side = None
+                entry_price = Decimal("0")
+                entry_amount = Decimal("0")
+            else:
+                # Adding to position
+                entry_amount += amount
+
+    return trades
 
 
 def main():
