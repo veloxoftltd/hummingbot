@@ -23,15 +23,11 @@ from typing import Dict, List, Optional, Set
 
 from pydantic import Field
 
+# Import portfolio management components
+from controllers.portfolio_management import PortfolioManager, PortfolioManagerConfig
 from hummingbot.connector.connector_base import ConnectorBase
 from hummingbot.data_feed.candles_feed.data_types import CandlesConfig
 from hummingbot.strategy.strategy_v2_base import StrategyV2Base, StrategyV2ConfigBase
-
-# Import portfolio management components
-from controllers.portfolio_management import (
-    PortfolioManager,
-    PortfolioManagerConfig,
-)
 
 
 class PortfolioManagerRunnerConfig(StrategyV2ConfigBase):
@@ -154,6 +150,20 @@ class PortfolioManagerRunner(StrategyV2Base):
     - Format status dashboard display
     """
 
+    @classmethod
+    def init_markets(cls, config: PortfolioManagerRunnerConfig):
+        """Initialize markets for the strategy.
+
+        Sets up which exchanges and trading pairs the bot will connect to.
+        Required by Hummingbot before the strategy can start.
+        """
+        # Set up perpetual markets for all symbols
+        cls.markets = {config.connector_name: set(config.symbols)}
+
+        # Add spot markets if spot connector is configured (for funding rate arbitrage)
+        if config.spot_connector:
+            cls.markets[config.spot_connector] = set(config.symbols)
+
     def __init__(
         self,
         connectors: Dict[str, ConnectorBase],
@@ -232,7 +242,7 @@ class PortfolioManagerRunner(StrategyV2Base):
         lines.append("STRATEGY STATUS")
         lines.append("-" * 40)
         lines.append(f"  {'Symbol':<12} {'Strategy':<12} {'Allocation':<12} {'Pending'}")
-        lines.append(f"  {'-'*10:<12} {'-'*10:<12} {'-'*10:<12} {'-'*8}")
+        lines.append(f"  {'-' * 10:<12} {'-' * 10:<12} {'-' * 10:<12} {'-' * 8}")
 
         for symbol in pm.config.symbols:
             strategy = pm.active_strategies.get(symbol, None)
