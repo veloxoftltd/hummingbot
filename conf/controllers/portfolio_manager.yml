@@ -1,0 +1,57 @@
+# Portfolio Manager Configuration
+# Multi-strategy portfolio coordinator for testnet deployment
+#
+# Usage with v2_with_controllers.py:
+#   start --script v2_with_controllers.py --conf conf/controllers/portfolio_manager.yml
+#
+# Or with standalone script:
+#   start --script portfolio_manager_runner.py
+#
+# Per CONTEXT.md and RESEARCH.md recommendations
+
+controller_type: portfolio_management
+controller_name: portfolio_manager_v1
+
+# Symbols from Phase 4 testnet deployment
+symbols:
+  - LINK-USDT
+  - ADA-USDT
+  - DOT-USDT
+  - XRP-USDT
+  - DOGE-USDT
+
+# Connector configuration
+connector_name: binance_perpetual
+spot_connector: binance
+
+# Allocation limits (per CONTEXT.md)
+# $500 per symbol, $5000 total portfolio
+per_symbol_limit_quote: 500
+total_portfolio_limit: 5000
+
+# Strategy timing (per CONTEXT.md and RESEARCH.md)
+check_interval_seconds: 14400  # 4 hours - regime check frequency
+cooldown_seconds: 3600  # 1 hour - minimum between strategy switches
+
+# Risk management (Phase 2 values)
+drawdown_halt_threshold: 0.20  # Halt trading at 20% drawdown
+drawdown_resume_threshold: 0.10  # Resume at 10% drawdown
+leverage: 10  # 10x leverage for perpetual positions
+
+# Grid trading parameters
+# ADX < 25 = ranging market = activate grid
+grid_adx_threshold: 25
+grid_min_levels: 3
+grid_max_levels: 5
+
+# Funding rate arbitrage parameters
+# Per CONTEXT.md: 30-60 min window before funding
+min_funding_rate: 0.0001  # 0.01% minimum rate for opportunity
+funding_entry_window_start: 3600  # 1 hour before funding
+funding_entry_window_end: 1800  # 30 minutes before funding
+
+# Strategy allocation weights (RESEARCH.md recommendation)
+# These are soft guidelines - actual allocation is regime-based
+# directional_weight: 0.40  # 40% to directional (trending)
+# grid_weight: 0.35  # 35% to grid (ranging)
+# funding_weight: 0.25  # 25% to funding rate arb
