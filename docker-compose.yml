@@ -23,6 +23,9 @@ services:
         max-file: "5"
     tty: true
     stdin_open: true
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     network_mode: host
   #  environment:
   #    - CONFIG_PASSWORD=admin
