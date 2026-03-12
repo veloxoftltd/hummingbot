@@ -8,7 +8,18 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 **Bots must execute profitable trades.** Signal generation, position management, and risk controls all serve this single purpose.
 
-## Current State (v1.0 Shipped)
+## Current Milestone: v1.1 Comprehensive Backtesting
+
+**Goal:** Build a complete backtesting pipeline that validates strategies, compares performance, optimizes parameters, and stress tests the portfolio before live deployment.
+
+**Target features:**
+- Validate all v1.0 strategies against historical data
+- Compare directional vs grid vs funding rate performance
+- Optimize parameters with walk-forward validation
+- Stress test against market crashes and high volatility
+- Generate clear performance reports
+
+## v1.0 Shipped
 
 **Shipped:** 2026-03-12
 **Codebase:** ~25k lines Python, 140 files modified
@@ -64,7 +75,15 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 ### Active
 
-- [ ] 2-week testnet validation run (VAL-04 execution)
+- [ ] Comprehensive backtesting pipeline for all v1.0 strategies
+- [ ] Strategy comparison (directional vs grid vs funding rate)
+- [ ] Parameter optimization with walk-forward validation
+- [ ] Stress testing (crashes, high volatility scenarios)
+- [ ] Performance reporting and visualization
+
+### Deferred to v1.2
+
+- [ ] 2-week testnet validation run
 - [ ] Live performance vs backtest comparison
 - [ ] Production deployment with real capital
 
@@ -108,4 +127,4 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 - **Latency**: 1-minute minimum timeframe
 
 ---
-*Last updated: 2026-03-12 after v1.0 milestone*
+*Last updated: 2026-03-12 after starting v1.1 milestone*
