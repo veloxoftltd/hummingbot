@@ -1,210 +1,194 @@
-"""Test slippage tracking behavior (EXEC-02).
+"""
+TDD tests for slippage tracking (EXEC-02).
 
-TDD stubs for expected price tracking and slippage calculation.
+Tests expected_price column on Order model, DB migration,
+and slippage calculation utility.
 
 User Decisions (from 04-CONTEXT.md):
 - Slippage calculation: Expected price (at order time) vs actual fill price
-- Storage: Add expected_price column to SQLite TradeFill table
+- Storage: Add expected_price column to SQLite Order table
 - Alert threshold: 0.1% per trade (EXEC-02 requirement)
 - Alert delivery: Log warning only (WARNING level in console/logs)
 """
+import logging
+import unittest
+from decimal import Decimal
+from unittest.mock import MagicMock, patch
+
 import pytest
 
 
-class TestExpectedPriceTracking:
-    """Test expected_price column and persistence through order lifecycle.
+class TestOrderExpectedPriceColumn(unittest.TestCase):
+    """Test Order model has expected_price column."""
 
-    Expected price must be captured at order creation time and persist
-    through all fill records for slippage calculation.
-    """
+    def test_order_has_expected_price_attribute(self):
+        """Order model should have expected_price column."""
+        from hummingbot.model.order import Order
 
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_order_stores_expected_price(self):
-        """Order model has expected_price column.
+        # Check the column exists
+        column_names = [c.name for c in Order.__table__.columns]
+        assert "expected_price" in column_names, "expected_price column missing from Order model"
 
-        Given:
-            order = Order(...)
+    def test_expected_price_is_nullable(self):
+        """expected_price should be nullable for existing orders."""
+        from hummingbot.model.order import Order
 
-        Expected:
-            hasattr(order, 'expected_price') == True
-            order.expected_price is nullable (for legacy orders)
+        expected_price_col = Order.__table__.columns["expected_price"]
+        assert expected_price_col.nullable is True, "expected_price should be nullable"
 
-        Behavior:
-            SQLite Order table includes expected_price column.
-            Uses SqliteDecimal type for precision.
-        """
+    def test_expected_price_type_is_decimal(self):
+        """expected_price should be SqliteDecimal type."""
+        from hummingbot.model.order import Order
+
+        expected_price_col = Order.__table__.columns["expected_price"]
+        # SqliteDecimal wraps BigInteger internally
+        assert expected_price_col.type.__class__.__name__ in ("SqliteDecimal", "BigInteger")
+
+
+class TestAddExpectedPriceColumnMigration(unittest.TestCase):
+    """Test DB migration for expected_price column."""
+
+    def test_migration_class_exists(self):
+        """AddExpectedPriceColumn migration should exist."""
+        from hummingbot.model.db_migration.transformations import AddExpectedPriceColumn
+
+        # Migration requires a migrator argument
+        mock_migrator = MagicMock()
+        migration = AddExpectedPriceColumn(mock_migrator)
+        assert migration is not None
+
+    def test_migration_name(self):
+        """Migration should have correct name property."""
+        from hummingbot.model.db_migration.transformations import AddExpectedPriceColumn
+
+        mock_migrator = MagicMock()
+        migration = AddExpectedPriceColumn(mock_migrator)
+        assert migration.name == "AddExpectedPriceColumn"
+
+    def test_migration_version(self):
+        """Migration should have correct to_version (YYYYMMDD format)."""
+        from hummingbot.model.db_migration.transformations import AddExpectedPriceColumn
+
+        mock_migrator = MagicMock()
+        migration = AddExpectedPriceColumn(mock_migrator)
+        # Should be 20260312 for March 12, 2026
+        assert migration.to_version == 20260312
+
+
+class TestSlippageCalculation(unittest.TestCase):
+    """Test slippage calculation utility."""
+
+    def test_calculate_slippage_basic(self):
+        """Slippage = abs(fill - expected) / expected."""
+        from controllers.directional_trading.slippage_tracker import calculate_slippage
+
+        expected = Decimal("100")
+        fill = Decimal("100.1")
+
+        slippage = calculate_slippage(expected, fill)
+        assert slippage == Decimal("0.001"), f"Expected 0.1% slippage, got {slippage}"
+
+    def test_calculate_slippage_negative_direction(self):
+        """Slippage should be absolute (positive)."""
+        from controllers.directional_trading.slippage_tracker import calculate_slippage
+
+        expected = Decimal("100")
+        fill = Decimal("99.9")  # Below expected
+
+        slippage = calculate_slippage(expected, fill)
+        assert slippage == Decimal("0.001"), f"Expected 0.1% slippage, got {slippage}"
+
+    def test_calculate_slippage_none_expected(self):
+        """Returns 0 when expected_price is None."""
+        from controllers.directional_trading.slippage_tracker import calculate_slippage
+
+        slippage = calculate_slippage(None, Decimal("100"))
+        assert slippage == Decimal("0"), f"Expected 0 slippage for None, got {slippage}"
+
+    def test_calculate_slippage_zero_expected(self):
+        """Returns 0 when expected_price is 0."""
+        from controllers.directional_trading.slippage_tracker import calculate_slippage
+
+        slippage = calculate_slippage(Decimal("0"), Decimal("100"))
+        assert slippage == Decimal("0"), f"Expected 0 slippage for zero, got {slippage}"
+
+    def test_slippage_alert_threshold_constant(self):
+        """SLIPPAGE_ALERT_THRESHOLD should be 0.1% (0.001)."""
+        from controllers.directional_trading.slippage_tracker import SLIPPAGE_ALERT_THRESHOLD
+
+        assert SLIPPAGE_ALERT_THRESHOLD == Decimal("0.001"), f"Expected 0.001, got {SLIPPAGE_ALERT_THRESHOLD}"
+
+
+class TestSlippageAlert(unittest.TestCase):
+    """Test slippage alerting."""
+
+    def test_warning_logged_when_exceeding_threshold(self):
+        """WARNING should be logged when slippage > 0.1%."""
+        from controllers.directional_trading.slippage_tracker import check_slippage_alert
+
+        logger = MagicMock(spec=logging.Logger)
+        expected = Decimal("100")
+        fill = Decimal("100.2")  # 0.2% slippage > 0.1% threshold
+
+        check_slippage_alert(expected, fill, "order123", "ETH-USDT", logger)
+
+        logger.warning.assert_called_once()
+        call_args = logger.warning.call_args[0][0]
+        assert "ETH-USDT" in call_args
+        assert "order123" in call_args
+
+    def test_no_warning_when_below_threshold(self):
+        """No WARNING when slippage <= 0.1%."""
+        from controllers.directional_trading.slippage_tracker import check_slippage_alert
+
+        logger = MagicMock(spec=logging.Logger)
+        expected = Decimal("100")
+        fill = Decimal("100.05")  # 0.05% slippage < 0.1% threshold
+
+        check_slippage_alert(expected, fill, "order123", "ETH-USDT", logger)
+
+        logger.warning.assert_not_called()
+
+
+class TestSlippageSummary(unittest.TestCase):
+    """Test slippage summary formatting."""
+
+    def test_format_slippage_summary(self):
+        """Summary should include avg, max, and trade count."""
+        from controllers.directional_trading.slippage_tracker import format_slippage_summary
+
+        summary = format_slippage_summary(
+            total_slippage=Decimal("0.003"),
+            trade_count=3,
+            max_slippage=Decimal("0.002")
+        )
+
+        assert "avg=" in summary
+        assert "max=" in summary
+        assert "trades=3" in summary
+
+    def test_format_slippage_summary_no_trades(self):
+        """Summary handles zero trades gracefully."""
+        from controllers.directional_trading.slippage_tracker import format_slippage_summary
+
+        summary = format_slippage_summary(
+            total_slippage=Decimal("0"),
+            trade_count=0,
+            max_slippage=Decimal("0")
+        )
+
+        assert "No trades" in summary
+
+
+class TestMarketsRecorderExpectedPrice(unittest.TestCase):
+    """Test markets_recorder captures expected_price."""
+
+    @pytest.mark.skip(reason="Integration test - requires full connector setup")
+    def test_did_create_order_sets_expected_price(self):
+        """_did_create_order should set expected_price from evt.price."""
+        # This would require full integration test setup
         pass
 
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_expected_price_set_at_creation(self):
-        """Expected price captured from evt.price in _did_create_order.
 
-        Given:
-            evt = OrderCreatedEvent(price=100.00, ...)
-            markets_recorder._did_create_order(evt, market)
-
-        Expected:
-            order.expected_price == 100.00
-
-        Behavior:
-            When order is created, expected_price is captured from
-            the OrderCreatedEvent.price field and stored on the Order.
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_expected_price_persists_through_fills(self):
-        """Expected price available for all TradeFill records.
-
-        Given:
-            order with expected_price = 100.00
-            fill1 = TradeFill(price=100.05)
-            fill2 = TradeFill(price=99.98)
-
-        Expected:
-            fill1.order.expected_price == 100.00
-            fill2.order.expected_price == 100.00
-
-        Behavior:
-            TradeFill records access expected_price through Order
-            relationship. All fills for same order share same expected.
-        """
-        pass
-
-
-class TestSlippageCalculation:
-    """Test slippage calculation formula and edge cases.
-
-    Slippage = (fill_price - expected_price) / expected_price
-    Positive slippage = worse execution (paid more for buy, received less for sell)
-    """
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_slippage_zero_when_prices_match(self):
-        """Slippage = 0 when fill matches expected exactly.
-
-        Given:
-            expected_price = 100.00
-            fill_price = 100.00
-
-        Expected:
-            slippage = 0.0
-
-        Behavior:
-            Perfect execution has zero slippage.
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_slippage_positive_for_buy_above_expected(self):
-        """Buy filled higher than expected = positive slippage.
-
-        Given:
-            side = BUY
-            expected_price = 100.00
-            fill_price = 100.10
-
-        Expected:
-            slippage = +0.001 (0.1%)
-
-        Behavior:
-            Buyer paid more than expected. This is adverse slippage.
-            Formula: (100.10 - 100.00) / 100.00 = 0.001
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_slippage_positive_for_sell_below_expected(self):
-        """Sell filled lower than expected = positive slippage.
-
-        Given:
-            side = SELL
-            expected_price = 100.00
-            fill_price = 99.90
-
-        Expected:
-            slippage = +0.001 (0.1%)
-
-        Behavior:
-            Seller received less than expected. This is adverse slippage.
-            Formula: (100.00 - 99.90) / 100.00 = 0.001
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_slippage_handles_zero_expected_price(self):
-        """Return 0 slippage when expected_price is zero.
-
-        Given:
-            expected_price = 0
-            fill_price = 100.00
-
-        Expected:
-            slippage = 0 (not division error)
-
-        Behavior:
-            Edge case protection. Zero expected price returns zero
-            slippage rather than raising ZeroDivisionError.
-        """
-        pass
-
-
-class TestSlippageAlert:
-    """Test slippage alert logging behavior.
-
-    Per EXEC-02: Alert threshold is 0.1% per trade.
-    Alerts are WARNING level log messages.
-    """
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_warning_logged_above_threshold(self):
-        """WARNING logged when slippage > 0.1%.
-
-        Given:
-            slippage = 0.002 (0.2%)
-            threshold = 0.001 (0.1%)
-
-        Expected:
-            logger.warning() called
-            message contains: order_id, trading_pair, slippage_pct
-
-        Behavior:
-            EXEC-02 requirement: Alert when slippage exceeds 0.1%.
-            Warning includes context for debugging.
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_no_warning_below_threshold(self):
-        """No WARNING when slippage <= 0.1%.
-
-        Given:
-            slippage = 0.0005 (0.05%)
-            threshold = 0.001 (0.1%)
-
-        Expected:
-            logger.warning() NOT called
-
-        Behavior:
-            Normal slippage is expected. Only alert on excessive.
-        """
-        pass
-
-    @pytest.mark.skip(reason="TDD RED: implement in Wave 1")
-    def test_slippage_aggregated_in_daily_summary(self):
-        """Daily summary includes sum and average slippage.
-
-        Given:
-            trade1.slippage = 0.001
-            trade2.slippage = 0.002
-            trade3.slippage = 0.0005
-
-        Expected:
-            daily_summary.total_slippage = 0.0035
-            daily_summary.avg_slippage = 0.00117
-
-        Behavior:
-            Per 04-CONTEXT.md: Monitoring includes daily summary logs
-            with trades, PnL, slippage, win rate vs backtest.
-        """
-        pass
+if __name__ == "__main__":
+    unittest.main()
