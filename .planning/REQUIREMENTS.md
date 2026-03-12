@@ -28,7 +28,7 @@ Requirements for profitable trading system. Each maps to roadmap phases.
 - [x] **VAL-01**: All strategies validated with walk-forward optimization (not just backtesting)
 - [x] **VAL-02**: Out-of-sample performance within 15% of in-sample results
 - [x] **VAL-03**: Parameter sensitivity testing shows robustness (not overfit)
-- [ ] **VAL-04**: Testnet deployment runs minimum 2 weeks before live capital
+- [x] **VAL-04**: Testnet deployment runs minimum 2 weeks before live capital
 
 ### Strategy Diversity
 
@@ -92,7 +92,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VAL-01 | Phase 3 | Complete |
 | VAL-02 | Phase 3 | Complete |
 | VAL-03 | Phase 3 | Complete |
-| VAL-04 | Phase 4 | Pending |
+| VAL-04 | Phase 4 | Complete |
 | STRAT-01 | Phase 1 | **Complete** |
 | STRAT-02 | Phase 1 | **Complete** |
 | STRAT-03 | Phase 5 | Pending |

@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Signal Optimization** - Fix zero-trade problem with multi-indicator confluence and multi-timeframe confirmation (completed 2026-03-11)
 - [x] **Phase 2: Risk Management** - Implement trailing stops, adaptive position sizing, and portfolio drawdown limits (completed 2026-03-11)
 - [x] **Phase 3: Validation Framework** - Walk-forward optimization and out-of-sample testing to prevent curve-fitting (completed 2026-03-11)
-- [ ] **Phase 4: Live Deployment** - Deploy on testnet with small capital to validate real-world performance
+- [x] **Phase 4: Live Deployment** - Deploy on testnet with small capital to validate real-world performance (completed 2026-03-12)
 - [ ] **Phase 5: Strategy Diversification** - Add regime-specific strategies (grid trading, funding arbitrage)
 
 ## Phase Details
@@ -92,9 +92,9 @@ Plans:
 Plans:
 - [x] 04-00-PLAN.md — Wave 0: TDD test stubs for deployment modules (EXEC-01, EXEC-02, EXEC-03)
 - [x] 04-01-PLAN.md — Wave 1: Expected price tracking and slippage alerting (EXEC-02)
-- [ ] 04-02-PLAN.md — Wave 1: LIMIT_MAKER entry orders with market fallback (EXEC-01)
-- [ ] 04-03-PLAN.md — Wave 1: Exponential backoff retry and Docker DNS config (EXEC-03)
-- [ ] 04-04-PLAN.md — Wave 2: Testnet deployment runner and daily summary (VAL-04)
+- [x] 04-02-PLAN.md — Wave 1: LIMIT_MAKER entry orders with market fallback (EXEC-01)
+- [x] 04-03-PLAN.md — Wave 1: Exponential backoff retry and Docker DNS config (EXEC-03)
+- [x] 04-04-PLAN.md — Wave 2: Testnet deployment runner and daily summary (VAL-04)
 
 ### Phase 5: Strategy Diversification
 **Goal**: Multi-strategy portfolio with regime-appropriate strategies
@@ -121,5 +121,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Signal Optimization | 5/5 | Complete   | 2026-03-11 |
 | 2. Risk Management | 6/6 | Complete | 2026-03-11 |
 | 3. Validation Framework | 4/4 | Complete   | 2026-03-11 |
-| 4. Live Deployment | 2/5 | In Progress|  |
+| 4. Live Deployment | 5/5 | Complete   | 2026-03-12 |
 | 5. Strategy Diversification | 0/TBD | Not started | - |
