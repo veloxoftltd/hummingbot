@@ -179,14 +179,17 @@ class PortfolioManagerRunner(StrategyV2Base):
     def __init__(
         self,
         connectors: Dict[str, ConnectorBase],
-        config: PortfolioManagerRunnerConfig,
+        config: Optional[PortfolioManagerRunnerConfig] = None,
     ):
         """Initialize the portfolio manager runner.
 
         Args:
             connectors: Dict of connector name -> ConnectorBase
-            config: PortfolioManagerRunnerConfig with settings
+            config: PortfolioManagerRunnerConfig with settings (uses defaults if None)
         """
+        # Create default config if none provided (when running without --conf)
+        if config is None:
+            config = PortfolioManagerRunnerConfig()
         super().__init__(connectors, config)
         self.config = config
 
