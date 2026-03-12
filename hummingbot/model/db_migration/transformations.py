@@ -149,3 +149,28 @@ class AddTradeFeeInQuote(DatabaseTransformation):
     @property
     def to_version(self):
         return 20230516
+
+
+class AddExpectedPriceColumn(DatabaseTransformation):
+    """
+    Migration to add expected_price column to Order table.
+
+    Part of EXEC-02 slippage tracking: stores the expected price at order
+    creation for comparison with actual fill price.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def apply(self, db_handle: SQLConnectionManager) -> SQLConnectionManager:
+        expected_price_column = Column("expected_price", SqliteDecimal(6), nullable=True)
+        self.add_column(db_handle.engine, "Order", expected_price_column, dry_run=False)
+        return db_handle
+
+    @property
+    def name(self):
+        return "AddExpectedPriceColumn"
+
+    @property
+    def to_version(self):
+        return 20260312

@@ -31,6 +31,7 @@ class Order(HummingbotBase):
     amount = Column(SqliteDecimal(6), nullable=False)
     leverage = Column(Integer, nullable=False, default=1)
     price = Column(SqliteDecimal(6), nullable=False)
+    expected_price = Column(SqliteDecimal(6), nullable=True)
     last_status = Column(Text, nullable=False)
     last_update_timestamp = Column(BigInteger, nullable=False)
     exchange_order_id = Column(Text, nullable=True)
@@ -43,7 +44,7 @@ class Order(HummingbotBase):
                f"market='{self.market}', symbol='{self.symbol}', base_asset='{self.base_asset}', " \
                f"quote_asset='{self.quote_asset}', creation_timestamp={self.creation_timestamp}, " \
                f"order_type='{self.order_type}', amount={self.amount}, leverage={self.leverage}, " \
-               f"price={self.price}, last_status='{self.last_status}', " \
+               f"price={self.price}, expected_price={self.expected_price}, last_status='{self.last_status}', " \
                f"last_update_timestamp={self.last_update_timestamp}), " \
                f"exchange_order_id={self.exchange_order_id}, position={self.position}"
 
