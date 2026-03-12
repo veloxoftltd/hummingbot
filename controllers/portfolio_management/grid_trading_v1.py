@@ -178,6 +178,9 @@ class GridTradingV1Controller(DirectionalTradingControllerBase):
         atr_col = f"ATR_{self.config.atr_length}"
         if atr_col in df.columns:
             atr = df[atr_col].iloc[-1]
+        elif "ATR" in df.columns:
+            # Support simple "ATR" column from test fixtures
+            atr = df["ATR"].iloc[-1]
         else:
             atr_series = ta.atr(df["high"], df["low"], df["close"], length=self.config.atr_length)
             atr = atr_series.iloc[-1] if atr_series is not None else None

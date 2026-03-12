@@ -1,7 +1,4 @@
-"""Test stubs for GridTradingV1Controller (STRAT-03).
-
-These tests define expected behavior for regime-adaptive grid trading.
-All tests skip with MISSING_IMPL until Wave 1 implementation completes.
+"""Tests for GridTradingV1Controller (STRAT-03).
 
 Requirements covered:
 - STRAT-03: Grid trading for ranging markets (ADX < 25)
@@ -9,14 +6,17 @@ Requirements covered:
 - ATR-based grid spacing (dynamic)
 - Breakout exit when ADX rises above threshold
 """
+from decimal import Decimal
 from typing import Dict
+from unittest.mock import MagicMock
 
 import pandas as pd
 import pytest
 
-
-# Marker for unimplemented features
-MISSING_IMPL = "MISSING_IMPL"
+from controllers.portfolio_management.grid_trading_v1 import (
+    GridTradingV1Controller,
+    GridTradingV1Config,
+)
 
 
 class TestGridTradingV1ADXActivation:
@@ -27,63 +27,61 @@ class TestGridTradingV1ADXActivation:
         ranging_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Grid trading activates when ADX < 25 (ranging market).
+        """Grid trading activates when ADX < 25 (ranging market)."""
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+            adx_activation_threshold=25.0,
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - Controller checks ADX from candle data
-        - When ADX < 25, grid should be activated
-        - Returns True from is_active_regime()
+        # Get ADX value from test data (ranging market has ADX < 25)
+        adx_value = ranging_candles_df["ADX"].iloc[-1]
 
-        Test inputs:
-        - ranging_candles_df: DataFrame with ADX values in 15-22 range
-        - sample_grid_config: GridExecutorConfig-compatible dict
-
-        Expected output:
-        - is_active_regime(adx_value) returns True
-        """
-        pytest.skip(f"{MISSING_IMPL}: GridTradingV1Controller")
+        # Should be active when ADX < 25
+        assert adx_value < 25.0, f"Test data ADX should be < 25, got {adx_value}"
+        assert controller.is_active_regime(adx_value) is True
 
     def test_adx_activation_above_threshold(
         self,
         trending_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Grid trading does NOT activate when ADX > 25 (trending market).
+        """Grid trading does NOT activate when ADX > 25 (trending market)."""
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+            adx_activation_threshold=25.0,
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - Controller checks ADX from candle data
-        - When ADX > 25, grid should NOT be activated
-        - Returns False from is_active_regime()
+        # Get ADX value from test data (trending market has ADX > 25)
+        adx_value = trending_candles_df["ADX"].iloc[-1]
 
-        Test inputs:
-        - trending_candles_df: DataFrame with ADX values in 28-40 range
-        - sample_grid_config: GridExecutorConfig-compatible dict
-
-        Expected output:
-        - is_active_regime(adx_value) returns False
-        """
-        pytest.skip(f"{MISSING_IMPL}: GridTradingV1Controller")
+        # Should be inactive when ADX > 25
+        assert adx_value > 25.0, f"Test data ADX should be > 25, got {adx_value}"
+        assert controller.is_active_regime(adx_value) is False
 
     def test_adx_threshold_configurable(
         self,
         sample_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """ADX threshold for activation should be configurable.
+        """ADX threshold for activation should be configurable."""
+        # Test with custom threshold
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+            adx_activation_threshold=20.0,  # Custom threshold
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - Default threshold is 25
-        - Can be overridden via config (adx_activation_threshold)
-        - Lower threshold = more selective activation
+        # Verify custom threshold is applied
+        assert config.adx_activation_threshold == 20.0
 
-        Test inputs:
-        - sample_candles_df: DataFrame with ADX + RSI + ATR
-        - sample_grid_config: GridExecutorConfig-compatible dict
-
-        Expected output:
-        - GridTradingV1Config accepts adx_activation_threshold parameter
-        """
-        pytest.skip(f"{MISSING_IMPL}: GridTradingV1Controller")
+        # Test activation with custom threshold
+        assert controller.is_active_regime(19.0) is True  # Below 20
+        assert controller.is_active_regime(21.0) is False  # Above 20
 
 
 class TestGridTradingV1ATRSpacing:
@@ -94,65 +92,78 @@ class TestGridTradingV1ATRSpacing:
         sample_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Grid uses 5 levels in low volatility (ATR/price < 1%).
+        """Grid uses 5 levels in low volatility (ATR/price < 1%)."""
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - calculate_grid_params() returns grid_levels=5
-        - Tighter spacing (0.5 * ATR) for low volatility markets
-        - Captures more mean-reversion opportunities
+        # Create low volatility DataFrame (ATR/price < 1%)
+        df = sample_candles_df.copy()
+        mid_price = df["close"].iloc[-1]
+        # Set ATR to 0.5% of price (low volatility)
+        df["ATR"] = mid_price * 0.005
 
-        Test inputs:
-        - sample_candles_df: DataFrame with low ATR values
-        - sample_grid_config: GridExecutorConfig-compatible dict
+        params = controller.calculate_grid_params(df)
 
-        Expected output:
-        - params["num_levels"] == 5
-        - params["level_spacing"] == ATR * 0.5
-        """
-        pytest.skip(f"{MISSING_IMPL}: calculate_grid_params")
+        # Low volatility should produce 5 levels with 0.5*ATR spacing
+        assert params["num_levels"] == 5
+        atr = df["ATR"].iloc[-1]
+        expected_spacing = atr * 0.5
+        assert abs(params["level_spacing"] - expected_spacing) < 0.01
 
     def test_atr_spacing_high_volatility(
         self,
         sample_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Grid uses 3 levels in high volatility (ATR/price > 2%).
+        """Grid uses 3 levels in high volatility (ATR/price > 2%)."""
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - calculate_grid_params() returns grid_levels=3
-        - Wider spacing (1.0 * ATR) for high volatility markets
-        - Reduces risk of cascading fills
+        # Create high volatility DataFrame (ATR/price > 2%)
+        df = sample_candles_df.copy()
+        mid_price = df["close"].iloc[-1]
+        # Set ATR to 3% of price (high volatility)
+        df["ATR"] = mid_price * 0.03
 
-        Test inputs:
-        - sample_candles_df: DataFrame with high ATR values
-        - sample_grid_config: GridExecutorConfig-compatible dict
+        params = controller.calculate_grid_params(df)
 
-        Expected output:
-        - params["num_levels"] == 3
-        - params["level_spacing"] == ATR * 1.0
-        """
-        pytest.skip(f"{MISSING_IMPL}: calculate_grid_params")
+        # High volatility should produce 3 levels with 1.0*ATR spacing
+        assert params["num_levels"] == 3
+        atr = df["ATR"].iloc[-1]
+        expected_spacing = atr * 1.0
+        assert abs(params["level_spacing"] - expected_spacing) < 0.01
 
     def test_atr_spacing_medium_volatility(
         self,
         sample_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Grid uses 4 levels in medium volatility (1% < ATR/price < 2%).
+        """Grid uses 4 levels in medium volatility (1% < ATR/price < 2%)."""
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - calculate_grid_params() returns grid_levels=4
-        - Balanced spacing (0.75 * ATR) for moderate conditions
+        # Create medium volatility DataFrame (ATR/price between 1-2%)
+        df = sample_candles_df.copy()
+        mid_price = df["close"].iloc[-1]
+        # Set ATR to 1.5% of price (medium volatility)
+        df["ATR"] = mid_price * 0.015
 
-        Test inputs:
-        - sample_candles_df: DataFrame with medium ATR values
-        - sample_grid_config: GridExecutorConfig-compatible dict
+        params = controller.calculate_grid_params(df)
 
-        Expected output:
-        - params["num_levels"] == 4
-        - params["level_spacing"] == ATR * 0.75
-        """
-        pytest.skip(f"{MISSING_IMPL}: calculate_grid_params")
+        # Medium volatility should produce 4 levels with 0.75*ATR spacing
+        assert params["num_levels"] == 4
+        atr = df["ATR"].iloc[-1]
+        expected_spacing = atr * 0.75
+        assert abs(params["level_spacing"] - expected_spacing) < 0.01
 
 
 class TestGridTradingV1BreakoutExit:
@@ -163,43 +174,59 @@ class TestGridTradingV1BreakoutExit:
         trending_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Grid closes all positions when ADX rises above 25.
+        """Grid closes all positions when ADX rises above exit threshold."""
+        from hummingbot.strategy_v2.models.executor_actions import StopExecutorAction
 
-        Expected behavior:
-        - Monitor ADX continuously during grid operation
-        - When ADX crosses above exit threshold (default 30), trigger breakout
-        - Generate StopExecutorAction for all active grid executors
-        - Return control to portfolio manager for strategy switch
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+            adx_exit_threshold=30.0,
+        )
+        controller = GridTradingV1Controller(config)
 
-        Test inputs:
-        - trending_candles_df: DataFrame with ADX > 25
-        - sample_grid_config: GridExecutorConfig-compatible dict
+        # Mock active grid executors
+        mock_executor_1 = MagicMock()
+        mock_executor_1.id = "grid_executor_1"
+        mock_executor_1.is_active = True
+        mock_executor_1.config = MagicMock()
+        mock_executor_1.config.type = "grid_executor"
 
-        Expected output:
-        - determine_executor_actions() returns StopExecutorAction for each grid
-        """
-        pytest.skip(f"{MISSING_IMPL}: breakout detection")
+        mock_executor_2 = MagicMock()
+        mock_executor_2.id = "grid_executor_2"
+        mock_executor_2.is_active = True
+        mock_executor_2.config = MagicMock()
+        mock_executor_2.config.type = "grid_executor"
 
-    def test_breakout_exit_preserves_pnl(
+        controller.executors_info = [mock_executor_1, mock_executor_2]
+
+        # Set ADX above exit threshold
+        controller.processed_data["adx"] = 35.0
+        controller.processed_data["should_exit"] = True
+
+        actions = controller.determine_executor_actions()
+
+        # Should have 2 StopExecutorAction (one for each executor)
+        stop_actions = [a for a in actions if isinstance(a, StopExecutorAction)]
+        assert len(stop_actions) == 2
+
+    def test_should_exit_grid_threshold(
         self,
         sample_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Breakout exit uses MARKET orders for fast exit.
+        """should_exit_grid() returns True when ADX > exit threshold."""
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+            adx_exit_threshold=30.0,
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - Uses MARKET orders for immediate exit
-        - Captures any accumulated grid profit
-        - Logs total PnL at exit
-
-        Test inputs:
-        - sample_candles_df: DataFrame with indicators
-        - sample_grid_config: GridExecutorConfig-compatible dict
-
-        Expected output:
-        - StopExecutorAction created for all executors
-        """
-        pytest.skip(f"{MISSING_IMPL}: breakout detection")
+        # Test various ADX values against threshold
+        assert controller.should_exit_grid(35.0) is True  # Above 30
+        assert controller.should_exit_grid(30.1) is True  # Just above 30
+        assert controller.should_exit_grid(30.0) is False  # At threshold
+        assert controller.should_exit_grid(25.0) is False  # Below threshold
 
 
 class TestGridTradingV1ExecutorIntegration:
@@ -210,42 +237,65 @@ class TestGridTradingV1ExecutorIntegration:
         sample_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Controller generates valid GridExecutorConfig.
+        """Controller generates valid GridExecutorConfig."""
+        from hummingbot.strategy_v2.executors.grid_executor.data_types import GridExecutorConfig
 
-        Expected behavior:
-        - build_grid_executor_config() returns GridExecutorConfig
-        - Config includes: start_price, end_price, limit_price
-        - Config includes: total_amount_quote, max_open_orders
-        - Config uses LIMIT_MAKER order type (fee optimization)
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+            total_amount_quote=Decimal("500"),
+            leverage=10,
+        )
+        controller = GridTradingV1Controller(config)
 
-        Test inputs:
-        - sample_candles_df: DataFrame with indicators
-        - sample_grid_config: GridExecutorConfig-compatible dict
+        # Calculate grid params
+        params = controller.calculate_grid_params(sample_candles_df)
+        mid_price = sample_candles_df["close"].iloc[-1]
 
-        Expected output:
-        - Valid GridExecutorConfig object
-        - start_price < mid_price < end_price
-        - max_open_orders == params["num_levels"]
-        """
-        pytest.skip(f"{MISSING_IMPL}: GridExecutor config")
+        # Build executor config
+        executor_config = controller.build_grid_executor_config(
+            mid_price=Decimal(str(mid_price)),
+            params=params
+        )
+
+        # Verify GridExecutorConfig is valid
+        assert isinstance(executor_config, GridExecutorConfig)
+        assert executor_config.connector_name == "binance_perpetual"
+        assert executor_config.trading_pair == "LINK-USDT"
+        assert executor_config.total_amount_quote == Decimal("500")
+        assert executor_config.leverage == 10
+
+        # Grid should span around mid_price
+        assert executor_config.start_price < Decimal(str(mid_price))
+        assert executor_config.end_price > Decimal(str(mid_price))
+
+        # Max open orders should match num_levels
+        assert executor_config.max_open_orders == params["num_levels"]
 
     def test_grid_executor_price_bounds(
         self,
         sample_candles_df: pd.DataFrame,
         sample_grid_config: Dict,
     ) -> None:
-        """Grid boundaries derived from current price and ATR.
+        """Grid boundaries derived from current price and ATR."""
+        config = GridTradingV1Config(
+            connector_name="binance_perpetual",
+            trading_pair="LINK-USDT",
+        )
+        controller = GridTradingV1Controller(config)
 
-        Expected behavior:
-        - start_price = current_price - (ATR * multiplier)
-        - end_price = current_price + (ATR * multiplier)
-        - limit_price = start_price - (ATR * 0.5) for stop-loss
+        # Calculate grid params
+        params = controller.calculate_grid_params(sample_candles_df)
 
-        Test inputs:
-        - sample_candles_df: DataFrame with ATR values
-        - sample_grid_config: GridExecutorConfig-compatible dict
+        # Verify price bounds are ATR-based
+        mid_price = params["mid_price"]
+        num_levels = params["num_levels"]
+        level_spacing = params["level_spacing"]
 
-        Expected output:
-        - GridExecutorConfig with ATR-based price bounds
-        """
-        pytest.skip(f"{MISSING_IMPL}: GridExecutor config")
+        # start_price should be mid_price - (num_levels * level_spacing)
+        expected_start = mid_price - (num_levels * level_spacing)
+        assert abs(params["start_price"] - expected_start) < 0.01
+
+        # end_price should be mid_price + (num_levels * level_spacing)
+        expected_end = mid_price + (num_levels * level_spacing)
+        assert abs(params["end_price"] - expected_end) < 0.01
