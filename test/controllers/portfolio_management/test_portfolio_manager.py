@@ -140,6 +140,7 @@ class TestPortfolioManagerCleanTransition:
         mock_executor_info.id = "executor_001"
         mock_executor_info.config = MagicMock()
         mock_executor_info.config.controller_id = config.id
+        mock_executor_info.config.trading_pair = "LINK-USDT"  # Match the pending transition symbol
         manager.executors_info = [mock_executor_info]
 
         # Set pending transition to directional
