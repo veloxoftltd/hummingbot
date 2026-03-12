@@ -15,6 +15,438 @@ Modern profitable architectures combine:
 4. **Dynamic risk management** (volatility-based position sizing, triple barrier exits)
 5. **Execution optimization** (TWAP for large orders, low-latency infrastructure)
 
+---
+
+## v1.1 Comprehensive Backtesting Architecture
+
+**Updated:** 2026-03-12
+**Focus:** Integration of comprehensive backtesting features with existing Hummingbot V2 framework
+
+### Current Backtesting Architecture (v1.0)
+
+```
+                            Hummingbot V2 Strategy Framework
+    +---------------------------------------------------------------------------+
+    |                           Controller Layer                                 |
+    |  +------------------+  +------------------+  +------------------+          |
+    |  | RegimeFlexV1     |  | GridTradingV1    |  | FundingRateV1    |          |
+    |  | (directional)    |  | (ranging mkts)   |  | (arb strategy)   |          |
+    |  +--------+---------+  +--------+---------+  +--------+---------+          |
+    |           |                     |                     |                    |
+    |  +--------v---------+  +--------v---------+  +--------v---------+          |
+    |  | Signal           |  | ATR Grid         |  | Funding Rate     |          |
+    |  | Confluence       |  | Params           |  | Detection        |          |
+    |  +--------+---------+  +------------------+  +------------------+          |
+    +-----------|---------------------------------------------------------+------+
+                |                                                         |
+    +-----------v---------------------+         +-------------------------v------+
+    |      Backtesting Layer          |         |      Validation Layer           |
+    |  +---------------------------+  |         |  +---------------------------+  |
+    |  | BacktestingEngineBase     |  |         |  | WalkForwardValidator      |  |
+    |  |  - simulate_execution()   |  |         |  |  - validate() async       |  |
+    |  |  - summarize_results()    |  |         |  |  - _generate_windows()    |  |
+    |  +-------------+-------------+  |         |  +---------------------------+  |
+    |               |                 |         |  +---------------------------+  |
+    |  +------------v--------------+  |         |  | ParameterSensitivity      |  |
+    |  | BacktestingDataProvider   |  |         |  |  - analyze_parameter()    |  |
+    |  |  - get_candles_feed()     |  |         |  |  - analyze_all() async    |  |
+    |  |  - initialize_trading_    |  |         |  +---------------------------+  |
+    |  |    rules()                |  |         |  +---------------------------+  |
+    |  +------------+--------------+  |         |  | ValidationReportGenerator |  |
+    |               |                 |         |  |  - generate_report()      |  |
+    |  +------------v--------------+  |         |  +---------------------------+  |
+    |  | Executor Simulators       |  |         +----------------------------------+
+    |  | +----------------------+  |  |
+    |  | | PositionExecutor     |  |  |
+    |  | | Simulator            |  |  |         +----------------------------------+
+    |  | +----------------------+  |  |         |      Portfolio Layer             |
+    |  | +----------------------+  |  |         |  +---------------------------+  |
+    |  | | DCAExecutorSimulator |  |  |         |  | PortfolioBacktester       |  |
+    |  | +----------------------+  |  |         |  |  - run_combined_backtest()|  |
+    |  +---------------------------+  |         |  |  - _aggregate_results()   |  |
+    +----------------------------------+         |  +---------------------------+  |
+                                                 +----------------------------------+
+```
+
+### Component Responsibilities (Current State)
+
+| Component | Responsibility | Current State |
+|-----------|----------------|---------------|
+| **BacktestingEngineBase** | Core backtest execution, controller simulation, result aggregation | Complete, supports Position/DCA executors |
+| **BacktestingDataProvider** | Historical candle data, trading rules, price simulation | Complete, caches candles |
+| **PositionExecutorSimulator** | Simulates directional trades with triple barrier exits | Complete |
+| **DCAExecutorSimulator** | Simulates DCA ladder execution | Complete |
+| **WalkForwardValidator** | Rolling window validation (70/15/15 split) | Complete for single strategy |
+| **ParameterSensitivityAnalyzer** | Grid search robustness testing | Complete for single strategy |
+| **ValidationReportGenerator** | Markdown report generation | Complete for single strategy |
+| **PortfolioBacktester** | Multi-symbol combined backtesting | STUB - needs full implementation |
+
+### New Components Required for v1.1
+
+```
+v1.1 Comprehensive Backtesting Components:
+
++----------------------------------+
+|  NEW: StrategyComparator         |  <-- Compare directional vs grid vs funding
+|  - compare_strategies()          |
+|  - generate_comparison_report()  |
++----------------------------------+
+                 |
++----------------------------------+
+|  NEW: StressTester               |  <-- Market crash/volatility scenarios
+|  - run_crash_scenario()          |
+|  - run_high_volatility()         |
+|  - synthetic_price_injection()   |
++----------------------------------+
+                 |
++----------------------------------+
+|  EXTEND: PortfolioBacktester     |  <-- From stub to full implementation
+|  - run_combined_backtest()       |      using BacktestingEngineBase
+|  - run_strategy_comparison()     |
+|  - generate_portfolio_report()   |
++----------------------------------+
+                 |
++----------------------------------+
+|  NEW: BacktestReportGenerator    |  <-- Unified reporting
+|  - generate_strategy_report()    |
+|  - generate_comparison_report()  |
+|  - generate_stress_report()      |
+|  - export_to_csv/json/md         |
++----------------------------------+
+```
+
+### Data Flow for Comprehensive Backtesting
+
+```
+Historical Data Request
+    |
+    v
++-----------------------+
+| BacktestingDataProvider|  --> Fetches/caches OHLCV candles
++-----------+-----------+
+            |
+            v
++-----------------------+      +----------------------+
+| Controller Config     | ---> | StrategyComparator   |
+| (RegimeFlexV1, Grid,  |      | - runs each strategy |
+|  FundingRate)         |      | - same data window   |
++-----------+-----------+      +----------+-----------+
+            |                             |
+            v                             v
++-------------------------+    +-------------------------+
+| BacktestingEngineBase   |    | Comparison Results      |
+| (per-strategy backtest) |    | {strategy: metrics}     |
++------------+------------+    +------------+------------+
+             |                              |
+             v                              v
++-------------------------+    +-------------------------+
+| WalkForwardValidator    |    | StressTester            |
+| (robustness validation) |    | (synthetic scenarios)   |
++------------+------------+    +------------+------------+
+             |                              |
+             +-------------+----------------+
+                           |
+                           v
+             +-------------------------+
+             | BacktestReportGenerator |
+             | - aggregates all results|
+             | - generates reports     |
+             +-------------------------+
+```
+
+### Recommended Project Structure for v1.1
+
+```
+controllers/
+    directional_trading/
+        validation/
+            walk_forward.py           # EXISTS - WalkForwardValidator
+            sensitivity.py            # EXISTS - ParameterSensitivityAnalyzer
+            report.py                 # EXISTS - ValidationReportGenerator
+    portfolio_management/
+        portfolio_backtest.py         # EXISTS (STUB) - needs full implementation
+        portfolio_manager.py          # EXISTS
+        grid_trading_v1.py            # EXISTS
+        funding_rate_v1.py            # EXISTS
+
+hummingbot/strategy_v2/backtesting/
+    backtesting_engine_base.py        # EXISTS - core engine
+    backtesting_data_provider.py      # EXISTS - data provider
+    executor_simulator_base.py        # EXISTS - base class
+    executors_simulator/
+        position_executor_simulator.py # EXISTS
+        dca_executor_simulator.py     # EXISTS
+        grid_executor_simulator.py    # NEW - for GridTradingV1
+        funding_executor_simulator.py # NEW - for FundingRateV1
+
+NEW DIRECTORY:
+controllers/backtesting/             # NEW - comprehensive backtesting
+    __init__.py
+    strategy_comparator.py           # Compare strategies head-to-head
+    stress_tester.py                 # Crash/volatility scenarios
+    report_generator.py              # Unified reporting
+    scenarios/
+        __init__.py
+        crash_scenarios.py           # Historical crash data/synthetic
+        volatility_scenarios.py      # High/low volatility periods
+    templates/
+        strategy_report.md.j2        # Jinja2 report templates
+        comparison_report.md.j2
+        stress_report.md.j2
+```
+
+### Structure Rationale
+
+- **controllers/backtesting/**: Separate from strategy_v2 because it orchestrates multiple strategies
+- **scenarios/**: Encapsulates stress test data generation logic
+- **templates/**: Jinja2 for rich markdown report generation
+- **executor simulators**: Each strategy type needs appropriate simulation (grid differs from position)
+
+### Architectural Patterns for v1.1
+
+#### Pattern 1: Adapter Pattern for Strategy Types
+
+**What:** Each strategy type (directional, grid, funding) has different executor types. Wrap them in a common interface for backtesting.
+
+**When to use:** Strategy comparison requires uniform result format.
+
+**Trade-offs:**
+- Pro: Clean abstraction, easy to add new strategy types
+- Con: Slight overhead, need to maintain adapter per strategy type
+
+**Example:**
+```python
+class StrategyBacktestAdapter(ABC):
+    """Adapter to normalize strategy backtesting interface."""
+
+    @abstractmethod
+    async def run_backtest(
+        self,
+        start: int,
+        end: int,
+        trade_cost: float
+    ) -> BacktestResult:
+        """Run backtest, return normalized results."""
+        pass
+
+    @abstractmethod
+    def get_strategy_type(self) -> str:
+        """Return strategy type identifier."""
+        pass
+
+
+class DirectionalAdapter(StrategyBacktestAdapter):
+    """Adapter for directional strategies (RegimeFlexV1)."""
+
+    def __init__(self, config: DirectionalTradingControllerConfigBase):
+        self.engine = BacktestingEngineBase()
+        self.config = config
+
+    async def run_backtest(self, start, end, trade_cost):
+        raw = await self.engine.run_backtesting(
+            controller_config=self.config,
+            start=start, end=end,
+            backtesting_resolution="1m",
+            trade_cost=trade_cost
+        )
+        return self._normalize_results(raw)
+
+
+class GridAdapter(StrategyBacktestAdapter):
+    """Adapter for grid strategies (GridTradingV1)."""
+    # Similar implementation with grid-specific executor simulation
+```
+
+#### Pattern 2: Strategy Pattern for Stress Scenarios
+
+**What:** Different stress test scenarios (crash, high vol, low vol) as interchangeable scenario objects.
+
+**When to use:** Adding new stress scenarios without modifying StressTester.
+
+**Trade-offs:**
+- Pro: Open/closed principle, easy to add scenarios
+- Con: More classes to maintain
+
+**Example:**
+```python
+class StressScenario(ABC):
+    """Base class for stress test scenarios."""
+
+    @abstractmethod
+    def name(self) -> str:
+        pass
+
+    @abstractmethod
+    def apply_to_data(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Transform price data to simulate scenario."""
+        pass
+
+
+class CrashScenario(StressScenario):
+    """Simulate sudden price crash."""
+
+    def __init__(self, drop_pct: float = 0.30, duration_hours: int = 4):
+        self.drop_pct = drop_pct
+        self.duration_hours = duration_hours
+
+    def apply_to_data(self, df):
+        # Inject synthetic crash into price data
+        crash_mask = self._create_crash_window(df)
+        df.loc[crash_mask, 'close'] *= (1 - self.drop_pct)
+        # ... adjust high/low accordingly
+        return df
+
+
+class HighVolatilityScenario(StressScenario):
+    """Simulate increased volatility period."""
+
+    def __init__(self, volatility_mult: float = 2.0):
+        self.volatility_mult = volatility_mult
+
+    def apply_to_data(self, df):
+        # Widen high-low range around close
+        # ...
+```
+
+#### Pattern 3: Builder Pattern for Report Generation
+
+**What:** Construct complex reports step-by-step from various data sources.
+
+**When to use:** Reports combine strategy results, comparisons, stress tests, recommendations.
+
+**Trade-offs:**
+- Pro: Flexible composition, easy to add sections
+- Con: More verbose than simple concatenation
+
+**Example:**
+```python
+class BacktestReportBuilder:
+    """Build comprehensive backtest reports."""
+
+    def __init__(self, title: str):
+        self.title = title
+        self.sections = []
+
+    def add_summary(self, results: Dict) -> 'BacktestReportBuilder':
+        self.sections.append(SummarySection(results))
+        return self
+
+    def add_strategy_comparison(
+        self,
+        comparison: Dict
+    ) -> 'BacktestReportBuilder':
+        self.sections.append(ComparisonSection(comparison))
+        return self
+
+    def add_stress_results(
+        self,
+        stress_results: Dict
+    ) -> 'BacktestReportBuilder':
+        self.sections.append(StressSection(stress_results))
+        return self
+
+    def add_recommendations(self) -> 'BacktestReportBuilder':
+        self.sections.append(RecommendationSection(self.sections))
+        return self
+
+    def build(self) -> str:
+        """Generate final markdown report."""
+        return "\n\n".join(s.render() for s in self.sections)
+```
+
+### Key Data Flows for v1.1
+
+1. **Candle Data Flow:** BacktestingDataProvider fetches once, caches, all strategies use same data
+2. **Result Normalization:** Each adapter converts raw executor results to BacktestResult dataclass
+3. **Comparison Aggregation:** StrategyComparator collects per-strategy results, computes relative metrics
+4. **Stress Data Injection:** StressTester clones original data, applies scenario, re-runs backtests
+
+### Integration Points
+
+#### External Services
+
+| Service | Integration Pattern | Notes |
+|---------|---------------------|-------|
+| Exchange API (Binance) | BacktestingDataProvider.get_candles_feed() | Uses CandlesFactory, rate-limited |
+| Filesystem | Report output to .planning/ | Markdown format |
+| Hummingbot Scripts | Can run via `start --script` | See scripts/backtest_regime_flex_v1.py pattern |
+
+#### Internal Boundaries
+
+| Boundary | Communication | Notes |
+|----------|---------------|-------|
+| Controller <-> Backtesting | Controller config passed to engine | Config contains all strategy params |
+| Backtesting <-> Validation | Results dict passed to validators | {executors, results, processed_data} |
+| Validation <-> Reporting | WalkForwardResult, SensitivityResult dataclasses | Clean interfaces |
+| Comparator <-> Adapters | Async backtest calls | Returns normalized BacktestResult |
+
+### Build Order Recommendation for v1.1
+
+Based on dependencies, build in this order:
+
+#### Phase 1: Foundation (No New Deps)
+1. **GridExecutorSimulator** - Extend executor_simulator_base for grid trades
+2. **PortfolioBacktester Enhancement** - Full implementation using existing BacktestingEngineBase
+
+#### Phase 2: Comparison (Depends on Phase 1)
+3. **StrategyBacktestAdapter** - Base class + DirectionalAdapter
+4. **GridAdapter** - Uses GridExecutorSimulator from Phase 1
+5. **StrategyComparator** - Orchestrates adapters, produces comparison
+
+#### Phase 3: Stress Testing (Depends on Phase 1)
+6. **StressScenario Base + CrashScenario** - Synthetic data injection
+7. **HighVolatilityScenario** - Additional scenario
+8. **StressTester** - Runs strategies against scenarios
+
+#### Phase 4: Reporting (Depends on Phase 2, 3)
+9. **BacktestReportBuilder** - Composable report generation
+10. **Report Sections** - Summary, Comparison, Stress, Recommendations
+11. **CLI/Script Integration** - Entry point for running full backtest
+
+### Scaling Considerations for Backtesting
+
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| 5 symbols, 90 days | Current design sufficient, single process |
+| 20 symbols, 1 year | Add progress tracking, consider asyncio.gather for parallel |
+| 50+ symbols, multi-year | Split into batches, use multiprocessing, consider database caching |
+
+#### Scaling Priorities
+
+1. **First bottleneck:** Candle data fetching (network I/O)
+   - Fix: Cache to disk, reuse across runs
+
+2. **Second bottleneck:** Executor simulation CPU
+   - Fix: Numpy vectorization (already done for signals), parallel symbol processing
+
+### Anti-Patterns for Backtesting
+
+#### Anti-Pattern 1: Simulator Sprawl
+
+**What people do:** Create new simulator class for every minor strategy variation
+
+**Why it's wrong:** Code duplication, maintenance burden, inconsistent behavior
+
+**Do this instead:** Use PositionExecutorSimulator with configuration, only add new simulators when executor mechanics fundamentally differ (grid levels vs single position)
+
+#### Anti-Pattern 2: Data Refetching
+
+**What people do:** Each strategy backtest fetches its own candle data
+
+**Why it's wrong:** Wastes API calls, slows backtests, risks rate limiting
+
+**Do this instead:** StrategyComparator prefetches all candles once, passes to adapters via shared BacktestingDataProvider
+
+#### Anti-Pattern 3: Monolithic Report Generation
+
+**What people do:** Single function that builds entire report string
+
+**Why it's wrong:** Hard to customize, can't reuse sections, difficult to test
+
+**Do this instead:** Builder pattern with composable sections, each section testable in isolation
+
+---
+
 ## Strategy Patterns That Work
 
 ### 1. Regime-Adaptive Hybrid Systems (HIGHEST CONFIDENCE)
@@ -32,27 +464,27 @@ Modern profitable architectures combine:
 
 ```
 Market Data Feed
-    ↓
+    |
 Multi-Timeframe Feature Engineering
-    ↓
+    |
 Regime Classifier (ADX + Volatility + Trend Filters)
-    ↓
-    ├─→ TRENDING REGIME (ADX > 25)
-    │   └─→ Trend-Following Module
-    │       - EMA crossovers (8/21/200)
-    │       - SuperTrend confirmation
-    │       - Momentum filters (RSI not overbought)
-    │       - Multi-timeframe alignment
-    │
-    ├─→ RANGING REGIME (ADX < 20)
-    │   └─→ Mean-Reversion Module
-    │       - Bollinger Bands (price at extremes)
-    │       - RSI oversold/overbought
-    │       - Volume confirmation
-    │       - Price bounce/reversal patterns
-    │
-    └─→ TRANSITION REGIME (ADX 20-25)
-        └─→ Conservative Mode
+    |
+    +-> TRENDING REGIME (ADX > 25)
+    |   +-> Trend-Following Module
+    |       - EMA crossovers (8/21/200)
+    |       - SuperTrend confirmation
+    |       - Momentum filters (RSI not overbought)
+    |       - Multi-timeframe alignment
+    |
+    +-> RANGING REGIME (ADX < 20)
+    |   +-> Mean-Reversion Module
+    |       - Bollinger Bands (price at extremes)
+    |       - RSI oversold/overbought
+    |       - Volume confirmation
+    |       - Price bounce/reversal patterns
+    |
+    +-> TRANSITION REGIME (ADX 20-25)
+        +-> Conservative Mode
             - No new positions
             - Tighten stops on existing
             - Wait for regime clarity
@@ -95,22 +527,22 @@ Regime Classifier (ADX + Volatility + Trend Filters)
 
 ```
 Grid Configuration:
-- Upper bound: Resistance level or +2σ from mean
-- Lower bound: Support level or -2σ from mean
+- Upper bound: Resistance level or +2s from mean
+- Lower bound: Support level or -2s from mean
 - Grid spacing: 0.5-2% (tighter = more trades, higher fees)
 - Order size: Position = Total Capital / (# of grid levels)
 
 Execution:
 1. Place buy orders at intervals below current price
 2. Place sell orders at intervals above current price
-3. When buy fills → immediately place sell order 1 grid level higher
-4. When sell fills → immediately place buy order 1 grid level lower
+3. When buy fills -> immediately place sell order 1 grid level higher
+4. When sell fills -> immediately place buy order 1 grid level lower
 5. Continuously maintain grid structure
 
 Exit conditions:
-- Price breaks range with volume confirmation → close all, reassess
-- ADX rises above 25 → reduce grid density or pause
-- Volatility collapse → widen grid spacing or exit
+- Price breaks range with volume confirmation -> close all, reassess
+- ADX rises above 25 -> reduce grid density or pause
+- Volatility collapse -> widen grid spacing or exit
 ```
 
 **Success criteria:**
@@ -178,46 +610,7 @@ Exit Strategy:
 - [10 Profitable Crypto Trading Strategies for 2026](https://bravosresearch.com/blog/cryptocurrency/profitable-crypto-trading-strategies/)
 - [DCA vs Grid Trading Bots: Which One is Better?](https://www.nadcab.com/blog/dca-bot-vs-grid-bot-comparison)
 
-### 4. Combo Bots (Hybrid Grid + DCA)
-
-**What:** Emerging hybrid approach combining grid trading's passive income with DCA's risk mitigation.
-
-**Why it works:**
-- Eliminates timing risk of lump-sum investing
-- Maintains consistent profit extraction from volatility
-- Better capital efficiency than pure grid
-- Reduces impact of trending breakouts
-
-**Architecture:**
-
-```
-Combo Bot Structure:
-
-Phase 1: DCA Accumulation
-- Build position over time (weekly/bi-weekly)
-- Average down on dips
-- Target: Accumulate N units over M weeks
-
-Phase 2: Grid Activation
-- Once position built, deploy grid around average entry
-- Grid range: ±10% from average entry price
-- Profit-taking grid above, accumulation grid below
-
-Phase 3: Dynamic Rebalancing
-- If price trends up → tighten upper grid, widen lower
-- If price trends down → widen upper grid, tighten lower
-- Maintain exposure while extracting profits
-```
-
-**Success criteria:**
-- Outperform pure DCA by 20-30% in ranging markets
-- Match or exceed DCA in trending markets
-- Drawdown similar to DCA (<15%)
-
-**Sources:**
-- [DCA vs Grid vs Combo bots: Choosing the right strategy](https://gainium.io/blog/dca-vs-grid-vs-combo-bots-choosing-the-right-strategy)
-
-### 5. Trend-Following with Multi-Timeframe Confirmation
+### 4. Multi-Timeframe Trend-Following
 
 **What:** Enter trades only when multiple timeframes align in trend direction.
 
@@ -234,8 +627,8 @@ Triple Screen System (Alexander Elder):
 
 Screen 1 - Weekly/Daily (Trend Identification)
 - Determine macro trend with 50/200 EMA
-- Above 200 EMA → LONG bias only
-- Below 200 EMA → SHORT bias only
+- Above 200 EMA -> LONG bias only
+- Below 200 EMA -> SHORT bias only
 
 Screen 2 - 4H/1H (Momentum Confirmation)
 - Confirm trend strength with ADX > 25
@@ -248,9 +641,9 @@ Screen 3 - 15m/5m (Entry Timing)
 - SuperTrend flip in direction of macro trend
 
 Timeframe Factor Rule:
-- Primary timeframe → 4-6x higher → 4-6x higher again
-- Example: 15m → 1H (4x) → 4H (4x)
-- Example: 1H → 4H (4x) → Daily (6x)
+- Primary timeframe -> 4-6x higher -> 4-6x higher again
+- Example: 15m -> 1H (4x) -> 4H (4x)
+- Example: 1H -> 4H (4x) -> Daily (6x)
 ```
 
 **Success criteria:**
@@ -262,212 +655,82 @@ Timeframe Factor Rule:
 - [Multi-Timeframe Trading Bot Architecture Best Practices](https://www.cryptohopper.com/blog/the-advantages-of-using-multiple-time-frames-448)
 - [Multi-Timeframe Algorithmic Trading Bots](https://knowledgecommons.lakeheadu.ca/bitstream/handle/2453/5042/RoyG2022m-1a.pdf)
 
-### 6. Breakout Trading
+---
 
-**What:** Enter when price breaks above resistance or below support with volume confirmation.
+## Risk Management Architecture
+
+### Triple Barrier Exit Method (CRITICAL)
+
+**What:** Set three exit conditions simultaneously: take-profit, stop-loss, and time-based expiration.
 
 **Why it works:**
-- "Targets sharp moves outside established price ranges"
-- Catches momentum as volatility spikes
-- Clear entry signal (breakout) and invalidation (false breakout)
+- Introduced by Marcos Lopez de Prado in "Advances in Financial Machine Learning"
+- More realistic than fixed percentages
+- Adjusts to market volatility
+- Widely used in professional algorithmic trading
+- "Adds realism to backtests by mimicking what would actually happen"
 
 **Architecture:**
 
 ```
-Breakout Detection:
-1. Identify consolidation range (minimum 20-50 candles)
-2. Define resistance (highest high) and support (lowest low)
-3. Monitor volume - should decline during consolidation
-4. Wait for breakout candle:
-   - Close beyond range boundary
-   - Volume 2-3x average
-   - Strong momentum (large candle body)
+Entry at Price P:
 
-Entry Rules:
-- LONG: Close above resistance + volume surge + ADX rising
-- SHORT: Close below support + volume surge + ADX rising
-- Confirmation: Next candle also closes beyond range
+Barrier 1 - Take Profit (Upper):
+- Fixed: P x (1 + target_pct)
+- Dynamic: P + (2 x ATR)
 
-Position Sizing:
-- Use ATR-based stops: Stop = Entry ± 1.5 ATR
-- Position size: Risk 1-2% of capital per trade
-- Target: 2-3x ATR from entry (2:1 or 3:1 R:R)
+Barrier 2 - Stop Loss (Lower):
+- Fixed: P x (1 - stop_pct)
+- Dynamic: P - (1.5 x ATR)
 
-Exit Strategy:
-- Stop loss: Below/above breakout candle low/high
-- Take profit 1: 1:1 R:R (move stop to breakeven)
-- Take profit 2: 2:1 R:R (trail remaining position)
-- Exit if re-enters range (failed breakout)
+Barrier 3 - Time Exit (Vertical):
+- Maximum holding period (e.g., 24 hours, 72 hours)
+- If neither TP nor SL hit -> exit at market
+- Label as neutral (neither win nor loss)
+
+Outcome:
+- Whichever barrier is hit FIRST determines the exit
+- TP hit -> Label = +1 (Win)
+- SL hit -> Label = -1 (Loss)
+- Time hit -> Label = 0 (Neutral, re-evaluate)
 ```
 
-**Success criteria:**
-- Win rate: 40-50% (few trades, big winners)
-- Average R:R: >2:1
-- False breakout rate: <30%
-
-**Sources:**
-- [10 Profitable Crypto Trading Strategies for 2026](https://bravosresearch.com/blog/cryptocurrency/profitable-crypto-trading-strategies/)
-- [7 Best Crypto Trading Strategies for 2025](https://www.cmcmarkets.com/en/cryptocurrencies/7-crypto-trading-strategies)
-
-## Multi-Timeframe Analysis Approaches
-
-### Why Multi-Timeframe Analysis is Critical
-
-**Evidence:**
-- "At least one higher timeframe must confirm for signal to be valid" significantly improves win rate
-- Single-timeframe strategies suffer from noise and false signals
-- Management matters more than entry—proper multi-timeframe analysis enables better exit strategy
-
-### Implementation Architecture
-
-```
-┌─────────────────────────────────────────────────────────┐
-│ Multi-Timeframe Analysis Engine                         │
-├─────────────────────────────────────────────────────────┤
-│                                                          │
-│  Macro Timeframe (4H/Daily)                             │
-│  ├─ Trend Direction (EMA 50/200)                        │
-│  ├─ Regime Classification (ADX)                         │
-│  └─ Support/Resistance Zones                            │
-│      ↓                                                   │
-│  Intermediate Timeframe (1H/4H)                         │
-│  ├─ Momentum Confirmation (MACD, RSI)                   │
-│  ├─ Trend Strength (ADX, Supertrend)                    │
-│  └─ Entry Zone Identification                           │
-│      ↓                                                   │
-│  Micro Timeframe (5m/15m)                               │
-│  ├─ Entry Trigger (Price action, indicator flip)       │
-│  ├─ Stop Loss Placement (Recent swing low/high)        │
-│  └─ Initial Target (Nearest resistance/support)        │
-│                                                          │
-│  Signal Generation:                                      │
-│  IF Macro = BULLISH                                     │
-│  AND Intermediate = MOMENTUM CONFIRMED                   │
-│  AND Micro = ENTRY TRIGGER                              │
-│  THEN → EXECUTE LONG                                    │
-│                                                          │
-└─────────────────────────────────────────────────────────┘
-```
-
-### Practical Implementation
-
-**Data Structure:**
+**Dynamic Barrier Adjustment:**
 
 ```python
-class MultiTimeframeSignal:
-    timeframes = {
-        'macro': {'interval': '4h', 'indicators': ['ema_50', 'ema_200', 'adx']},
-        'intermediate': {'interval': '1h', 'indicators': ['macd', 'rsi', 'supertrend']},
-        'micro': {'interval': '15m', 'indicators': ['ema_8', 'ema_21', 'volume']}
-    }
+def calculate_barriers(entry_price, atr, volatility_regime):
+    if volatility_regime == "HIGH":
+        # Wider barriers in volatile markets
+        take_profit = entry_price + (3 * atr)
+        stop_loss = entry_price - (2 * atr)
+        time_limit = 48  # hours (longer in volatile markets)
+    elif volatility_regime == "LOW":
+        # Tighter barriers in calm markets
+        take_profit = entry_price + (1.5 * atr)
+        stop_loss = entry_price - (1 * atr)
+        time_limit = 24  # hours
+    else:  # MEDIUM
+        take_profit = entry_price + (2 * atr)
+        stop_loss = entry_price - (1.5 * atr)
+        time_limit = 36  # hours
 
-    def get_signal(self):
-        # Step 1: Macro trend filter
-        if not self.macro_bullish():
-            return 0  # No long trades allowed
-
-        # Step 2: Intermediate momentum
-        if not self.intermediate_confirmed():
-            return 0  # Wait for confirmation
-
-        # Step 3: Micro entry trigger
-        if self.micro_entry_trigger():
-            return 1  # LONG signal
-
-        return 0  # No signal
+    return take_profit, stop_loss, time_limit
 ```
 
-**Confidence Scoring:**
+**Success Criteria:**
+- TP hit rate: >45% (need to hit TP on nearly half of trades)
+- SL hit rate: <45% (losses should be less frequent than wins)
+- Time exit rate: <10% (most trades resolve before timeout)
+- Average R:R on closed trades: >1.5:1
 
-Instead of binary signals, use weighted scoring:
-
-```
-Signal Strength = (Macro Weight × Macro Score) +
-                  (Intermediate Weight × Intermediate Score) +
-                  (Micro Weight × Micro Score)
-
-Weights: Macro = 50%, Intermediate = 30%, Micro = 20%
-Threshold: Execute only if Signal Strength > 70%
-```
-
-### Multi-Timeframe Exit Strategy
-
-**TP1 → Breakeven System:**
-
-```
-Entry: Based on micro timeframe (15m)
-Stop Loss: Below intermediate timeframe swing low (1H)
-TP1: 1:1 R:R (or intermediate resistance)
-TP2: 2:1 R:R (or macro resistance)
-TP3: 3:1 R:R (or trailing stop)
-
-Process:
-1. When TP1 hit → Move stop to breakeven + fees
-2. When TP2 hit → Trail stop at TP1 level
-3. Exit remaining if macro timeframe trend reverses
-```
-
-**Key insight:** "Management matters more than entry—the TP1→BE system is what makes the system profitable."
-
-### Sources
-- [Multi-Timeframe Trading Bot Architecture Best Practices](https://www.cryptohopper.com/blog/the-advantages-of-using-multiple-time-frames-448)
-- [Top 20 Trading Bot Strategies for 2026](https://www.quantvps.com/blog/trading-bot-strategies)
-
-## Risk Management Architecture
+**Sources:**
+- [Triple Barrier Method: Stop-Loss, Take-Profit, & Time-Exit](https://medium.com/@jpolec_72972/stop-loss-take-profit-triple-barrier-time-exit-advanced-strategies-for-backtesting-8b51836ec5a2)
+- [Algorithmic crypto trading using triple barrier labeling](https://link.springer.com/article/10.1186/s40854-025-00866-w)
+- [The Triple Barrier Labeling of Marco Lopez de Prado](https://www.newsletter.quantreo.com/p/the-triple-barrier-labeling-of-marco)
 
 ### Position Sizing Methods
 
-#### 1. Fixed Percentage (Conservative, Recommended for Beginners)
-
-**Rule:** Risk no more than 1-3% of total capital per trade.
-
-```
-Position Size = (Account Size × Risk %) / Stop Loss Distance
-
-Example:
-- Account: $10,000
-- Risk per trade: 2% = $200
-- Stop loss: 5% from entry
-- Position size: $200 / 0.05 = $4,000
-
-With 10x leverage:
-- Margin required: $400
-- Total exposure: $4,000
-- Maximum loss: $200 (2% of account)
-```
-
-**Why it works:**
-- Prevents account blowup from single trade
-- Allows for 30+ consecutive losses before ruin
-- Psychologically sustainable
-
-#### 2. Volatility-Based (ATR Position Sizing)
-
-**Rule:** Adjust position size based on market volatility to maintain consistent risk.
-
-```
-Stop Loss Distance = 1.5 × ATR(14)
-Position Size = (Account Size × Risk %) / Stop Loss Distance
-
-Example (Low Volatility):
-- ATR = $100
-- Stop distance = $150
-- Risk = $200
-- Position size = $200 / $150 = 1.33 units
-
-Example (High Volatility):
-- ATR = $500
-- Stop distance = $750
-- Risk = $200
-- Position size = $200 / $750 = 0.27 units
-```
-
-**Benefits:**
-- Smaller positions during volatile periods (reduces exposure)
-- Larger positions during calm periods (maximizes opportunity)
-- Maintains consistent dollar risk across all market conditions
-
-#### 3. Kelly Criterion (Advanced, Aggressive)
+#### Kelly Criterion (Advanced)
 
 **Formula:** K% = W - [(1-W) / R]
 - W = Win rate (decimal)
@@ -500,1009 +763,58 @@ Quarter Kelly = 8.1%
 - [Kelly Criterion for Crypto Traders: A Modern Approach](https://medium.com/@tmapendembe_28659/kelly-criterion-for-crypto-traders-a-modern-approach-to-volatile-markets-a0cda654caa9)
 - [Position Sizing Strategies for Algo-Traders](https://medium.com/@jpolec_72972/position-sizing-strategies-for-algo-traders-a-comprehensive-guide-c9a8fc2443c8)
 
-### Triple Barrier Exit Method (CRITICAL)
-
-**What:** Set three exit conditions simultaneously: take-profit, stop-loss, and time-based expiration.
-
-**Why it works:**
-- Introduced by Marcos López de Prado in "Advances in Financial Machine Learning"
-- More realistic than fixed percentages
-- Adjusts to market volatility
-- Widely used in professional algorithmic trading
-- "Adds realism to backtests by mimicking what would actually happen"
-
-**Architecture:**
-
-```
-Entry at Price P:
-
-Barrier 1 - Take Profit (Upper):
-- Fixed: P × (1 + target_pct)
-- Dynamic: P + (2 × ATR)
-
-Barrier 2 - Stop Loss (Lower):
-- Fixed: P × (1 - stop_pct)
-- Dynamic: P - (1.5 × ATR)
-
-Barrier 3 - Time Exit (Vertical):
-- Maximum holding period (e.g., 24 hours, 72 hours)
-- If neither TP nor SL hit → exit at market
-- Label as neutral (neither win nor loss)
-
-Outcome:
-- Whichever barrier is hit FIRST determines the exit
-- TP hit → Label = +1 (Win)
-- SL hit → Label = -1 (Loss)
-- Time hit → Label = 0 (Neutral, re-evaluate)
-```
-
-**Dynamic Barrier Adjustment:**
-
-```python
-def calculate_barriers(entry_price, atr, volatility_regime):
-    if volatility_regime == "HIGH":
-        # Wider barriers in volatile markets
-        take_profit = entry_price + (3 * atr)
-        stop_loss = entry_price - (2 * atr)
-        time_limit = 48  # hours (longer in volatile markets)
-    elif volatility_regime == "LOW":
-        # Tighter barriers in calm markets
-        take_profit = entry_price + (1.5 * atr)
-        stop_loss = entry_price - (1 * atr)
-        time_limit = 24  # hours
-    else:  # MEDIUM
-        take_profit = entry_price + (2 * atr)
-        stop_loss = entry_price - (1.5 * atr)
-        time_limit = 36  # hours
-
-    return take_profit, stop_loss, time_limit
-```
-
-**Multi-Level Exits (Professional Approach):**
-
-```
-Position Size: 100 units
-
-TP1 (33%): +1:1 R:R → Exit 33 units, move SL to breakeven
-TP2 (33%): +2:1 R:R → Exit 33 units, trail SL to TP1
-TP3 (34%): +3:1 R:R → Exit remaining, or trail with 1 ATR
-
-Time Barrier: 48 hours maximum
-- After 48h, if position still open and profitable → exit
-- If position still open and at breakeven → exit
-- Don't let positions turn into long-term holds
-```
-
-**Success Criteria:**
-- TP hit rate: >45% (need to hit TP on nearly half of trades)
-- SL hit rate: <45% (losses should be less frequent than wins)
-- Time exit rate: <10% (most trades resolve before timeout)
-- Average R:R on closed trades: >1.5:1
-
-**Sources:**
-- [Triple Barrier Method: Stop-Loss, Take-Profit, & Time-Exit](https://medium.com/@jpolec_72972/stop-loss-take-profit-triple-barrier-time-exit-advanced-strategies-for-backtesting-8b51836ec5a2)
-- [Algorithmic crypto trading using triple barrier labeling](https://link.springer.com/article/10.1186/s40854-025-00866-w)
-- [The Triple Barrier Labeling of Marco Lopez de Prado](https://www.newsletter.quantreo.com/p/the-triple-barrier-labeling-of-marco)
-
-### Risk Budgeting and Portfolio-Level Controls
-
-**Daily/Weekly Drawdown Limits:**
-
-```
-Risk Budget:
-- Maximum daily loss: 5% of account
-- Maximum weekly loss: 10% of account
-- Maximum monthly loss: 15% of account
-
-Circuit Breaker:
-IF current_drawdown >= daily_limit:
-    THEN close_all_positions()
-    AND pause_trading(until = "next_day")
-    AND send_alert("Daily loss limit reached")
-
-Scaling Down:
-IF current_drawdown >= 50% of daily_limit:
-    THEN reduce_position_sizes(by = 50%)
-    AND increase_signal_threshold(to = "higher_confidence")
-```
-
-**Position Correlation Controls:**
-
-```
-Maximum Correlation Exposure:
-- If two positions have correlation > 0.7 → treat as single position
-- Reduce combined size to normal single-position limit
-
-Example:
-- BTC long position: 2% risk
-- ETH long position: 2% risk
-- BTC/ETH correlation: 0.85 (highly correlated)
-- Action: Reduce combined exposure to 2.5% (not 4%)
-```
-
-**Leverage Management:**
-
-```
-Leverage Tiers (based on volatility):
-- Low volatility (ATR < 2%): Max 10x leverage
-- Medium volatility (ATR 2-5%): Max 5x leverage
-- High volatility (ATR > 5%): Max 3x leverage
-
-Never exceed 10x leverage regardless of confidence
-```
-
-**Sources:**
-- [Risk Management in Algo Trading](https://tradetron.tech/blog/make-smarter-trades-understanding-risk-management-in-algo-trading)
-- [7 Risk Management Strategies for Algorithmic Trading](https://nurp.com/algorithmic-trading-blog/7-risk-management-strategies-for-algorithmic-trading/)
-
-## RegimeFlexV1 Improvement Recommendations
-
-### Current Architecture Assessment
-
-**Strengths:**
-- ✅ Regime detection using ADX (trend strength measurement)
-- ✅ Dual strategy modes (trend-following + mean-reversion)
-- ✅ Long-term trend filter (200 EMA)
-- ✅ Clean separation of regime logic
-- ✅ Multiple confirmation indicators (SuperTrend, RSI, BBands)
-
-**Critical Issues (Why 0 trades executed):**
-
-#### Issue 1: Overly Strict Signal Conditions
-
-Current signals require ALL conditions to be true simultaneously:
-
-**Trend-Following Long:**
-```python
-tf_long = (
-    (df["regime"] == 1) &              # ADX > 25 AND price > 200 EMA
-    (short_ema > medium_ema) &          # 8 EMA > 21 EMA
-    (medium_ema > filter_ema) &         # 21 EMA > 200 EMA
-    (df[st_dir_col] == 1)               # SuperTrend bullish
-)
-```
-
-**Problem:** Requiring ALL EMAs to be perfectly aligned is too restrictive. In real markets, you get:
-- Price > 200 EMA (bullish macro)
-- 8 EMA crossing above 21 EMA (bullish signal)
-- But 21 EMA still below 200 EMA (disqualified!)
-
-**Mean-Reversion Long:**
-```python
-mr_long = (
-    (df["regime"] == 0) &                                 # ADX < 20
-    (df[bbp_col] < float(self.config.bb_long_threshold)) & # BBP < 0.1
-    (df[rsi_col] < self.config.rsi_oversold) &            # RSI < 30
-    (df["close"] > df["close"].shift(1))                  # Price bouncing
-)
-```
-
-**Problem:**
-- Requiring BBP < 0.1 means price at extreme lower band (rare)
-- AND RSI < 30 (oversold, also rare)
-- AND price bouncing up (even rarer timing)
-- AND ranging regime (ADX < 20)
-- = Practically never happens
-
-#### Issue 2: Regime Transition Gaps
-
-```python
-adx_trend_threshold: 25.0
-adx_range_threshold: 20.0
-```
-
-**Problem:** What happens when ADX = 22?
-- Not trending (< 25)
-- Not ranging (> 20)
-- = No strategy active, no trades
-
-**Solution:** Need transition regime handling
-
-#### Issue 3: No Multi-Timeframe Confirmation
-
-Current system uses single timeframe (15m default). Research shows:
-- "1-hour signals confirmed by 4-hour or daily timeframes show significantly higher win rates"
-- Single timeframe = more noise, more false signals
-
-### Recommended Improvements
-
-#### Improvement 1: Relaxed Signal Conditions with Confidence Scoring
-
-Instead of requiring ALL conditions, use weighted confidence scoring:
-
-```python
-def calculate_trend_following_confidence(self, df):
-    """Score from 0-100 based on multiple signals"""
-    confidence = 0
-
-    # Regime detection (40 points possible)
-    if df["adx"].iloc[-1] > 25:
-        confidence += 20
-    if df["adx"].iloc[-1] > 35:
-        confidence += 10
-    if df["adx"].iloc[-1] > 45:
-        confidence += 10
-
-    # EMA alignment (30 points possible)
-    if df["EMA_8"].iloc[-1] > df["EMA_21"].iloc[-1]:
-        confidence += 15
-    if df["close"].iloc[-1] > df["EMA_200"].iloc[-1]:
-        confidence += 15
-
-    # SuperTrend (20 points possible)
-    if df["SUPERTd"].iloc[-1] == 1:
-        confidence += 20
-
-    # RSI not extreme (10 points possible)
-    rsi = df["RSI_14"].iloc[-1]
-    if 40 < rsi < 70:
-        confidence += 10
-
-    return confidence
-
-# Execute if confidence > threshold
-if trend_following_confidence > 60:  # 60% confidence
-    signal = 1  # LONG
-elif trend_following_confidence < 40:  # Low confidence, check other strategies
-    signal = check_mean_reversion()
-```
-
-**Benefits:**
-- More trades (confidence threshold vs all-or-nothing)
-- Adjustable sensitivity (change threshold based on market)
-- Better visibility (see WHY signal triggered)
-
-#### Improvement 2: Multi-Timeframe Implementation
-
-```python
-class RegimeFlexV2ControllerConfig(DirectionalTradingControllerConfigBase):
-    # Add multiple timeframes
-    primary_interval: str = "15m"     # Entry timing
-    confirmation_interval: str = "1h"  # Trend confirmation
-    macro_interval: str = "4h"         # Regime classification
-
-    # Multi-timeframe weights
-    primary_weight: float = 0.3
-    confirmation_weight: float = 0.4
-    macro_weight: float = 0.3
-
-async def update_processed_data(self):
-    """Analyze multiple timeframes"""
-
-    # Get data for all timeframes
-    df_macro = self.get_candles("4h")      # Macro trend
-    df_conf = self.get_candles("1h")       # Confirmation
-    df_primary = self.get_candles("15m")   # Entry timing
-
-    # Step 1: Macro timeframe determines regime
-    macro_regime = self.detect_regime(df_macro)  # TRENDING_UP/DOWN or RANGING
-
-    # Step 2: Only proceed if macro allows
-    if macro_regime == "TRENDING_UP":
-        # Check confirmation timeframe for momentum
-        conf_momentum = self.check_momentum(df_conf)
-
-        if conf_momentum == "BULLISH":
-            # Check primary timeframe for entry trigger
-            entry_signal = self.check_entry_trigger(df_primary)
-
-            if entry_signal == "LONG":
-                self.processed_data["signal"] = 1
-                self.processed_data["confidence"] = "HIGH"
-                return
-
-    # No high-confidence signal
-    self.processed_data["signal"] = 0
-```
-
-#### Improvement 3: Adaptive Thresholds Based on Market Conditions
-
-```python
-def get_adaptive_thresholds(self, volatility_regime):
-    """Adjust parameters based on market volatility"""
-
-    if volatility_regime == "HIGH":
-        # Wider stops, higher ADX threshold, looser signals
-        return {
-            'adx_trend_threshold': 30,     # Need stronger trend
-            'bb_long_threshold': 0.2,      # Less extreme
-            'rsi_oversold': 35,            # Less extreme
-            'confidence_threshold': 50,     # Lower bar
-        }
-    elif volatility_regime == "LOW":
-        # Tighter parameters, stricter signals
-        return {
-            'adx_trend_threshold': 20,     # Weaker trend OK
-            'bb_long_threshold': 0.05,     # More extreme
-            'rsi_oversold': 25,            # More extreme
-            'confidence_threshold': 70,     # Higher bar
-        }
-    else:  # MEDIUM
-        # Default parameters
-        return {
-            'adx_trend_threshold': 25,
-            'bb_long_threshold': 0.1,
-            'rsi_oversold': 30,
-            'confidence_threshold': 60,
-        }
-```
-
-#### Improvement 4: Transition Regime Handling
-
-```python
-def detect_regime(self, df):
-    """Enhanced regime detection with transition state"""
-    adx = df["ADX_14"].iloc[-1]
-    price = df["close"].iloc[-1]
-    ema_200 = df["EMA_200"].iloc[-1]
-
-    if adx > 35:
-        # Strong trend
-        return "TRENDING_STRONG_UP" if price > ema_200 else "TRENDING_STRONG_DOWN"
-    elif adx > 25:
-        # Moderate trend
-        return "TRENDING_UP" if price > ema_200 else "TRENDING_DOWN"
-    elif adx < 15:
-        # Clear ranging
-        return "RANGING_CLEAR"
-    else:  # 15 <= adx <= 25
-        # Transition zone
-        return "TRANSITION"
-
-def get_strategy_for_regime(self, regime):
-    """Map regime to strategy approach"""
-    if regime in ["TRENDING_STRONG_UP", "TRENDING_UP"]:
-        return "trend_following_long"
-    elif regime in ["TRENDING_STRONG_DOWN", "TRENDING_DOWN"]:
-        return "trend_following_short"
-    elif regime == "RANGING_CLEAR":
-        return "mean_reversion"
-    else:  # TRANSITION
-        return "conservative"  # No new trades, manage existing
-
-def conservative_mode(self):
-    """What to do in transition regime"""
-    # Don't open new positions
-    # Tighten stops on existing positions
-    # Wait for regime clarity
-    return {
-        'signal': 0,
-        'action': 'tighten_stops',
-        'note': 'Transition regime - waiting for clarity'
-    }
-```
-
-#### Improvement 5: Triple Barrier Integration
-
-```python
-class RegimeFlexV2Config(DirectionalTradingControllerConfigBase):
-    # Replace simple stop_loss and take_profit with triple barrier
-    use_triple_barrier: bool = True
-
-    # Dynamic barriers based on ATR
-    stop_loss_atr_mult: Decimal = Decimal("1.5")
-    take_profit_atr_mult: Decimal = Decimal("2.5")
-    max_holding_hours: int = 48
-
-    # Or fixed percentages
-    stop_loss_pct: Decimal = Decimal("0.03")  # 3%
-    take_profit_pct: Decimal = Decimal("0.06")  # 6%
-
-def calculate_exit_barriers(self, entry_price, side):
-    """Calculate triple barrier levels"""
-    atr = self.processed_data["features"]["ATR_14"].iloc[-1]
-
-    if self.config.use_triple_barrier:
-        if side == "LONG":
-            stop_loss = entry_price - (atr * float(self.config.stop_loss_atr_mult))
-            take_profit = entry_price + (atr * float(self.config.take_profit_atr_mult))
-        else:  # SHORT
-            stop_loss = entry_price + (atr * float(self.config.stop_loss_atr_mult))
-            take_profit = entry_price - (atr * float(self.config.take_profit_atr_mult))
-
-        time_exit = datetime.now() + timedelta(hours=self.config.max_holding_hours)
-
-        return {
-            'stop_loss': stop_loss,
-            'take_profit': take_profit,
-            'time_exit': time_exit,
-            'trailing_stop': False  # Until TP1 hit
-        }
-```
-
-### Priority Improvements (Implement First)
-
-1. **CRITICAL - Relaxed Signal Conditions**
-   - Switch from all-or-nothing to confidence scoring
-   - Set threshold at 60% to start
-   - **Expected impact:** 10-30x more signals
-
-2. **HIGH - Multi-Timeframe Confirmation**
-   - Add 1H confirmation timeframe
-   - Macro trend from 4H
-   - **Expected impact:** 40-60% fewer false signals, higher win rate
-
-3. **HIGH - Adaptive Thresholds**
-   - Measure volatility regime
-   - Adjust parameters dynamically
-   - **Expected impact:** Better performance across market conditions
-
-4. **MEDIUM - Transition Regime Handling**
-   - Add "TRANSITION" state for ADX 15-25
-   - Conservative mode during transitions
-   - **Expected impact:** Reduced whipsaw losses
-
-5. **MEDIUM - Triple Barrier Method**
-   - Replace fixed stops with ATR-based barriers
-   - Add time-based exits
-   - **Expected impact:** Better risk management, realistic backtests
-
-### Testing Protocol
-
-**Before deploying improvements:**
-
-1. **Backtest on historical data** (minimum 6 months)
-   - Test each improvement individually
-   - Test combinations
-   - Measure: Win rate, Sharpe ratio, max drawdown, trade frequency
-
-2. **Walk-forward analysis** (avoid overfitting)
-   - Optimize on first 3 months
-   - Test on next 1 month
-   - Roll forward, repeat
-   - Compare in-sample vs out-of-sample performance
-
-3. **Paper trading** (testnet) for 2-4 weeks
-   - Verify signals generate in real-time
-   - Check trade execution quality
-   - Monitor slippage and fees
-
-4. **Small capital deployment** ($100-500)
-   - Real money, small size
-   - Verify profitability over 1-2 weeks
-   - Gradually scale up if successful
-
-**Sources:**
-- [Walk-Forward Analysis: The Future of Backtesting](https://surmount.ai/blogs/walk-forward-analysis-vs-backtesting-pros-cons-best-practices)
-- [Understanding Walk Forward Optimization](https://runbot.io/understanding-walk-forward-optimization-a-key-technique-for-reducing-overfitting-in-backtests/)
-
-## Portfolio/Multi-Strategy Approaches
-
-### Why Portfolio Approach?
-
-**Key insight from research:** "No single strategy dominates across all market conditions or trader profiles."
-
-**Benefits of multi-strategy portfolio:**
-- **Diversification:** Combining uncorrelated strategies reduces drawdown 30-40%
-- **Smoother equity curve:** When one strategy underperforms, others compensate
-- **Higher Sharpe ratio:** Better risk-adjusted returns
-- **Regime coverage:** Always have a strategy suited to current conditions
-
-**Evidence:**
-- "Multi-strategy approaches may reduce concentration risk and strategy-specific drawdowns"
-- "Diversifying strategies create value by adding exposures that respond differently to macro dislocations"
-- Institutional hedge funds widely use multi-strategy approaches
-
-### Portfolio Construction Framework
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│ Multi-Strategy Portfolio Architecture                        │
-├──────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Strategy Allocation (Risk-Weighted):                        │
-│                                                               │
-│  30% - RegimeFlexV2 (Adaptive Trend/MR)                      │
-│  ├─ Markets: BTC, ETH (highly liquid)                        │
-│  ├─ Timeframe: 15m/1h/4h multi-timeframe                     │
-│  └─ Risk: 2% per trade, max 2 concurrent positions           │
-│                                                               │
-│  25% - Grid Trading (Ranging Markets)                        │
-│  ├─ Markets: Altcoins with clear ranges (ADA, DOT, XRP)     │
-│  ├─ Activation: Only when ADX < 20                           │
-│  └─ Risk: 5% max drawdown per grid                           │
-│                                                               │
-│  25% - Breakout Trading (High Volatility)                    │
-│  ├─ Markets: All markets, opportunistic                      │
-│  ├─ Timeframe: 4h/Daily                                      │
-│  └─ Risk: 1.5% per trade, max 3 positions                    │
-│                                                               │
-│  20% - DCA Accumulation (Long-Term)                          │
-│  ├─ Markets: BTC, ETH only                                   │
-│  ├─ Frequency: Weekly + dip-buying                           │
-│  └─ Risk: 10% max capital deployed                           │
-│                                                               │
-└──────────────────────────────────────────────────────────────┘
-```
-
-### Strategy Correlation Matrix (Target)
-
-Aim for low correlation between strategies:
-
-```
-                 RegimeFlex  Grid   Breakout  DCA
-RegimeFlex         1.00      -0.3    0.4     0.2
-Grid              -0.3       1.00   -0.5     0.1
-Breakout           0.4      -0.5     1.00    0.3
-DCA                0.2       0.1     0.3     1.00
-
-Negative correlation is GOOD (diversification)
-Near-zero correlation is GOOD (independent)
-High positive correlation is BAD (no diversification)
-```
-
-**Strategy selection criteria:**
-- RegimeFlex and Grid are negatively correlated (one works when other doesn't)
-- Breakout and Grid are negatively correlated (breakouts kill grids, so inverse behavior)
-- DCA is weakly correlated with all (independent long-term strategy)
-
-### Risk Budgeting
-
-**Total Portfolio Risk Budget:**
-
-```
-Maximum Portfolio Drawdown: 20%
-Maximum Daily Loss: 5%
-Maximum Weekly Loss: 10%
-
-Per-Strategy Risk Allocation:
-
-RegimeFlex: 6% of portfolio (30% allocation × 20% max DD = 6%)
-Grid: 5% of portfolio (25% × 20% = 5%)
-Breakout: 5% of portfolio (25% × 20% = 5%)
-DCA: 4% of portfolio (20% × 20% = 4%)
-
-Total: 20% maximum drawdown
-```
-
-**Portfolio-Level Circuit Breaker:**
-
-```python
-def check_portfolio_risk(self):
-    total_open_risk = sum([
-        strategy.current_risk for strategy in self.strategies
-    ])
-
-    if total_open_risk > self.config.max_portfolio_risk:
-        # Stop opening new positions across ALL strategies
-        for strategy in self.strategies:
-            strategy.pause_new_entries = True
-
-        logger.warning(f"Portfolio risk limit reached: {total_open_risk}%")
-
-    # Also check correlation exposure
-    btc_exposure = self.get_market_exposure("BTC")
-
-    if btc_exposure > 0.5:  # >50% of portfolio in BTC-correlated positions
-        logger.warning("High BTC correlation exposure")
-        # Reduce position sizes on BTC-correlated pairs
-```
-
-### Dynamic Strategy Weighting
-
-**Adapt allocation based on performance:**
-
-```python
-def rebalance_portfolio_monthly(self):
-    """Adjust strategy weights based on recent performance"""
-
-    # Calculate 30-day Sharpe ratio for each strategy
-    sharpe_ratios = {
-        'regime_flex': self.calculate_sharpe('regime_flex', days=30),
-        'grid': self.calculate_sharpe('grid', days=30),
-        'breakout': self.calculate_sharpe('breakout', days=30),
-        'dca': self.calculate_sharpe('dca', days=30)
-    }
-
-    # Strategies with negative Sharpe → reduce allocation by 50%
-    # Strategies with Sharpe > 1.5 → increase allocation by 25%
-    # But maintain minimum 15% and maximum 40% per strategy
-
-    for strategy, sharpe in sharpe_ratios.items():
-        current_weight = self.weights[strategy]
-
-        if sharpe < 0:
-            new_weight = max(0.15, current_weight * 0.5)
-        elif sharpe > 1.5:
-            new_weight = min(0.40, current_weight * 1.25)
-        else:
-            new_weight = current_weight
-
-        self.weights[strategy] = new_weight
-
-    # Normalize to sum to 100%
-    total = sum(self.weights.values())
-    for strategy in self.weights:
-        self.weights[strategy] /= total
-```
-
-### Implementation Architecture
-
-```python
-class MultiStrategyPortfolio:
-    def __init__(self, config):
-        self.strategies = {
-            'regime_flex': RegimeFlexV2Controller(config.regime_flex),
-            'grid': GridTradingController(config.grid),
-            'breakout': BreakoutController(config.breakout),
-            'dca': DCAController(config.dca)
-        }
-
-        self.weights = config.initial_weights
-        self.risk_budget = config.risk_budget
-
-    async def update(self):
-        """Main control loop - run every minute"""
-
-        # 1. Update all strategies
-        for name, strategy in self.strategies.items():
-            await strategy.update_processed_data()
-
-        # 2. Check portfolio-level risk
-        if self.portfolio_risk_exceeded():
-            return  # Don't open new positions
-
-        # 3. Get signals from all strategies
-        signals = {}
-        for name, strategy in self.strategies.items():
-            signal = strategy.get_signal()
-            if signal != 0:
-                signals[name] = signal
-
-        # 4. Filter for conflicts (e.g., can't run Grid and Breakout on same pair)
-        filtered_signals = self.resolve_conflicts(signals)
-
-        # 5. Execute based on weights and availability
-        for strategy_name, signal in filtered_signals.items():
-            weight = self.weights[strategy_name]
-            position_size = self.calculate_position_size(strategy_name, weight)
-
-            await self.execute_trade(strategy_name, signal, position_size)
-
-    def resolve_conflicts(self, signals):
-        """Handle conflicting signals"""
-        # Example: If Grid and Breakout both signal on same pair
-        # Priority: Breakout > Grid (breakout is time-sensitive)
-
-        # Example: If RegimeFlex signals LONG and another signals SHORT
-        # on same pair → cancel both (conflicting view)
-
-        return filtered_signals
-```
-
-### Backtesting Multi-Strategy Portfolio
-
-**Key considerations:**
-
-1. **Test strategies independently first**
-   - Each strategy must be profitable on its own
-   - If a strategy loses money, it will drag down the portfolio
-
-2. **Test portfolio as a system**
-   - Backtest all strategies running concurrently
-   - Account for capital allocation (can't deploy 100% in each strategy)
-   - Include portfolio-level risk limits
-
-3. **Walk-forward optimization**
-   - Optimize strategy parameters on rolling windows
-   - Test portfolio weights on out-of-sample data
-   - Avoid overfitting to historical regime sequence
-
-**Sample results expectation:**
-
-```
-Individual Strategies (Hypothetical):
-- RegimeFlex: Sharpe 1.2, Max DD 15%
-- Grid: Sharpe 0.9, Max DD 12%
-- Breakout: Sharpe 1.5, Max DD 20%
-- DCA: Sharpe 1.8, Max DD 8%
-
-Portfolio (Combined):
-- Sharpe: 1.6-1.9 (higher than average)
-- Max DD: 10-12% (lower than most)
-- Win rate: More consistent
-- Equity curve: Smoother
-```
-
-**Why portfolio performs better:**
-- Low correlation between strategies reduces drawdown
-- Always have a strategy suited to current regime
-- DCA provides steady gains during accumulation
-- Breakout captures high-volatility opportunities
-
-### Sources
-- [Multi-Strategy Approaches in Portfolio Management](https://funds.aqr.com/Insights/Strategies/Multi-Strategy)
-- [Building a Multi-Strategy Portfolio](https://www.man.com/insights/building-a-multi-strategy-portfolio)
-- [The Total Portfolio Approach in 2026](https://kraneshares.com/the-total-portfolio-approach-in-2026-construction-risk-and-the-role-of-kmlm/)
-
-## Additional Architectural Considerations
-
-### 1. Execution Quality and Slippage Management
-
-**Critical insight:** "The difference between executing during optimal versus suboptimal conditions averages 20-30 basis points. On a $10 million order, that's $30,000 in implementation costs."
-
-**Slippage factors in crypto:**
-- Thin order books / low liquidity
-- High volatility (price moves during execution)
-- Fragmented liquidity across exchanges
-- On-chain settlement delays (for DEX)
-- MEV (Maximal Extractable Value) on DEX
-
-**Mitigation strategies:**
-
-```
-1. Order Type Selection:
-   - Small orders (<$1000): Market orders OK
-   - Medium orders ($1k-$10k): Limit orders at midpoint
-   - Large orders (>$10k): TWAP algorithm
-
-2. TWAP (Time-Weighted Average Price):
-   - Break large order into small chunks
-   - Execute over time period (e.g., 30 minutes)
-   - Example: $50k order → 50 × $1k orders over 30 min
-   - Reduces market impact
-
-3. Liquidity Monitoring:
-   - Check order book depth before placing
-   - If bid-ask spread > 0.1%, wait for tighter spread
-   - Avoid trading during low-liquidity periods
-
-4. Smart Order Routing:
-   - Monitor multiple exchanges
-   - Route order to exchange with best price + liquidity
-   - Consider fees in total cost calculation
-```
-
-**Sources:**
-- [Execution Insights Through Transaction Cost Analysis](https://www.talos.com/insights/execution-insights-through-transaction-cost-analysis-tca-benchmarks-and-slippage)
-- [How speed beats slippage in crypto markets](https://kx.com/blog/speed-beats-slippage-crypto-market-volatility/)
-- [Understanding Crypto Liquidity](https://www.bitgo.com/resources/blog/crypto-liquidity/)
-
-### 2. Backtesting Rigor and Overfitting Prevention
-
-**Critical warning:** "Deep learning models with thousands of parameters can perfectly fit training data while failing catastrophically on new data."
-
-**Overfitting sources:**
-- Parameter optimization on same data used for testing
-- Implicit fitting (strategy design based on historical knowledge)
-- Cherry-picking timeframes that look good
-- Ignoring transaction costs, slippage, fees
-
-**Walk-Forward Analysis (Gold Standard):**
-
-```
-Step 1: Divide data into windows
-- Training window: 3 months
-- Testing window: 1 month
-- Roll forward: 1 month at a time
-
-Step 2: For each iteration
-- Optimize parameters on training window
-- Test with those parameters on testing window
-- Record out-of-sample performance
-
-Step 3: Aggregate results
-- Combine all out-of-sample test periods
-- Calculate overall metrics
-- Compare in-sample vs out-of-sample performance
-
-Red Flags:
-- In-sample Sharpe: 2.5, Out-of-sample Sharpe: 0.3 → OVERFITTED
-- In-sample win rate: 75%, Out-of-sample: 45% → OVERFITTED
-- Performance degrades consistently → CURVE-FITTED
-```
-
-**Robust testing protocol:**
-
-```python
-def robust_backtest(strategy, data, config):
-    """Multi-stage validation"""
-
-    # Stage 1: Walk-forward optimization
-    wf_results = walk_forward_analysis(
-        strategy=strategy,
-        data=data,
-        train_window=90,  # days
-        test_window=30,   # days
-        step_size=30      # days
-    )
-
-    # Stage 2: Monte Carlo simulation
-    # Randomize trade sequence to test robustness
-    mc_results = monte_carlo_simulation(
-        trades=wf_results.trades,
-        iterations=1000
-    )
-
-    # Stage 3: Stress testing
-    # Test on extreme market conditions
-    stress_results = stress_test(
-        strategy=strategy,
-        scenarios=['2020_crash', '2021_rally', '2022_bear']
-    )
-
-    # Stage 4: Reality checks
-    checks = {
-        'avg_trades_per_day': wf_results.trades_per_day,
-        'max_consecutive_losses': wf_results.max_consec_losses,
-        'largest_win_pct': wf_results.largest_win / wf_results.total_pnl,
-        'transaction_costs_pct': wf_results.fees / wf_results.gross_pnl
-    }
-
-    # Red flags
-    if checks['largest_win_pct'] > 0.5:
-        warning("Single trade accounts for >50% of profits - fragile!")
-
-    if checks['transaction_costs_pct'] > 0.4:
-        warning("Fees eat >40% of gross profits - overtrading!")
-
-    return {
-        'walk_forward': wf_results,
-        'monte_carlo': mc_results,
-        'stress_test': stress_results,
-        'reality_checks': checks
-    }
-```
-
-**Sources:**
-- [Walk-Forward Analysis vs Backtesting](https://surmount.ai/blogs/walk-forward-analysis-vs-backtesting-pros-cons-best-practices)
-- [Understanding Walk Forward Optimization](https://runbot.io/understanding-walk-forward-optimization-a-key-technique-for-reducing-overfitting-in-backtests/)
-
-### 3. Infrastructure and Latency Considerations
-
-**Research finding:** "Bot architectures require latency under 50 milliseconds to maximize execution quality, with optimized infrastructure placing orders milliseconds faster to capture price movements."
-
-**For Hummingbot ($1k-$10k capital, 15m-4h timeframes):**
-
-Latency requirements are **less critical** than HFT, but still matter:
-- Target: <500ms from signal to order placement
-- Exchange API latency: 50-200ms (acceptable)
-- Network latency: Co-location not required
-- Data feed: Real-time WebSocket (not delayed REST)
-
-**Infrastructure checklist:**
-
-```
-1. Data Feed Quality:
-   ✓ WebSocket for price updates (not polling)
-   ✓ Redundant connections (failover)
-   ✓ Order book depth monitoring
-
-2. Order Execution:
-   ✓ Async I/O (Hummingbot uses asyncio)
-   ✓ Connection pooling
-   ✓ Retry logic for failed orders
-
-3. System Reliability:
-   ✓ Docker containerization (already have)
-   ✓ Auto-restart on crash
-   ✓ Alert system for disconnections
-   ✓ Uptime target: >99.5%
-
-4. Monitoring:
-   ✓ Real-time P&L tracking
-   ✓ Position monitoring
-   ✓ Error logging
-   ✓ Performance metrics (Sharpe, win rate, etc.)
-```
-
-**Not required for this scale:**
-- Co-location (only for HFT)
-- Custom low-latency infrastructure
-- Tick-level data (candle data sufficient)
-- Sub-millisecond execution
-
-### 4. Psychological and Operational Considerations
-
-**Research insight:** "DCA delivers bigger profits less often, while Grid delivers small consistent profits."
-
-**Psychological implications:**
-
-```
-Strategy Type          Psychological Profile
-────────────────────   ──────────────────────────────────────
-Trend-Following        • Win rate: 10-40%
-                       • Psychology: HARD (wrong most of time)
-                       • Requires: Patience, discipline
-                       • Suited for: Long-term mindset
-
-Mean-Reversion         • Win rate: 65-75%
-                       • Psychology: Gratifying (right often)
-                       • Requires: Risk management (avoid falling knives)
-                       • Suited for: Those who need frequent wins
-
-Grid Trading           • Win rate: ~80%
-                       • Psychology: Easy (consistent small wins)
-                       • Requires: Accept capital lockup
-                       • Suited for: Steady, patient traders
-
-Breakout Trading       • Win rate: 40-50%
-                       • Psychology: Exciting (big wins)
-                       • Requires: Accept many false breakouts
-                       • Suited for: Risk-tolerant traders
-```
-
-**Operational recommendations:**
-
-1. **Start with strategies that match your psychology**
-   - Need frequent wins? → Grid or mean-reversion
-   - OK with infrequent big wins? → Trend-following or breakout
-
-2. **Monitor daily, don't overtrade**
-   - Check positions 1-2x per day
-   - Don't manually interfere with bot decisions
-   - Trust the system or turn it off
-
-3. **Regular performance reviews**
-   - Weekly: Check P&L, open positions, recent trades
-   - Monthly: Full performance analysis, parameter adjustment
-   - Quarterly: Strategy evaluation, consider adding/removing strategies
-
-4. **Maintain trading journal**
-   - Log all parameter changes
-   - Record why you made changes
-   - Review impact of changes
+---
 
 ## Sources
+
+### Backtesting Integration (v1.1)
+- Examined source files:
+  - `/hummingbot/strategy_v2/backtesting/backtesting_engine_base.py`
+  - `/hummingbot/strategy_v2/backtesting/backtesting_data_provider.py`
+  - `/hummingbot/strategy_v2/backtesting/executor_simulator_base.py`
+  - `/hummingbot/strategy_v2/backtesting/executors_simulator/position_executor_simulator.py`
+  - `/controllers/directional_trading/validation/walk_forward.py`
+  - `/controllers/directional_trading/validation/sensitivity.py`
+  - `/controllers/directional_trading/validation/report.py`
+  - `/controllers/portfolio_management/portfolio_backtest.py`
+  - `/controllers/portfolio_management/grid_trading_v1.py`
+  - `/controllers/portfolio_management/funding_rate_v1.py`
+  - `/controllers/directional_trading/regime_flex_v1.py`
+  - `/scripts/backtest_regime_flex_v1.py`
+- Hummingbot V2 Strategy Framework patterns
+- Project context from `.planning/PROJECT.md`
 
 ### Strategy Patterns
 - [10 Profitable Crypto Trading Strategies for 2026](https://bravosresearch.com/blog/cryptocurrency/profitable-crypto-trading-strategies/)
 - [Most Profitable Crypto Trading Strategy: Top 7 in 2026](https://westafricatradehub.com/crypto/most-profitable-crypto-trading-strategy-for-2026-crypto-trading-strategies-explained/)
 - [7 Best Crypto Trading Strategies for 2025](https://www.cmcmarkets.com/en/cryptocurrencies/7-crypto-trading-strategies)
-- [20 Best Cryptocurrency Trading Strategies 2026](https://www.quantifiedstrategies.com/cryptocurrency-trading-strategies/)
-- [Best Crypto Trading Bot 2026: Top 10 Automated Tools Reviewed](https://ventureburn.com/best-crypto-trading-bot/)
 
 ### Grid vs DCA
 - [DCA vs Grid Trading Bots: Which One is Better?](https://www.nadcab.com/blog/dca-bot-vs-grid-bot-comparison)
 - [DCA Bot vs Grid Bot: Key Differences & Best Use Cases](https://wundertrading.com/journal/en/learn/article/dca-bot-vs-grid-bot)
 - [Grid Trading vs DCA: Which Crypto Bot Strategy Works Best](https://tradelink.pro/blog/grid-trading-vs-dca/)
-- [DCA vs Grid vs Combo bots: Choosing the right strategy](https://gainium.io/blog/dca-vs-grid-vs-combo-bots-choosing-the-right-strategy)
 
 ### Regime Detection & Adaptive Systems
 - [RegimeNAS: Regime-Aware Differentiable Architecture Search](https://arxiv.org/html/2508.11338v1)
-- [AlphaGen: An Adaptive Algorithmic Trading Ecosystem](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5734328)
-- [Adaptive and Regime-Aware RL for Portfolio Optimization](https://arxiv.org/html/2509.14385v1)
-- [Building an Adaptive Reinforcement Learning Agent for Regime-Switching Markets](https://medium.com/@sammarieobrown/building-an-adaptive-reinforcement-learning-agent-for-regime-switching-financial-markets-04ecc43ef7dc)
-
-### Mean Reversion vs Trend Following
-- [Trend Following vs. Mean Reversion: Which Strategy Wins in 2026?](https://setup4alpha.substack.com/p/trend-following-vs-mean-reversion-in-2026)
-- [Mean Reversion VS Trend Following](https://www.quantifiedstrategies.com/mean-reversion-vs-trend-following/)
-- [Trend-following and Mean-reversion in Bitcoin](https://quantpedia.com/trend-following-and-mean-reversion-in-bitcoin/)
+- [ADX Indicator Trading Systems](https://blog.traderspost.io/article/adx-indicator-trading-systems)
 
 ### Multi-Timeframe Analysis
 - [The advantages of using multiple time frames](https://www.cryptohopper.com/blog/the-advantages-of-using-multiple-time-frames-448)
 - [Multi-Timeframe Algorithmic Trading Bots](https://knowledgecommons.lakeheadu.ca/bitstream/handle/2453/5042/RoyG2022m-1a.pdf)
-- [Top 20 Trading Bot Strategies for 2026](https://www.quantvps.com/blog/trading-bot-strategies)
 
 ### Position Sizing & Risk Management
-- [Position Sizing Strategies for Algo-Traders: A Comprehensive Guide](https://medium.com/@jpolec_72972/position-sizing-strategies-for-algo-traders-a-comprehensive-guide-c9a8fc2443c8)
-- [Risk Management in Algo Trading](https://tradetron.tech/blog/make-smarter-trades-understanding-risk-management-in-algo-trading)
-- [7 Risk Management Strategies for Algorithmic Trading](https://nurp.com/algorithmic-trading-blog/7-risk-management-strategies-for-algorithmic-trading/)
-- [Kelly Criterion for Crypto Traders: A Modern Approach](https://medium.com/@tmapendembe_28659/kelly-criterion-for-crypto-traders-a-modern-approach-to-volatile-markets-a0cda654caa9)
+- [Position Sizing Strategies for Algo-Traders](https://medium.com/@jpolec_72972/position-sizing-strategies-for-algo-traders-a-comprehensive-guide-c9a8fc2443c8)
+- [Kelly Criterion for Crypto Traders](https://medium.com/@tmapendembe_28659/kelly-criterion-for-crypto-traders-a-modern-approach-to-volatile-markets-a0cda654caa9)
 
 ### Triple Barrier Method
 - [Stop-Loss, Take-Profit, Triple-Barrier & Time-Exit](https://medium.com/@jpolec_72972/stop-loss-take-profit-triple-barrier-time-exit-advanced-strategies-for-backtesting-8b51836ec5a2)
 - [Algorithmic crypto trading using triple barrier labeling](https://link.springer.com/article/10.1186/s40854-025-00866-w)
-- [The Triple Barrier Labeling of Marco Lopez de Prado](https://www.newsletter.quantreo.com/p/the-triple-barrier-labeling-of-marco)
-
-### ADX & Regime Detection
-- [ADX Indicator Trading Systems](https://blog.traderspost.io/article/adx-indicator-trading-systems)
-- [Market Regime Matrix](https://www.tradingview.com/script/xQ2fBtZ3-Market-Regime-Matrix-Alpha-Extract/)
-- [The Ultimate Trend Indicator: Understanding ADX](https://trendspider.com/learning-center/the-ultimate-trend-indicator-understanding-the-average-directional-index-adx/)
-
-### Portfolio Approach
-- [Multi-Strategy Approaches](https://funds.aqr.com/Insights/Strategies/Multi-Strategy)
-- [Building a Multi-Strategy Portfolio](https://www.man.com/insights/building-a-multi-strategy-portfolio)
-- [The Total Portfolio Approach in 2026](https://kraneshares.com/the-total-portfolio-approach-in-2026-construction-risk-and-the-role-of-kmlm/)
-- [Systematic multi-strategy as a portfolio diversifier](https://www.ubp.com/en/news-insights/newsroom/systematic-multi-strategy-as-a-portfolio-diversifier)
 
 ### Backtesting & Walk-Forward Analysis
-- [Walk-Forward Analysis vs Backtesting: Pros, Cons, and Best Practices](https://surmount.ai/blogs/walk-forward-analysis-vs-backtesting-pros-cons-best-practices)
+- [Walk-Forward Analysis vs Backtesting](https://surmount.ai/blogs/walk-forward-analysis-vs-backtesting-pros-cons-best-practices)
 - [Understanding Walk Forward Optimization](https://runbot.io/understanding-walk-forward-optimization-a-key-technique-for-reducing-overfitting-in-backtests/)
-- [The Future of Backtesting: A Deep Dive into Walk Forward Analysis](https://www.pyquantnews.com/free-python-resources/the-future-of-backtesting-a-deep-dive-into-walk-forward-analysis)
 
-### Execution Quality & Slippage
-- [Execution Insights Through Transaction Cost Analysis](https://www.talos.com/insights/execution-insights-through-transaction-cost-analysis-tca-benchmarks-and-slippage)
-- [How speed beats slippage when managing crypto market volatility](https://kx.com/blog/speed-beats-slippage-crypto-market-volatility/)
-- [Understanding Crypto Liquidity](https://www.bitgo.com/resources/blog/crypto-liquidity/)
-- [What is Slippage in Crypto?](https://www.kraken.com/learn/what-is-slippage-in-crypto)
+---
+*Architecture research for: Profitable Crypto Trading Strategies + Comprehensive Backtesting Pipeline*
+*Initial research: 2026-03-11*
+*Updated with v1.1 backtesting architecture: 2026-03-12*

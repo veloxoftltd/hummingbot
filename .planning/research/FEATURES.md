@@ -1,361 +1,281 @@
-# Features Research: Profitable Crypto Trading Bots
+# Feature Research: Comprehensive Backtesting Pipeline
 
-**Domain:** Automated cryptocurrency trading systems
-**Researched:** 2026-03-11
-**Confidence:** HIGH (based on 2026 real-world data, trader reports, and platform statistics)
+**Domain:** Trading strategy backtesting for crypto perpetuals
+**Researched:** 2026-03-12
+**Confidence:** HIGH (verified against industry standards and existing codebase)
 
 ## Executive Summary
 
-Profitable crypto trading bots in 2026 succeed through disciplined risk management, adaptive market regime detection, and realistic transaction cost accounting—NOT through complex indicator combinations or "set-and-forget" automation. Real trader data shows 52-57% win rates with 12-25% annualized returns for top performers, but 73% of retail automated accounts fail within 6 months due to over-optimization, poor risk management, and ignoring transaction costs.
-
-**Key Finding:** Bots are tools for executing strategies, not sources of passive income. Success requires active "Bot Pilot" management with weekly regime monitoring and parameter adjustment.
-
-## Table Stakes Features
-
-Features users expect. Missing = bot fails or loses money.
-
-| Feature | Why Expected | Complexity | Implementation Notes |
-|---------|--------------|------------|---------------------|
-| **Stop Loss** | Capital preservation; without it, single adverse move wipes account | Low | Professional traders risk 1-2% per trade max. Auto-triggered at price level or % loss |
-| **Take Profit** | Lock in gains before reversals | Low | Minimum 2:1 risk-reward ratio (2% profit target for 1% stop loss) |
-| **Position Sizing** | Prevents account blow-up from single trade | Medium | Kelly Criterion or fractional Kelly (Half/Quarter Kelly for safety). Must respect capital limits |
-| **Transaction Cost Accounting** | Fees/slippage eat 0.8-1% per round trip; strategies profitable on paper fail live | Medium | Add 0.1% minimum per trade for friction. 0.01% maker fees vs 0.1% = 10x profitability difference |
-| **Multi-Timeframe Confirmation** | Single timeframe signals have 40% win rate; multi-TF boosts to 70%+ | Medium | 1h signals confirmed by 4h/1d trend alignment. Requires 2+ timeframe agreement |
-| **Backtesting with Out-of-Sample Data** | Prevent curve-fitting/overfitting that destroys live performance | Medium | Split data: 70% train, 15% validate, 15% test. Walk-forward analysis essential |
-| **Market Regime Detection** | Grid bots lose in trends; momentum bots lose in ranges. Wrong regime = guaranteed loss | High | Detect trending vs ranging vs high volatility. Switch strategies or pause |
-| **Real-Time Monitoring & Alerts** | "Set-and-forget" bots hit stop loss in 48 hours during 2026 volatility | Low | Daily PnL, drawdown alerts, API outage detection. Manual intervention capability |
-| **Slippage Protection** | Large orders get sandwiched/front-run in 2026 without MEV protection | Medium | Smart order routing, order splitting, limit orders preferred over market |
-| **Fee Tier Optimization** | Volume discounts/maker rebates change bot economics dramatically | Low | Use maker orders when possible (rebates on some exchanges). Track fee tiers |
-
-## Profit-Driving Features
-
-Features that differentiate profitable bots from break-even/losing ones.
-
-| Feature | Value Proposition | Complexity | Real-World Performance | Implementation Notes |
-|---------|-------------------|------------|------------------------|---------------------|
-| **Trailing Stop Loss** | Lets winners run while protecting gains; captures large trend moves | Low | Significantly improves trend-following returns | Dynamic stop that follows price in favorable direction. Adjust trail distance by volatility |
-| **Adaptive Risk Sizing** | Increase position size when edge is strong, reduce when weak | High | Kelly Criterion sizing: 20-30% better returns than fixed sizing | Fractional Kelly based on recent win rate & R:R. Most pros use Half Kelly |
-| **Multi-Indicator Confluence** | RSI+MACD+BB combination achieves 73-77% win rate vs 40% single indicator | Medium | 77% win rate (Gate.io Jan 2026 data) vs 50% baseline | Entry only when 3+ indicators align. RSI oversold (<30) + MACD bullish cross + BB position |
-| **Inventory Skew/Balancing** | Prevents accumulating losing positions; maintains capital efficiency | Medium | Critical for market making profitability | If holding too much base, bias toward sells. Rebalance to target ratio (e.g., 50/50) |
-| **Funding Rate Arbitrage** | Market-neutral profit from perp/spot spread; 75%+ of crypto volume is derivatives | High | Consistent returns in neutral market; no liquidation risk when hedged | Long spot + short perp (or reverse). Profit from funding payments. Requires capital on both |
-| **Volatility-Aware Parameters** | Static parameters fail when volatility regime shifts | Medium | Prevents whipsaw losses in high vol, captures moves in low vol | Widen stops/grids in high vol, tighten in low vol. Use ATR or BB width |
-| **Dynamic Take Profit Levels** | Multi-target exits outperform single TP | Medium | Higher total profit capture | Scale out: 50% at 1R, 25% at 2R, 25% trailing or 3R |
-| **Sentiment Integration** | Bots analyzing Twitter/Reddit sentiment + technicals outperform technicals alone | High | Detect shifts hours before price moves | NLP on crypto Twitter, Reddit. Bullish/bearish language scoring. Requires filtering noise |
-| **Walk-Forward Optimization** | Prevents curve-fitting; only 10-15% worse than backtest vs 50%+ degradation without | High | Strategies validated this way survive live deployment | Rolling window optimization. Test on next period. Repeat. Never touch final test set |
-| **Smart Order Routing** | Minimizes slippage on large orders; reduces sandwich attacks | Medium | 0.2-0.5% slippage reduction per trade = massive over 1000 trades | Split orders across time/venues. Use iceberg orders. TWAP/VWAP execution |
-
-## Signal Combinations That Work
-
-Based on 2026 real-world testing and trader reports.
-
-### High Win Rate Combinations (70-77%)
-
-**1. Triple Confluence (RSI + MACD + Bollinger Bands)**
-- **Setup:** RSI oversold (<30) + MACD bullish crossover + price at lower BB
-- **Win Rate:** 73-77% (Gate.io backtesting Jan 2026)
-- **Best For:** Mean reversion entries in ranging/sideways markets
-- **Risk:** False signals in strong trends; use with higher TF trend filter
-- **Implementation:** All three must align within same candle/period
-
-**2. Multi-Timeframe Momentum**
-- **Setup:** 1h signal confirmed by 4h and 1d trend alignment
-- **Win Rate:** "Significantly higher" than single TF (sources report 70%+)
-- **Best For:** Trend-following directional trades
-- **Risk:** Lag in fast-moving markets
-- **Implementation:** Entry on 1h, confirm 4h MACD direction matches, 1d trend same direction
-
-**3. Regime-Adaptive Strategy Selection**
-- **Setup:** ADX for regime, grid in range (<25 ADX), momentum in trend (>25 ADX)
-- **Win Rate:** 60-70% when matched to regime (vs 40% wrong regime)
-- **Best For:** All market conditions (switches strategy)
-- **Risk:** Regime transition periods (whipsaws)
-- **Implementation:** Current Hummingbot RegimeFlexV1 has ADX detection; needs signal tuning
-
-### Moderate Win Rate, High R:R (50-60% win, 2:1+ R:R)
-
-**4. Funding Rate Arbitrage (Market Neutral)**
-- **Setup:** Long spot + short perp when funding positive (or reverse)
-- **Win Rate:** Not applicable (market-neutral hedge)
-- **Best For:** Sideways/volatile markets, consistent income
-- **Risk:** Hedge drift, margin management, capital lock-up
-- **Implementation:** Maintain hedge ratio. Collect funding 3x daily. Rebalance periodically
-
-**5. DCA in Fear Zones**
-- **Setup:** Dollar-cost average during Fear & Greed Index <20
-- **Win Rate:** 100% profitable (all extreme fear since 2018 → 500%+ returns long-term)
-- **Best For:** Bear markets, accumulation
-- **Risk:** Requires long holding period (months/years), not for short-term trading
-- **Implementation:** Fixed amount weekly/daily when Fear Index triggers. BTC currently $68k, Index 12 (Extreme Fear) as of March 7, 2026
-
-### Market-Specific Strategies
-
-**6. Grid Trading (Ranging Markets Only)**
-- **Setup:** Buy/sell orders at fixed price intervals
-- **Win Rate:** 60-70% in ranging markets (60-70% of 2024-2026 conditions)
-- **Best For:** Sideways consolidation, defined support/resistance
-- **Risk:** Large loss if price breaks range and doesn't return. Underperforms in trends
-- **Implementation:** 15-25% profit in proper conditions. Grid spacing based on volatility (ATR)
-
-**7. Momentum Breakout (Trending Markets)**
-- **Setup:** MACD golden cross + RSI >50 + volume confirmation
-- **Win Rate:** 52-57% (real 30-day testing)
-- **Best For:** Bull trends, breakout from consolidation
-- **Risk:** False breakouts, late entries
-- **Implementation:** Only in trending regime. Stop loss just below breakout level
-
-## What Loses Money (Anti-Features)
-
-Features/approaches that traders report consistently destroy accounts.
-
-### Critical Mistakes (Account-Destroying)
+This research focuses specifically on the v1.1 Comprehensive Backtesting milestone. The goal is to build a complete backtesting pipeline that validates v1.0 strategies, compares performance across strategy types, and stress tests the portfolio before live deployment.
 
-| Anti-Feature | Why It Loses Money | How Common | Prevention |
-|--------------|-------------------|------------|------------|
-| **Over-Optimization (Curve Fitting)** | Strategy "perfect" on backtest (90%+ win rate, tiny drawdown), fails live. Memorized noise not patterns | 73% of failed bots | Out-of-sample testing, walk-forward analysis, parameter sensitivity checks. If too perfect, it's overfit |
-| **Ignoring Transaction Costs** | 1% paper profit - 0.8% fees/slippage = 0.2% real profit. High-frequency bots go negative | "Most retail bots" | Add 0.1%+ per trade to backtest. If not profitable after costs, don't trade it. Prefer maker orders |
-| **No Stop Loss / Unlimited Risk** | Single adverse move wipes months of gains. Martingale DCA in downtrend = liquidation | Common in "passive income" setups | Hard stop loss 1-2% per trade. Max portfolio drawdown limit (e.g., 20%). No position averaging without limit |
-| **Wrong Strategy for Regime** | Grid bot in bull trend sells all inventory too early. Momentum bot in range gets whipsawed | "Extremely common" | Market regime detection. Only run grid in confirmed range, momentum in confirmed trend. Pause in transitions |
-| **Set-and-Forget Mentality** | 2026 volatility guaranteed stop loss hit within 48 hours if unmonitored | "Almost guaranteed failure" | Daily monitoring minimum. Weekly parameter reviews. Be a "Bot Pilot" not passive observer |
-| **High Leverage Without Experience** | 10x leverage turns 10% adverse move into liquidation. Even profitable strategy wiped by single wick | Common in futures bots | Start 2-3x max. Never exceed 5x until proven over months. Most pros use 3x or less |
+**Key Finding:** The existing infrastructure (BacktestingEngineBase, WalkForwardValidator, ParameterSensitivityAnalyzer, PortfolioBacktester) provides the foundation. The gap is in unified comparison, Monte Carlo validation, stress testing, and reporting.
 
-### Moderate Mistakes (Profit-Eroding)
+## Existing Infrastructure (v1.0 - Already Built)
+
+Before defining new features, here is what already exists:
 
-| Anti-Feature | Why It Hurts | Impact | Fix |
-|--------------|--------------|--------|-----|
-| **Single Timeframe Analysis** | 40% win rate vs 70%+ with multi-TF | -30% win rate | Require 2+ timeframe confirmation |
-| **Fixed Position Sizing** | Same size when edge strong vs weak | -20-30% returns | Kelly Criterion or volatility-adjusted sizing |
-| **No Trailing Stops** | Exit too early, miss big wins | Reduced R:R | Trailing stop on 25-50% of position |
-| **Martingale/Grid Without Limits** | Keeps adding to losers until capital exhausted | Account wipe in extended move | Max grid levels, max position size, stop loss on total |
-| **Backtesting Only Bull Markets** | Strategy fails in first bear/range | Immediate live losses | Test across 2018-2026 data (bull, bear, range, high vol) |
-| **No Slippage Modeling** | Live fills worse than backtest expected | 0.2-0.5% per trade | Model 0.05-0.1% slippage in backtest. Use limit orders |
-| **Overcomplicating Strategy** | 10+ indicators with complex rules → overfit, fragile | Strategy breaks on slight market change | Simple is robust. 3-5 indicators max. Clear rules |
-| **Chasing High Win Rate** | 90% win rate with 0.1R reward, 10R loss on losers = disaster | Catastrophic tail risk | Focus on R:R not win rate. 50% win + 2:1 R:R >> 80% win + 0.5:1 R:R |
-
-### Specific Strategy Anti-Patterns
-
-**Grid Bots:**
-- ❌ Running in trending markets (sells too early in uptrend, accumulates in downtrend)
-- ❌ No upper/lower bounds (infinite exposure)
-- ✅ Only in ranging markets, defined price boundaries, stop if breakout
-
-**DCA Bots:**
-- ❌ Martingale (doubling down) without stop (liquidation in extended downtrend)
-- ❌ DCA in parabolic bull (buying tops)
-- ✅ DCA in fear zones, fixed amounts, long time horizon
-
-**Market Making:**
-- ❌ Insufficient capital (inventory lock-up kills liquidity)
-- ❌ Wide spreads on low-volume pairs (no fills, no profit)
-- ✅ Tight spreads on high-volume pairs, inventory balancing, maker rebates
-
-**Arbitrage:**
-- ❌ Not accounting for withdrawal times/fees (profit disappears)
-- ❌ Ignoring hedge drift in funding arb (market exposure creeps in)
-- ✅ Pre-positioned inventory, monitoring hedge ratio, including all costs
-
-## Real Trader Insights (2026)
-
-From X/Twitter, Reddit, Discord, and platform user reports.
-
-### What's Actually Working
-
-**"Bot Pilots" Not Passive Users:**
-> "In 2026, the most successful traders are 'Bot Pilots' who constantly tweak the LLM prompts and sentiment filters of their agents. A bot left alone for 48 hours in the current high-volatility environment is almost guaranteed to hit its 'Stop Loss'."
-
-**Realistic Returns:**
-> "Top performers delivering annualized returns between 12-25% through advanced AI algorithms and adaptable trading strategies."
->
-> "54% win rate with +5.2% net PnL over 30 days"
-> "57% win rate with 18.4% net P/L"
-
-**DCA Success Story:**
-> "$10/week Bitcoin DCA strategy returned 202% over 5 years"
-> "Every extreme fear zone since 2018 rewarded DCA investors with 500%+ returns"
-> Current opportunity: BTC at $68k, Fear & Greed Index at 12 (Extreme Fear) as of March 7, 2026
-
-**Grid Bot Performance:**
-> "Grid bots can deliver 15-25% profits in ranging markets when properly configured on high-volatility pairs"
-> "60-70% of cryptocurrency market conditions between 2024 and 2026 were sideways" (ideal for grid)
-
-**Multi-Indicator Validation:**
-> "Pairing RSI with MACD produced a 77% win rate in backtesting according to Gate.io's January 2026 analysis"
-
-### What's Failing
-
-**Over-Optimization Epidemic:**
-> "73% of automated crypto trading accounts fail within six months"
-> "Over-optimization is one of the most dangerous mistakes beginners make - it involves creating a strategy that works perfectly on past data but fails miserably in real trading"
-
-**Transaction Cost Reality:**
-> "A basic grid bot trading ETH/USDT might generate around 1% daily on paper, but once exchange fees, slippage, and funding costs are subtracted, about 0.8% of that disappears"
-> "A retail trader using a few hundred dollars doesn't have margin for error—even small fees or slippage can erase any edge the bot might create"
-
-**Wrong Regime Disasters:**
-> "Grid-trading bots that performed well in sideways markets suffered large losses when trends emerged"
-> "In May 2025, a crypto flash crash spurred AI bots to sell $2 billion worth of assets in just three minutes - these bots were built for normal conditions and lacked the ability to adapt to sudden volatility"
-
-**3Commas User Report:**
-> "One trader noted that over the long term they were slowly losing money with a strategy they considered profitable, but with backtesting they realized small changes would make them profitable"
-
-### 2026 Market Context
-
-**Current Conditions (March 7, 2026):**
-- BTC: $68,263 (-4.12% 24h, -45% from $125k ATH)
-- Fear & Greed Index: 12 (Extreme Fear)
-- Market Phase: Deep correction after 2025 parabolic run
-
-**Platform Landscape:**
-> "An estimated 65% of all cryptocurrency trading volume involves some form of automation" (2026)
-> "Derivatives make up over 75% of all crypto trading activity"
-
-**Fee Structures Matter:**
-> "As of March 2026, Binance leads with the industry's lowest fees at approximately 0.1% maker/taker"
-> "Fee structures dramatically impact profitability, especially for high-frequency strategies"
-
-### Community Consensus
-
-**From Multiple Sources:**
-
-✅ **DO:**
-- Risk 1-2% per trade maximum
-- Use 2:1 minimum risk-reward ratio
-- Test out-of-sample (walk-forward)
-- Monitor daily, adjust weekly
-- Match strategy to market regime
-- Include transaction costs in backtest
-- Keep strategies simple
-- Start low leverage (2-3x)
-
-❌ **DON'T:**
-- Set and forget
-- Optimize for 90%+ win rate (overfitting)
-- Ignore fees and slippage
-- Run grid bots in trends
-- Use high leverage (>5x) as beginner
-- Trust backtest without forward test
-- Chase perfect backtests
-- Assume passive income
-
-## Performance Benchmarks
-
-Based on 2026 real-world data and trader reports.
-
-| Strategy Type | Win Rate | Typical R:R | Time Horizon | Best Market | Annualized Return | Notes |
-|--------------|----------|-------------|--------------|-------------|-------------------|-------|
-| **Multi-Indicator Confluence** | 73-77% | 1:1 to 1:2 | Intraday to daily | Ranging/choppy | 12-25% | RSI+MACD+BB combination |
-| **Grid Trading** | 60-70% | N/A (many small wins) | Hours to weeks | Ranging (60-70% of time) | 15-25% | Fails in trends |
-| **Momentum/Trend Following** | 52-57% | 2:1 to 3:1 | Days to weeks | Trending (30-40% of time) | 12-25% | Large drawdowns in chop |
-| **DCA (Long-term)** | 100% eventually | N/A | Months to years | Bear/Fear | 200%+ over 5 years | Not active trading |
-| **Funding Rate Arbitrage** | N/A (hedged) | Low per trade | Daily (3x funding) | Any (neutral) | 5-15% APY | Capital intensive |
-| **Market Making** | Many small wins | Spread capture | Continuous | High volume pairs | 10-20% | Requires significant capital |
-
-**Key Metrics to Track:**
-- Win Rate: 50-60% sustainable, 70%+ with good confluence, 90%+ = probably overfit
-- Sharpe Ratio: >1.0 good, >2.0 excellent
-- Max Drawdown: <20% acceptable for aggressive, <10% for conservative
-- Profit Factor: >1.5 good (gross profit / gross loss)
-- Average Win / Average Loss: >2.0 ideal (allows <50% win rate profitability)
-
-## Feature Priority by Capital Level
-
-### Small Capital (<$1k)
-**Focus:** Low fees, simple strategies, capital preservation
-- DCA during fear zones (accumulation)
-- Simple momentum (1-2 indicators max)
-- Low-frequency (avoid fee drain)
-- Start with testnet/paper trading
-
-### Medium Capital ($1k-$10k)
-**Focus:** Regime-adaptive, diversified
-- Grid bots in ranging markets (current Hummingbot capability)
-- Momentum bots in trending markets
-- Market regime detection (ADX-based)
-- Multiple trading pairs for diversification
-- Position sizing (Kelly Criterion)
-
-### Large Capital (>$10k)
-**Focus:** Market making, arbitrage, advanced strategies
-- Funding rate arbitrage (requires capital on spot + perp)
-- Multi-level market making with inventory skew
-- Cross-exchange arbitrage
-- Multi-strategy portfolio
-- Smart order routing for slippage reduction
-
-## Implementation Roadmap for Hummingbot
-
-Based on current RegimeFlexV1 controller context:
-
-**Already Have:**
-- ✅ Multi-exchange connectors (50+)
-- ✅ V2 controller/executor architecture
-- ✅ ADX regime detection (RegimeFlexV1)
-- ✅ Technical indicators (EMA, RSI, BB, MACD, SuperTrend)
-- ✅ Backtesting engine
-- ✅ Stop loss / take profit (triple barrier)
-- ✅ Position sizing
-
-**Need to Add/Fix:**
-- ❌ **Signal tuning** (current bots: 0 trades due to overly strict conditions)
-- ❌ Multi-timeframe confirmation (1h + 4h + 1d)
-- ❌ Multi-indicator confluence (RSI + MACD + BB)
-- ❌ Transaction cost modeling in backtest
-- ❌ Walk-forward optimization
-- ❌ Trailing stop loss
-- ❌ Dynamic position sizing (Kelly Criterion)
-- ❌ Inventory skew for market making
-- ❌ Funding rate arbitrage strategy
-- ❌ Real-time monitoring dashboard
-- ❌ Parameter adaptation based on volatility
-
-**Priority Order:**
-1. **Fix existing signals** (RegimeFlexV1 too strict → 0 trades)
-2. **Add transaction costs** to backtest (validate profitability)
-3. **Multi-timeframe confirmation** (boost win rate 40% → 70%+)
-4. **Multi-indicator confluence** (RSI+MACD+BB for 73-77% win rate)
-5. **Walk-forward optimization** (prevent overfitting)
-6. **Trailing stops** (let winners run)
-7. **Adaptive position sizing** (Kelly Criterion)
-8. **Real-time monitoring** (daily PnL, drawdown alerts)
+| Component | Location | Capability |
+|-----------|----------|------------|
+| BacktestingEngineBase | `hummingbot/strategy_v2/backtesting/` | Single-strategy OHLCV backtesting with executor simulation |
+| WalkForwardValidator | `controllers/directional_trading/validation/walk_forward.py` | Rolling window IS/OOS validation, 70/15/15 splits |
+| ParameterSensitivityAnalyzer | `controllers/directional_trading/validation/sensitivity.py` | Grid search, robustness scoring, adjacent-profitable detection |
+| PortfolioBacktester | `controllers/portfolio_management/portfolio_backtest.py` | Multi-symbol aggregation, combined Sharpe, regime distribution |
+| Metrics | Built into BacktestingEngineBase | Sharpe, drawdown, profit factor, accuracy, win/loss counts |
+
+**Gap Analysis:** The existing infrastructure handles individual strategy validation well. The v1.1 milestone needs: strategy comparison, stress testing, Monte Carlo validation, enhanced reporting, and integration of all components into a unified pipeline.
+
+## Feature Landscape
+
+### Table Stakes (Users Expect These)
+
+Features users assume exist in any serious backtesting system. Missing these = product feels incomplete.
+
+| Feature | Why Expected | Complexity | Dependencies | Notes |
+|---------|--------------|------------|--------------|-------|
+| Strategy Comparison Dashboard | Traders need side-by-side performance metrics to choose strategies | MEDIUM | Existing BacktestingEngineBase | Compare directional vs grid vs funding rate on same data |
+| Multi-Asset Backtesting | Portfolio trades 5 symbols, need combined results | LOW | Existing PortfolioBacktester | Enhance existing stub implementation |
+| Performance Visualization | Equity curves and drawdown charts are universal | MEDIUM | pandas, matplotlib | Industry expects visual proof, not just numbers |
+| Historical Data Management | Reliable data fetching and caching for consistent results | MEDIUM | Existing candles feed | Data quality is prerequisite per industry consensus |
+| Transaction Cost Modeling | Already have 0.06% trade cost, but need slippage modeling | LOW | Existing trade_cost param | Current flat cost is minimum viable; slippage is expected |
+| Trade-by-Trade Analysis | Inspect individual trades, entry/exit reasoning | LOW | Existing executors_info | Already captured, needs better presentation |
+| Basic Reporting | PDF/HTML summary of backtest results | MEDIUM | jinja2, weasyprint | QuantConnect standard; traders share results |
+
+### Differentiators (Competitive Advantage)
+
+Features that set this backtesting pipeline apart. These validate the claim that strategies are production-ready.
+
+| Feature | Value Proposition | Complexity | Dependencies | Notes |
+|---------|-------------------|------------|--------------|-------|
+| Monte Carlo Stress Testing | Validates strategy survives randomized scenarios, not just historical sequence | HIGH | numpy, scipy | 65% of institutional traders use MC; differentiator for retail |
+| Regime-Aware Comparison | Compare strategies within trending vs ranging periods separately | MEDIUM | Existing ADX regime detection | Unique to multi-strategy portfolio; validates regime switching |
+| Walk-Forward Parameter Optimization | Not just validation but actual optimization with IS/OOS protocol | HIGH | Existing WalkForwardValidator | Extend validation to optimization loop |
+| Crash Scenario Simulation | Test against Black Monday, COVID crash, specific historical events | MEDIUM | Historical data | Stress test beyond normal market conditions |
+| Correlation Breakdown Analysis | Detect when portfolio diversification fails under stress | MEDIUM | numpy | Risk parity breaks during stress; need to quantify |
+| Live vs Backtest Comparison | Track live execution against backtest predictions | MEDIUM | Existing testnet deployment | v1.2 deferred, but pipeline foundation needed |
+| Probability of Backtest Overfitting (PBO) | Statistical measure of overfitting risk per Bailey (2014) | HIGH | scipy | Academic gold standard; differentiates from naive backtesting |
+
+### Anti-Features (Commonly Requested, Often Problematic)
+
+Features that seem good but create problems. Explicitly NOT building these.
+
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Tick-Level Simulation | "More precision is better" | Massive data requirements, marginal accuracy gain for 5m+ timeframes, HFT not in scope per PROJECT.md | OHLCV with slippage buffer (0.05-0.1%) sufficient for 5m+ strategies |
+| Full Order Book Replay | "Realistic market impact" | Not in scope (1-minute minimum timeframe per constraints), data not available for historical periods | Logarithmic slippage model based on order size |
+| Automated Strategy Generation | "Find optimal strategy automatically" | Creates severe overfitting; 90%+ of auto-generated strategies fail live per academic research | Manual hypothesis-driven strategy development with validation |
+| Real-Time Optimization | "Continuously update parameters" | Leads to curve fitting, high compute cost, psychological whiplash | Weekly/monthly manual review cycles |
+| Complex Slippage Models | "Model every microstructure effect" | Diminishing returns, parameter explosion | Simple volume-relative slippage: min(order_size / avg_volume * 0.001, 0.005) |
+| Multiple Timeframe Backtesting Resolutions | "Test 1s, 1m, 5m, 1h all at once" | Complexity explosion, inconsistent fills, memory issues | Fixed 1m backtesting resolution (current), 5m entry timeframe |
+
+## Feature Dependencies
+
+```
+[Strategy Comparison Dashboard]
+    |-- requires --> [Multi-Asset Backtesting]
+    |                    |-- requires --> [Historical Data Management]
+    |-- requires --> [Performance Visualization]
+    |-- requires --> [Basic Reporting]
+
+[Monte Carlo Stress Testing]
+    |-- requires --> [Historical Data Management]
+    |-- enhances --> [Walk-Forward Parameter Optimization]
+
+[Regime-Aware Comparison]
+    |-- requires --> [Strategy Comparison Dashboard]
+    |-- requires --> [Existing ADX regime detection]
+
+[Walk-Forward Parameter Optimization]
+    |-- requires --> [Existing WalkForwardValidator]
+    |-- requires --> [Existing ParameterSensitivityAnalyzer]
+
+[Crash Scenario Simulation]
+    |-- requires --> [Historical Data Management]
+    |-- requires --> [Monte Carlo Stress Testing] (shared infrastructure)
+
+[Probability of Backtest Overfitting]
+    |-- requires --> [Monte Carlo Stress Testing]
+    |-- enhances --> [Walk-Forward Parameter Optimization]
+
+[Correlation Breakdown Analysis]
+    |-- requires --> [Multi-Asset Backtesting]
+    |-- enhances --> [Crash Scenario Simulation]
+
+[Live vs Backtest Comparison]
+    |-- conflicts-with --> [v1.1 scope] (deferred to v1.2)
+    |-- requires --> [Strategy Comparison Dashboard]
+```
+
+### Dependency Notes
+
+- **Strategy Comparison requires Multi-Asset + Visualization:** Cannot compare strategies without running them and showing results
+- **Monte Carlo requires Data Management:** MC simulations resample historical data; quality matters
+- **PBO requires Monte Carlo:** PBO is calculated via combinatorial cross-validation, which is a form of MC
+- **Crash Simulation shares infrastructure with Monte Carlo:** Both need scenario generation and aggregation
+
+## MVP Definition for v1.1
+
+### Launch With (Core Pipeline)
+
+Minimum viable backtesting pipeline that validates all v1.0 strategies.
+
+- [x] **Historical Data Management** - Reliable fetching/caching for 90+ days, 5 symbols, 1m resolution
+- [x] **Strategy Comparison Dashboard** - Run directional, grid, funding rate on same period, table output
+- [x] **Performance Visualization** - Equity curves, drawdown charts, per-strategy and combined
+- [x] **Basic Reporting** - Text/markdown summary with key metrics, exportable
+
+Rationale: These enable the milestone goal "validate all v1.0 strategies" and "compare directional vs grid vs funding rate performance."
+
+### Add After Core (Enhanced Validation)
+
+Features to add once basic comparison works.
+
+- [ ] **Monte Carlo Stress Testing** - After core pipeline validates, add robustness layer
+- [ ] **Crash Scenario Simulation** - Pull historical crash periods, run strategies through them
+- [ ] **Walk-Forward Parameter Optimization** - Extend existing validation to actual param search
+
+Trigger: Add when basic comparison reveals need to distinguish between strategies with similar metrics.
+
+### Future Consideration (v1.2+)
+
+Features to defer until v1.1 complete and testnet validation begins.
+
+- [ ] **Live vs Backtest Comparison** - Requires testnet run (v1.2 scope)
+- [ ] **Probability of Backtest Overfitting** - Academic metric, nice-to-have after core validation
+- [ ] **Correlation Breakdown Analysis** - Important for portfolio risk, but secondary to strategy validation
+
+Rationale: These require live data or are refinements on already-validated strategies.
+
+## Feature Prioritization Matrix
+
+| Feature | User Value | Implementation Cost | Priority | Phase |
+|---------|------------|---------------------|----------|-------|
+| Historical Data Management | HIGH | MEDIUM | P1 | Core |
+| Strategy Comparison Dashboard | HIGH | MEDIUM | P1 | Core |
+| Performance Visualization | HIGH | MEDIUM | P1 | Core |
+| Basic Reporting | MEDIUM | LOW | P1 | Core |
+| Multi-Asset Backtesting | HIGH | LOW | P1 | Core (enhance existing) |
+| Trade-by-Trade Analysis | MEDIUM | LOW | P2 | Core |
+| Monte Carlo Stress Testing | HIGH | HIGH | P2 | Enhanced |
+| Crash Scenario Simulation | HIGH | MEDIUM | P2 | Enhanced |
+| Walk-Forward Optimization | MEDIUM | HIGH | P2 | Enhanced |
+| Regime-Aware Comparison | MEDIUM | MEDIUM | P2 | Enhanced |
+| Transaction Cost (slippage) | MEDIUM | LOW | P3 | Enhanced |
+| PBO Calculation | LOW | HIGH | P3 | Future |
+| Correlation Breakdown | LOW | MEDIUM | P3 | Future |
+| Live vs Backtest Comparison | HIGH | MEDIUM | P3 | v1.2 |
+
+**Priority key:**
+- P1: Must have for v1.1 milestone completion
+- P2: Should have, add after core pipeline works
+- P3: Nice to have, defer to future milestones
+
+## Competitor Feature Analysis
+
+| Feature | Hummingbot (Current) | VectorBT Pro | QuantConnect | Our v1.1 Approach |
+|---------|---------------------|--------------|--------------|-------------------|
+| Basic Backtesting | Yes | Yes | Yes | Already built |
+| Walk-Forward | Yes (validation only) | Yes (with optimization) | Yes | Extend to optimization |
+| Monte Carlo | No | Yes (full suite) | Limited | Build core MC suite |
+| Visualization | Basic | Excellent | Good | Build equity/drawdown charts |
+| Strategy Comparison | No | Yes | Yes | Build comparison dashboard |
+| Reporting | No | Yes | Yes (PDF) | Build markdown/text reports |
+| Live Comparison | No | No | Yes | Defer to v1.2 |
+| Crash Testing | No | Manual | No | Build scenario library |
+
+**Key Gap:** Hummingbot has individual strategy backtesting but lacks unified comparison and stress testing. This is the primary v1.1 value-add.
+
+## Technical Implementation Notes
+
+### Data Requirements
+
+Per research: "Data quality is not an optimization hurdle; it is a prerequisite."
+
+- **Historical depth:** 90 days minimum per WalkForwardValidator requirements
+- **Resolution:** 1m candles (current), fetched from Binance perpetual
+- **Symbols:** LINK, ADA, DOT, XRP, DOGE (5 from v1.0 deployment)
+- **Storage:** SQLite or parquet files in `data/` directory
+- **Caching:** Avoid re-fetching for repeated backtests
+
+### Slippage Modeling
+
+Per research: "Slippage will be based on several factors including latency and market volatility."
+
+Recommended model for v1.1:
+```python
+slippage_pct = min(order_size / avg_daily_volume * 0.001, 0.005)  # Cap at 0.5%
+effective_fill = price * (1 + slippage_pct * trade_direction)
+```
+
+This is conservative for Binance perpetuals with high liquidity.
+
+### Monte Carlo Implementation
+
+Per research: "Monte Carlo simulation runs 1,000+ randomized scenarios."
+
+Minimum viable MC suite for v1.1:
+1. **Trade Reshuffling** - Reorder historical trades, recalculate equity curve
+2. **Parameter Jitter** - Add +/- 10% noise to key parameters, rerun
+3. **Skip Random Trades** - Randomly skip 5-10% of trades, assess degradation
+
+Full suite (if time permits):
+4. Synthetic data generation via permutation
+5. Confidence intervals on key metrics
+
+### Visualization Stack
+
+Per research: "The equity curve shows the running PnL curve... very important because it shows drawdowns."
+
+Recommended stack:
+- **matplotlib** for static charts (equity curve, drawdown)
+- **plotly** (optional) for interactive exploration
+- **Output formats:** PNG for reports, interactive HTML optional
+
+## Risk Assessment
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| Data quality issues | MEDIUM | HIGH | Implement data validation, checksum historical fetches |
+| Overfitting in optimization | HIGH | HIGH | Use WFO with purging, calculate PBO, flag suspicious results |
+| Slow backtest performance | MEDIUM | MEDIUM | Use vectorized operations, cache intermediate results |
+| Strategy comparison misleading | MEDIUM | HIGH | Ensure same data period, same capital, same cost model |
+| Monte Carlo complexity explosion | MEDIUM | MEDIUM | Start with 100 iterations, scale to 1000 if fast enough |
 
 ## Sources
 
-### Performance Data & Real Trader Insights
-- [Top 20 Trading Bot Strategies for 2026 | QuantVPS](https://www.quantvps.com/blog/trading-bot-strategies)
-- [10 Best AI Trading Bots in 2026: Real Performance - Trasignal](https://trasignal.com/blog/crypto/best-ai-trading-bots-2026/)
-- [I Tried 4 Crypto Trading Bots for 30 Days - Medium](https://medium.com/coinmonks/i-tried-4-crypto-trading-bots-for-30-days-heres-what-actually-happened-30f06cfb90fa)
-- [Most Profitable Trading Bots in 2026 | WunderTrading](https://wundertrading.com/journal/en/reviews/article/top-profitable-trading-bots)
-- [Are Crypto Trading Bots Worth It in 2026?](https://coincub.com/blog/are-crypto-trading-bots-worth-it/)
+**Industry Best Practices:**
+- [FX Replay: Top Backtesting Features 2026](https://www.fxreplay.com/learn/top-backtesting-features-every-trader-should-look-for-in-2026)
+- [QuantVPS: How to Backtest Trading Strategies](https://www.quantvps.com/blog/backtesting-trading-strategies)
+- [Build Alpha: Robustness Testing Guide](https://www.buildalpha.com/robustness-testing-guide/)
 
-### Technical Indicators & Signal Combinations
-- [How to Use Technical Indicators MACD, RSI, and Bollinger Bands for Crypto Trading in 2026](https://web3.gate.com/crypto-wiki/article/how-to-use-technical-indicators-macd-rsi-and-bollinger-bands-for-crypto-trading-in-2026-20260204)
-- [Crypto Technical Analysis | RSI MACD Bollinger Guide 2026](https://www.spotedcrypto.com/crypto-chart-analysis-rsi-macd-guide/)
-- [10 Best Indicators for Crypto Trading in 2026 - KoinX](https://www.koinx.com/blog/best-indicators-for-crypto-trading)
+**Monte Carlo & Stress Testing:**
+- [StrategyQuant: 5 Monte Carlo Methods](https://strategyquant.com/blog/new-robustness-tests-on-the-strategyquant-codebase-5-monte-carlo-methods-to-bulletproof-your-trading-strategies/)
+- [BacktestBase: Monte Carlo Stress Testing](https://www.backtestbase.com/education/monte-carlo-stress-testing)
+- [LuxAlgo: Stress Testing Your Algo](https://www.luxalgo.com/blog/stress-testing-your-algo-preparing-for-the-worst/)
 
-### Risk Management
-- [What Is the Risk-Reward Ratio in Crypto Trading](https://bingx.com/en/learn/article/what-is-risk-reward-ratio-in-crypto-trading-and-how-to-manage-risk-and-profits)
-- [Kelly Criterion for Crypto Traders: A Modern Approach](https://medium.com/@tmapendembe_28659/kelly-criterion-for-crypto-traders-a-modern-approach-to-volatile-markets-a0cda654caa9)
-- [Trailing Stop Loss Bots: The 'Secret Sauce' of Profitable Crypto Traders](https://www.refonteinfini.com/blog/trailing-stop-loss-bots-the-secret-sauce-of-profitable-crypto-traders)
+**Walk-Forward & Overfitting:**
+- [QuantInsti: Walk-Forward Optimization](https://blog.quantinsti.com/walk-forward-optimization-introduction/)
+- [Interactive Brokers: Walk Forward Analysis](https://www.interactivebrokers.com/campus/ibkr-quant-news/the-future-of-backtesting-a-deep-dive-into-walk-forward-analysis/)
+- [arxiv: Interpretable Walk-Forward Validation Framework](https://arxiv.org/html/2512.12924v1)
 
-### Common Mistakes & Anti-Features
-- [Why Most Trading Bots Lose Money | For Traders](https://www.fortraders.com/blog/trading-bots-lose-money)
-- [Common Pitfalls to Avoid When Building Your First Crypto Trading Bot](https://coinbureau.com/guides/crypto-trading-bot-mistakes-to-avoid/)
-- [How to Backtest a Crypto Bot: Realistic Fees, Slippage](https://paybis.com/blog/how-to-backtest-crypto-bot/)
+**Slippage & Realistic Simulation:**
+- [LuxAlgo: Slippage and Liquidity Explained](https://www.luxalgo.com/blog/backtesting-limitations-slippage-and-liquidity-explained/)
+- [QuantConnect: Slippage Models](https://www.quantconnect.com/docs/v2/writing-algorithms/reality-modeling/slippage/key-concepts)
+- [QuantStart: Successful Backtesting Part II](https://www.quantstart.com/articles/Successful-Backtesting-of-Algorithmic-Trading-Strategies-Part-II/)
 
-### Strategy-Specific
-- [Grid Trading Strategy in Crypto: A 2025 Comprehensive Guide](https://zignaly.com/crypto-trading/algorithmic-strategies/grid-trading)
-- [Crypto DCA Strategy Guide 2026: 202% Backtested Returns](https://www.spotedcrypto.com/crypto-dca-dollar-cost-averaging-strategy-backtesting-guide-2026/)
-- [Best Crypto Arbitrage Bots in 2026](https://99bitcoins.com/analysis/crypto-arbitrage-bots/)
-- [Introducing the Funding Arbitrage Bot on Crypto.com](https://crypto.com/en/product-news/funding-arbitrage-bot)
+**Reporting & Visualization:**
+- [QuantConnect: Backtest Analysis](https://www.quantconnect.com/docs/v2/research-environment/meta-analysis/backtest-analysis)
+- [QuantConnect: Report Generation](https://www.quantconnect.com/docs/v2/cloud-platform/backtesting/report)
+- [Medium: Equity Curve and Drawdown](https://theiqt.medium.com/performance-metrics-the-equity-curve-and-drawdown-part-2-of-4-69a42e98175f)
 
-### Market Regime & Adaptive Strategies
-- [Automated Crypto Trading Guide: What Works in 2026](https://www.hyrotrader.com/blog/automated-crypto-trading/)
-- [GitHub - Institutional-grade cryptocurrency trading bot](https://github.com/mfzhang/20250704-GOOD-crypto-trading-bot)
-- [How to Use Multiple Timeframe Analysis](https://bingx.com/en/learn/article/how-to-use-multiple-timeframe-analysis-for-better-entry-and-exit-points-in-crypto-trading)
+**Crypto-Specific:**
+- [Amberdata: Funding Rate Arbitrage Guide](https://blog.amberdata.io/the-ultimate-guide-to-funding-rate-arbitrage-amberdata)
+- [Loris Tools: Funding Rate Backtester](https://loris.tools/backtester)
+- [DolphinDB: Crypto Strategy Backtesting](https://docs.dolphindb.com/en/Tutorials/strategy_backtesting_in_cryptocurrency_markets.html)
 
-### Transaction Costs & Profitability
-- [Understanding Slippage, Price Impact & Gas Optimization on Uniswap](https://medium.com/coinmonks/understanding-slippage-price-impact-gas-optimization-on-uniswap-4e98bc457a40)
-- [Best Crypto Trading Bots USA 2026: Top Platforms & Low Fees](https://www.bitget.com/amp/academy/what-should-i-consider-when-choosing-a-crypto-trading-bot-comprehensive-2026-guide-for-america)
+**Framework Comparison:**
+- [AutoTradeLab: Backtrader vs NautilusTrader vs VectorBT vs Zipline](https://autotradelab.com/blog/backtrader-vs-nautilusttrader-vs-vectorbt-vs-zipline-reloaded)
+- [Python.Financial: The Python Backtesting Landscape 2026](https://python.financial/)
 
-### Platform Comparisons
-- [Top 10 Most Profitable Crypto AI-Automated Trading Bot Platforms in 2026](https://ventureburn.com/top-10-most-profitable-crypto-ai-automated-trading-bot-platforms-in-2026/)
-- [Crypto Trading Bots 2026: How They Work & Effectiveness Analysis](https://www.bitget.site/academy/crypto-trading-bots-1)
+---
+*Feature research for: Comprehensive Backtesting Pipeline*
+*Researched: 2026-03-12*

@@ -1,225 +1,273 @@
-# Research Summary: Profitable Crypto Trading Bots
+# Project Research Summary
 
-**Domain:** Automated cryptocurrency trading systems
-**Researched:** 2026-03-11
-**Overall Confidence:** HIGH
+**Project:** Comprehensive Backtesting Pipeline (v1.1)
+**Domain:** Crypto trading strategy validation and comparison
+**Researched:** 2026-03-12
+**Confidence:** HIGH
 
 ## Executive Summary
 
-Research into profitable crypto trading bots reveals a stark divide between marketing hype and trader reality. While platforms tout "passive income" and "AI-powered profits," real-world data shows 73% of retail automated accounts fail within 6 months. The survivors—generating 12-25% annualized returns with 52-77% win rates—succeed through disciplined risk management, adaptive market regime detection, and realistic transaction cost accounting, not complex indicator combinations or set-and-forget automation.
+The v1.1 Comprehensive Backtesting milestone builds on solid v1.0 foundations (BacktestingEngineBase, WalkForwardValidator, ParameterSensitivityAnalyzer) to create a production-ready validation pipeline. Research confirms the critical finding: **95% of strategies that backtest profitably fail in live trading**. The comprehensive backtesting pipeline must actively detect and prevent overfitting, look-ahead bias, and unrealistic fill assumptions—not just report performance metrics.
 
-**Critical Finding:** Bots are execution tools for proven strategies, not magic money machines. Success in 2026 requires active "Bot Pilot" management with daily monitoring, weekly parameter reviews, and quarterly regime-based adjustments.
+The recommended approach combines strategy comparison (directional vs grid vs funding rate), stress testing (crash scenarios, volatility simulation), and robust reporting (confidence intervals, regime-aware analysis) using industry-standard tools. The stack additions are minimal and well-justified: **joblib** for parallel execution (6-10x speedup), **pyarrow** for historical data caching (4x smaller than CSV), **plotly** for interactive visualization, and **quantstats** for professional-grade reporting. All integrate cleanly with the existing pandas/numpy/SQLAlchemy foundation.
 
-**Current Market Context (March 7, 2026):** Bitcoin at $68,263 (-45% from $125k ATH), Fear & Greed Index at 12 (Extreme Fear), presenting ideal DCA opportunity. Market characterized by high volatility with frequent regime shifts—"a bot left alone for 48 hours is almost guaranteed to hit its stop loss" per trader consensus.
-
-**For Hummingbot RegimeFlexV1:** Current bots have correct architecture (ADX regime detection, V2 controllers, triple barrier exits) but overly strict signal conditions resulting in zero trade execution. Immediate fix: loosen RSI/BB thresholds and add multi-timeframe confirmation for 70%+ win rates vs current 0% execution rate.
+The key risk is **overfitting through parameter optimization**. Academic research shows regime-aware systems reduce error by 80% compared to static approaches, but only when validated using proper walk-forward analysis with out-of-sample degradation < 15%. The existing 70/15/15 split in WalkForwardValidator addresses this, but the comprehensive pipeline must enforce it consistently across all strategies and prevent meta-overfitting (adjusting validation windows to improve results).
 
 ## Key Findings
 
-**Stack:** Python-based Hummingbot V2 architecture with pandas-ta indicators, ADX regime detection, and Binance Perpetual/Spot connectors. Existing infrastructure is sound—problem is signal tuning, not technology.
+### Recommended Stack
 
-**Architecture:** Event-driven V2 strategy framework with controller (decision logic) + executor (order management) separation enables rapid strategy iteration. Market regime detection via ADX already implemented; needs signal confluence layer and multi-timeframe confirmation.
+The existing Hummingbot stack (pandas ≥2.3.2, numpy ≥2.2.6, pandas-ta ≥0.4.71b, SQLAlchemy ≥1.4.49) provides the foundation. Four strategic additions enable comprehensive backtesting without architectural changes:
 
-**Critical Pitfall:** Over-optimization (curve-fitting) destroys 73% of bots within 6 months. Backtests showing 90%+ win rates with minimal drawdown are red flags—strategy memorized noise, not patterns. Walk-forward optimization and out-of-sample testing are mandatory, not optional.
+**Core technologies:**
+- **joblib ≥1.5.3**: Parallel backtest execution — Industry standard for embarrassingly parallel loops, bypasses GIL for 6-10x speedups on CPU-bound parameter grids, simpler than Dask for single-machine use
+- **pyarrow ≥23.0.1**: Parquet file format for candle data — 4x smaller than CSV, faster than HDF5 with parallelization, native pandas integration, columnar access perfect for OHLCV queries
+- **plotly ≥6.5.2**: Interactive backtest charts — Interactive HTML output superior to Matplotlib for dashboards, excellent for equity curves/drawdowns, handles large datasets well
+- **quantstats ≥0.0.81**: Portfolio analytics and tear sheets — 70+ built-in metrics, HTML reports, integrated Monte Carlo, saves significant development time vs custom metrics
+
+**What NOT to add:**
+- **VectorBT**: Different paradigm (vectorized) incompatible with Hummingbot's event-based BacktestingEngineBase
+- **Dask**: Overkill for single-machine, adds 30% runtime overhead for DataFrame conversion, joblib can switch to Dask backend later if needed
+- **Backtrader**: Aging, Python 3.10+ compatibility issues, maintenance stalled
+
+### Expected Features
+
+Research across QuantConnect, VectorBT Pro, and institutional backtesting systems reveals clear feature tiers:
+
+**Must have (table stakes):**
+- **Strategy Comparison Dashboard** — Traders need side-by-side performance metrics to choose strategies; comparing directional vs grid vs funding rate on same data is prerequisite
+- **Multi-Asset Backtesting** — Portfolio trades 5 symbols, need combined results with correlation analysis
+- **Performance Visualization** — Equity curves and drawdown charts are universal; industry expects visual proof, not just numbers
+- **Historical Data Management** — Reliable data fetching and caching for consistent results; data quality is prerequisite per industry consensus
+- **Trade-by-Trade Analysis** — Inspect individual trades, entry/exit reasoning; already captured in executors_info, needs better presentation
+- **Basic Reporting** — PDF/HTML summary of backtest results; QuantConnect standard, traders share results
+
+**Should have (competitive advantage):**
+- **Monte Carlo Stress Testing** — Validates strategy survives randomized scenarios, not just historical sequence; 65% of institutional traders use MC
+- **Regime-Aware Comparison** — Compare strategies within trending vs ranging periods separately; unique to multi-strategy portfolio
+- **Walk-Forward Parameter Optimization** — Extend existing validation to actual optimization with IS/OOS protocol
+- **Crash Scenario Simulation** — Test against Black Monday, COVID crash, specific historical events beyond normal market conditions
+- **Correlation Breakdown Analysis** — Detect when portfolio diversification fails under stress; risk parity breaks during stress events
+
+**Defer (v2+):**
+- **Live vs Backtest Comparison** — Requires testnet run (v1.2 scope)
+- **Probability of Backtest Overfitting (PBO)** — Academic gold standard per Bailey (2014), but refinement on already-validated strategies
+- **Tick-Level Simulation** — Massive data requirements, marginal accuracy gain for 5m+ timeframes, HFT not in scope
+
+### Architecture Approach
+
+The existing backtesting infrastructure is well-designed and extensible. Research confirms the component boundaries are appropriate and the addition of comprehensive features requires minimal refactoring—primarily **extending** existing components rather than replacing them.
+
+**Major components:**
+1. **StrategyComparator** (new) — Orchestrates comparison of directional, grid, and funding rate strategies on identical data using adapter pattern, produces normalized BacktestResult for each
+2. **StressTester** (new) — Applies scenario strategy pattern (crash, high volatility, low volatility) to synthetic price data injection, re-runs strategies through modified market conditions
+3. **BacktestReportGenerator** (new) — Builder pattern for composable report sections (summary, comparison, stress results, recommendations), outputs markdown/HTML with quantstats integration
+4. **PortfolioBacktester** (enhance existing stub) — Full implementation using BacktestingEngineBase to aggregate multi-symbol results, calculate combined Sharpe, track regime distribution
+5. **GridExecutorSimulator** (new) — Extends executor_simulator_base for grid trading mechanics, handles level fills and inventory tracking
+6. **HistoricalDataCache** (new) — Parquet-based storage layer for BacktestingDataProvider, prevents API refetching, enables offline backtesting
+
+**Key architectural patterns identified:**
+- **Adapter Pattern** for strategy types: Each strategy (directional/grid/funding) has different executor types; wrap in common interface for uniform comparison
+- **Strategy Pattern** for stress scenarios: Different scenarios (crash, volatility) as interchangeable objects, easy to add new scenarios without modifying StressTester
+- **Builder Pattern** for reports: Construct complex reports step-by-step from various data sources (results, comparisons, stress tests)
+
+### Critical Pitfalls
+
+Research across academic literature, industry best practices, and Hummingbot codebase review identified 10 critical failure modes:
+
+1. **Look-Ahead Bias in Indicator Calculation** — Future data leaks into signal generation (using `fillna(method='bfill')`, calculating indicators on entire dataset before iteration). Prevention: Calculate incrementally, audit pandas operations, use `merge_asof` with `direction="backward"` as in backtesting_engine_base.py. Warning sign: Win rate > 65% on directional strategies.
+
+2. **Overfitting Through Parameter Optimization** — Strategy tuned until backtest impressive but captures noise rather than patterns; 95% of backtested strategies fail live due to this. Prevention: Walk-forward validation with WFE > 50%, require < 15% out-of-sample degradation, keep strategies simple with logical justification per rule. Warning sign: Sharp performance cliff when moving one tick outside optimal parameters.
+
+3. **Unrealistic Fill Assumptions with OHLCV Data** — Backtest assumes instant fills at candle close; in reality limit orders may not fill, slippage occurs, large orders move market. Prevention: Add 0.05-0.1% slippage buffer, assume stop loss execution at (stop_price × 1.01) for longs, use maker fees only when orders truly rest. Warning sign: Frequent stop-loss exits at exact stop price.
+
+4. **Survivorship Bias in Asset Selection** — Testing only on LINK, ADA, DOT, XRP, DOGE (all major survivors) excludes failed tokens and delistings. Prevention: Include stress assets that experienced severe drawdown, test against delisted assets (LUNA, FTT), simulate asset going to zero. Warning sign: No trades closed at max stop loss (2%).
+
+5. **Funding Rate Data Quality Issues** — Timestamp misalignment between spot and perpetual, funding intervals differ (Binance 8h, some DEXs 1h), clamping functions vary by exchange. Prevention: Validate timestamp alignment before running funding rate backtests, account for funding interval mismatch exposure. Warning sign: Funding arbitrage showing > 30% annual returns with no losing trades.
 
 ## Implications for Roadmap
 
-Based on research, suggested phase structure:
+Based on research findings, dependencies, and pitfall prevention, the recommended phase structure balances quick validation wins with robust stress testing:
 
-### Phase 1: Signal Optimization & Validation (Immediate - Week 1-2)
-**Rationale:** Fix RegimeFlexV1 zero-trade problem before adding complexity
-- Addresses: Table stakes features already present (stop loss, take profit, position sizing) but not executing trades
-- Avoids: Over-optimization trap by using simple proven combinations (RSI+MACD+BB = 77% win rate)
-- Deliverables:
-  - Loosen RSI thresholds (30/70 → 25/75 or remove entirely in strong ADX regime)
-  - Add multi-timeframe confirmation (1h signal + 4h trend + 1d alignment)
-  - Add triple indicator confluence (RSI + MACD + BB)
-  - Backtest with transaction costs (0.1% per trade minimum)
-  - Forward test on testnet for 7 days minimum
+### Phase 1: Core Comparison Infrastructure
+**Rationale:** Must establish foundation for strategy comparison before optimization or stress testing. Historical data management and basic comparison enable the milestone goal "validate all v1.0 strategies" with minimal dependencies.
 
-### Phase 2: Risk Management Enhancement (Week 2-3)
-**Rationale:** Prevent account blow-up once trades executing
-- Addresses: Trailing stops, adaptive position sizing, drawdown limits
-- Avoids: Fixed position sizing leaving profit on table; no trailing stop = early exits
-- Deliverables:
-  - Implement trailing stop loss (dynamic, volatility-adjusted)
-  - Kelly Criterion position sizing (Half Kelly for safety)
-  - Portfolio-level max drawdown limit (20% aggressive, 10% conservative)
-  - Real-time monitoring dashboard (daily PnL, drawdown, trades executed)
+**Delivers:**
+- Historical data caching (Parquet) to prevent API refetching and enable offline backtesting
+- Strategy comparison framework comparing directional (RegimeFlexV1), grid (GridTradingV1), and funding rate (FundingRateV1) on identical data
+- Basic performance reporting with equity curves, drawdown charts, and key metrics table
+- Grid executor simulator to support GridTradingV1 backtesting
 
-### Phase 3: Validation & Walk-Forward Testing (Week 3-4)
-**Rationale:** Prevent curve-fitting before live deployment
-- Addresses: Over-optimization pitfall (73% failure rate cause)
-- Avoids: Trusting backtest without out-of-sample validation
-- Deliverables:
-  - Split historical data: 70% train, 15% validate, 15% test
-  - Walk-forward optimization (rolling windows)
-  - Parameter sensitivity testing
-  - Out-of-sample results within 15% of in-sample (if >30% worse, overfit)
+**Addresses features:**
+- Historical Data Management (table stakes)
+- Strategy Comparison Dashboard (table stakes)
+- Performance Visualization (table stakes)
+- Multi-Asset Backtesting (table stakes, enhance existing PortfolioBacktester)
 
-### Phase 4: Live Deployment (Week 4-6)
-**Rationale:** Small capital test before scaling
-- Addresses: Real-world slippage, API latency, execution quality
-- Avoids: Large capital deployment before proving live performance
-- Deliverables:
-  - Deploy with $500-1000 on Binance Perpetual testnet first
-  - Run for 2 weeks minimum (50+ trades target)
-  - Compare live vs backtest performance
-  - Adjust for discovered issues (slippage, timing, API)
+**Avoids pitfalls:**
+- Look-ahead bias (build data isolation from start)
+- Unrealistic fill assumptions (add slippage model to simulators)
+- Funding rate data quality (validate timestamp alignment)
+- Transaction cost underestimation (dynamic cost model)
 
-### Phase 5: Strategy Diversification (Week 6-8)
-**Rationale:** Once one strategy proven, add regime-specific alternatives
-- Addresses: Grid bots for ranging markets (60-70% of time), funding arb for neutral income
-- Avoids: Single strategy for all regimes (grid loses in trends, momentum loses in range)
-- Deliverables:
-  - Grid trading controller for ranging regimes (ADX <25)
-  - Funding rate arbitrage for market-neutral income
-  - Regime-based strategy switching
-  - Multi-strategy portfolio with allocation rules
+**Stack used:** pyarrow (caching), plotly (visualization), existing BacktestingEngineBase
 
-### Phase 6: Advanced Features (Week 8+)
-**Rationale:** Profit-driving differentiators after core proven
-- Addresses: Sentiment analysis, smart order routing, volatility-adaptive parameters
-- Avoids: Complexity before basics work
-- Deliverables:
-  - Twitter/Reddit sentiment integration (NLP scoring)
-  - Smart order routing (TWAP/VWAP for large orders)
-  - Volatility-based parameter adjustment
-  - Multi-exchange arbitrage opportunities
+### Phase 2: Walk-Forward Optimization
+**Rationale:** After basic comparison works, extend existing WalkForwardValidator from validation to actual parameter search. This distinguishes strategies with similar metrics and prevents overfitting through proper IS/OOS protocol.
 
-**Phase Ordering Rationale:**
-1. **Signal first** because current bots execute zero trades—everything else is premature optimization
-2. **Risk management second** because once trades happen, account protection is critical
-3. **Validation third** to prevent curve-fitting before live money at risk
-4. **Small deployment fourth** to discover real-world issues cheaply
-5. **Diversification fifth** only after proving one strategy works
-6. **Advanced features last** as profit enhancers, not foundations
+**Delivers:**
+- Parameter optimization using existing WalkForwardValidator with 70/15/15 split enforcement
+- Walk-Forward Efficiency (WFE) calculation requiring > 50%
+- Overfitting detection (out-of-sample degradation < 15%)
+- Sensitivity analysis using existing ParameterSensitivityAnalyzer with robustness scoring
 
-**Research Flags for Phases:**
+**Addresses features:**
+- Walk-Forward Parameter Optimization (competitive advantage)
+- Parameter Sensitivity Analysis (already built, enhance reporting)
 
-- **Phase 1: Likely needs deeper research** ❌ NO—proven combinations documented (RSI+MACD+BB = 77% win rate per Gate.io Jan 2026)
-- **Phase 2: Standard patterns** ✅ YES—Kelly Criterion, trailing stops are well-established
-- **Phase 3: Standard patterns** ✅ YES—walk-forward optimization is standard quant practice
-- **Phase 4: Operational, not research** ✅ YES—deployment mechanics
-- **Phase 5: Grid needs market research** ⚠️ MAYBE—grid bot optimal parameters for Binance Perpetual specific pairs
-- **Phase 6: Sentiment needs research** ⚠️ MAYBE—X/Twitter API changes, optimal sentiment sources for crypto
+**Avoids pitfalls:**
+- Overfitting through parameter optimization (core prevention mechanism)
+- Walk-forward meta-overfitting (lock configuration before testing)
+- Insufficient sample size (require minimum 100 trades)
+
+**Stack used:** joblib (parallel parameter grid search), quantstats (reporting)
+
+### Phase 3: Stress Testing & Scenarios
+**Rationale:** Once strategies validated on historical data, test robustness against extreme conditions. Crash scenarios and volatility simulation reveal failure modes before live deployment.
+
+**Delivers:**
+- Crash scenario simulation (30% drop in 4 hours, validated against Black Monday, COVID crash patterns)
+- High/low volatility scenarios (2x/0.5x ATR multiplication)
+- Grid range breakout simulation (price exits range by 2x, 3x, 5x)
+- Correlation breakdown analysis during stress events
+- Survivorship bias testing with synthetic "failed" assets
+
+**Addresses features:**
+- Crash Scenario Simulation (competitive advantage)
+- Monte Carlo Stress Testing (competitive advantage, partial implementation)
+- Correlation Breakdown Analysis (competitive advantage)
+
+**Avoids pitfalls:**
+- Survivorship bias (include delisted assets, stress scenarios)
+- Grid trading range selection bias (test breakout scenarios)
+
+**Stack used:** numpy/scipy (scenario generation), plotly (stress visualization)
+
+### Phase 4: Comprehensive Reporting & Monte Carlo
+**Rationale:** Final phase integrates all components into unified reporting with Monte Carlo validation. Confidence intervals and regime-aware analysis provide production-ready validation.
+
+**Delivers:**
+- Unified report generator with strategy comparison, optimization results, stress test outcomes
+- Monte Carlo simulation (1000+ randomized scenarios: trade reshuffling, parameter jitter, skip random trades)
+- Confidence interval calculation on key metrics
+- Regime-aware performance breakdown (trending vs ranging vs transition)
+- HTML tear sheets using quantstats
+- Backtest-to-live comparison framework (foundation for v1.2)
+
+**Addresses features:**
+- Monte Carlo Stress Testing (complete implementation)
+- Regime-Aware Comparison (competitive advantage)
+- Basic Reporting (table stakes, enhanced)
+- Live vs Backtest Comparison (framework only, full implementation v1.2)
+
+**Avoids pitfalls:**
+- Backtest-to-live performance gap denial (build comparison framework)
+- UX pitfalls (show confidence intervals, regime labels, risk-adjusted metrics)
+
+**Stack used:** quantstats (tear sheets), plotly (interactive reports), numpy/scipy (Monte Carlo)
+
+### Phase Ordering Rationale
+
+- **Phase 1 before 2**: Cannot optimize parameters until basic comparison framework exists to run backtests
+- **Phase 2 before 3**: Stress testing optimized parameters is more valuable than stressing arbitrary parameters
+- **Phase 3 before 4**: Monte Carlo and reporting need stress test infrastructure to include crash scenarios
+- **Architecture pattern**: Build adapters (Phase 1) → Use adapters in optimization (Phase 2) → Stress adapters (Phase 3) → Report everything (Phase 4)
+- **Pitfall prevention**: Data quality and fill realism (Phase 1) → Overfitting prevention (Phase 2) → Survivorship/scenario bias (Phase 3) → Confidence and UX (Phase 4)
+
+### Research Flags
+
+**Phases needing deeper research during planning:**
+- **Phase 1**: Grid executor simulator mechanics — Need to research how grid levels fill, inventory tracking, rebalancing triggers
+- **Phase 3**: Crash scenario data sources — Need to identify historical crash periods with reliable data, synthetic generation techniques
+
+**Phases with standard patterns (skip research-phase):**
+- **Phase 2**: Walk-forward optimization — Well-documented academic protocol (de Prado), existing WalkForwardValidator provides pattern
+- **Phase 4**: Monte Carlo simulation — Standard techniques (permutation, bootstrapping), scipy/numpy documentation sufficient
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| **Stack** | HIGH | Hummingbot framework validated, 50+ exchange connectors proven, pandas-ta standard |
-| **Features (Table Stakes)** | HIGH | Stop loss, take profit, position sizing are industry standard; implementation clear |
-| **Features (Profit Drivers)** | HIGH | Multi-indicator confluence (77% win rate), multi-timeframe (70%+ win rate) backed by 2026 data |
-| **Architecture** | HIGH | V2 controller/executor pattern already implemented in RegimeFlexV1; proven functional |
-| **Pitfalls** | HIGH | Over-optimization (73% failure rate), transaction costs, wrong regime well-documented |
-| **Signal Combinations** | MEDIUM-HIGH | RSI+MACD+BB validated by Gate.io (77% win rate), multi-timeframe confirmed by multiple sources, but Binance-specific validation needed |
-| **Market Regime Detection** | HIGH | ADX-based regime detection already in RegimeFlexV1; grid vs momentum strategy switching documented |
-| **Performance Benchmarks** | MEDIUM | 12-25% annualized returns for top performers widely reported, but survivor bias possible |
+| Stack | HIGH | All recommended libraries (joblib, pyarrow, plotly, quantstats) are industry-standard with verified compatibility with Python ≥3.10.12 and existing pandas/numpy stack. Version verification complete. |
+| Features | HIGH | Feature prioritization validated against QuantConnect, VectorBT Pro competitor analysis. Table stakes vs differentiators clearly separated based on industry expectations. MVP scope well-defined. |
+| Architecture | HIGH | Existing Hummingbot v1.0 components (BacktestingEngineBase, WalkForwardValidator, ParameterSensitivityAnalyzer) reviewed in detail. Extension points identified. Adapter/Strategy/Builder patterns are well-established. |
+| Pitfalls | HIGH | 10 critical pitfalls identified from academic literature (de Prado, Bailey), industry best practices (QuantInsti, QuantConnect), and Hummingbot codebase review. Prevention mechanisms mapped to phases. |
 
-**Confidence降級 Factors:**
-- Some performance claims from platform marketing (3Commas, Cryptohopper) may include survivor bias
-- 77% RSI+MACD+BB win rate from single source (Gate.io) needs independent validation
-- Real trader experiences often self-reported, success may be overstated
+**Overall confidence:** HIGH
 
-**Confidence Boost Factors:**
-- Multiple independent sources agree on core findings (73% failure rate, over-optimization trap, transaction costs)
-- 2026 data is current (search results from Jan-March 2026)
-- Negative findings (73% failure, 0.8% costs eating 1% profit) suggest honest reporting
-- Current market data (BTC $68k, Fear Index 12) is verifiable
+### Gaps to Address
 
-## Gaps to Address
+While research confidence is high, several areas require validation during implementation:
 
-### Research Complete, Implementation Needed
-- Multi-indicator confluence thresholds for Binance Perpetual (RSI+MACD+BB validated generally, need pair-specific tuning)
-- Optimal grid spacing for LINK, ADA, DOT, XRP, DOGE perpetuals (volatility-based ATR calculation)
-- Binance maker/taker fee optimization (0.1% baseline, volume tiers, BNB discount)
+- **Grid executor fill logic**: Current PositionExecutorSimulator and DCAExecutorSimulator exist, but grid trading has different mechanics (multiple levels, inventory rebalancing). Need to validate whether existing simulator base is sufficient or if grid-specific logic requires new patterns.
 
-### Needs Phase-Specific Research Later
-- **Phase 5 (Grid Bots):** Optimal grid parameters for each trading pair (support/resistance levels, historical range analysis)
-- **Phase 5 (Funding Arb):** Binance funding rate historical patterns, hedge ratio maintenance automation
-- **Phase 6 (Sentiment):** X/Twitter API access in 2026, crypto-specific sentiment lexicons, noise filtering
+- **Funding rate interval handling**: Research identified that funding intervals differ across exchanges (Binance 8h, some DEXs 1h), but actual implementation details for FundingRateV1 need verification during Phase 1. Strategy may have embedded assumptions about 8h intervals.
 
-### Unable to Resolve (Requires Live Testing)
-- Actual Binance Perpetual slippage on RegimeFlexV1 order sizes (need live execution data)
-- API latency impact on 1-minute candle strategies (need production environment measurement)
-- Docker container DNS issues impact on order execution reliability (operational, not research)
+- **Slippage model calibration**: Recommended conservative slippage buffer (0.05-0.1% beyond spread, stop loss at 1.01x/0.99x) is theoretical. Should validate against paper trading results from v1.0 deployment if available, or calibrate during Phase 1 using known execution patterns.
 
-### Lower Priority (Out of Scope for Profitability Focus)
-- DeFi/AMM strategies (PROJECT.md explicitly deprioritizes)
-- High-frequency trading <1 minute (latency constraints noted)
-- Custom indicator development (pandas-ta library sufficient per research)
+- **QuantStats integration edge cases**: While quantstats is well-maintained and widely used, integration with Hummingbot's BacktestResult format needs validation. May require custom adapter to convert BacktestingEngineBase output to quantstats-expected returns series.
 
-## Next Steps for Orchestrator
+- **Parquet schema evolution**: If candle data schema changes (e.g., adding volume profile, bid/ask), Parquet files need migration strategy. Design schema in Phase 1 to accommodate likely future additions.
 
-**Immediate Actions:**
-1. ✅ Research complete—FEATURES.md provides comprehensive feature landscape
-2. ⏭️ Create roadmap based on 6-phase structure above
-3. ⏭️ Phase 1 first milestone: "Fix RegimeFlexV1 Signals" (multi-indicator confluence, multi-timeframe, transaction cost validation)
-4. ⏭️ DO NOT add new strategies until RegimeFlexV1 executes profitable trades
+## Sources
 
-**Validation Checkpoints:**
-- After Phase 1: Backtest shows >50% win rate, >1.5 profit factor, <20% max drawdown, profitable after 0.1% transaction costs
-- After Phase 3: Out-of-sample performance within 15% of in-sample
-- After Phase 4: Live testnet performance within 20% of backtest
-- After Phase 5: Multi-strategy portfolio Sharpe ratio >1.0
+### Primary (HIGH confidence)
 
-**Red Flags to Watch:**
-- Backtest win rate >80% (probable overfitting)
-- Out-of-sample performance >30% worse than in-sample (curve-fitted)
-- Live performance >50% worse than backtest (unrealistic assumptions)
-- Daily drawdown >10% (position sizing too aggressive)
+**Hummingbot Codebase (Verified):**
+- `/hummingbot/strategy_v2/backtesting/backtesting_engine_base.py` — Core backtesting simulation
+- `/hummingbot/strategy_v2/backtesting/backtesting_data_provider.py` — Historical data fetching
+- `/hummingbot/strategy_v2/backtesting/executors_simulator/position_executor_simulator.py` — Position simulation
+- `/controllers/directional_trading/validation/walk_forward.py` — 70/15/15 validation splits
+- `/controllers/directional_trading/validation/sensitivity.py` — Parameter robustness analysis
+- `/controllers/portfolio_management/portfolio_backtest.py` — Multi-symbol aggregation (stub)
 
-**Success Metrics:**
-- Primary: Net PnL positive after all costs (fees, slippage, funding)
-- Secondary: Sharpe ratio >1.0 (risk-adjusted returns)
-- Execution: >10 trades per week (proving signals trigger in real markets)
-- Risk: Max drawdown <20% (capital preservation)
-- Sustainability: Consistent weekly positive returns over 4+ weeks
+**Stack Verification:**
+- [joblib 1.5.3 PyPI](https://pypi.org/project/joblib/) — Version verification, parallel processing patterns
+- [joblib Documentation](https://joblib.readthedocs.io/en/stable/parallel.html) — Usage patterns, loky backend
+- [pyarrow 23.0.1 Documentation](https://arrow.apache.org/docs/python/parquet.html) — Parquet integration, pandas compatibility
+- [plotly 6.5.2 PyPI](https://pypi.org/project/plotly/) — Version verification, interactive charts
+- [quantstats 0.0.81 PyPI](https://pypi.org/project/quantstats/) — Version verification, 70+ metrics
 
-## Feature Priority Matrix
+**Academic Research:**
+- [RegimeNAS: Regime-Aware Differentiable Architecture Search](https://arxiv.org/html/2508.11338v1) — 80.3% MAE reduction with regime detection, 63.4% increase when disabled
+- [Algorithmic crypto trading using triple barrier labeling](https://link.springer.com/article/10.1186/s40854-025-00866-w) — Triple barrier method validation
+- [Interpretable Walk-Forward Validation Framework](https://arxiv.org/html/2512.12924v1) — Walk-forward protocol
 
-| Feature Category | Priority | Rationale | Phase |
-|-----------------|----------|-----------|-------|
-| **Multi-Indicator Confluence** | P0 (Critical) | 77% win rate vs 40% single indicator; prevents false signals | 1 |
-| **Multi-Timeframe Confirmation** | P0 (Critical) | 70%+ win rate vs single TF; current bots single TF only | 1 |
-| **Transaction Cost Modeling** | P0 (Critical) | 0.8% costs can erase 1% paper profit; validates profitability | 1 |
-| **Trailing Stop Loss** | P1 (High) | Lets winners run; improves R:R ratio significantly | 2 |
-| **Adaptive Position Sizing** | P1 (High) | 20-30% better returns than fixed sizing (Kelly Criterion) | 2 |
-| **Walk-Forward Optimization** | P1 (High) | Prevents 73% failure rate from over-optimization | 3 |
-| **Real-Time Monitoring** | P1 (High) | "48 hours unmonitored = stop loss hit" per 2026 traders | 2 |
-| **Grid Trading (Ranging)** | P2 (Medium) | 60-70% of market time is range; 15-25% returns when matched | 5 |
-| **Funding Rate Arbitrage** | P2 (Medium) | Market-neutral income; requires significant capital | 5 |
-| **Sentiment Analysis** | P3 (Low) | Marginal improvement over technicals; complexity high | 6 |
-| **Smart Order Routing** | P2 (Medium) | 0.2-0.5% slippage reduction; matters at scale | 6 |
-| **Volatility-Adaptive Parameters** | P2 (Medium) | Prevents regime-shift losses; complexity moderate | 5 |
+### Secondary (MEDIUM confidence)
 
-## Research Quality Self-Assessment
+**Industry Best Practices:**
+- [QuantInsti: Walk-Forward Optimization](https://blog.quantinsti.com/walk-forward-optimization-introduction/) — 70/15/15 split validation
+- [Interactive Brokers: Walk Forward Analysis](https://www.interactivebrokers.com/campus/ibkr-quant-news/the-future-of-backtesting-a-deep-dive-into-walk-forward-analysis/) — WFE > 50% requirement
+- [Build Alpha: Robustness Testing Guide](https://www.buildalpha.com/robustness-testing-guide/) — Parameter sensitivity analysis
+- [StrategyQuant: 5 Monte Carlo Methods](https://strategyquant.com/blog/new-robustness-tests-on-the-strategyquant-codebase-5-monte-carlo-methods-to-bulletproof-your-trading-strategies/) — MC suite recommendations
 
-**Strengths:**
-- ✅ Current data (Jan-March 2026 sources)
-- ✅ Multiple independent source validation
-- ✅ Real trader experiences (not just marketing)
-- ✅ Honest reporting of failures (73% fail rate, common mistakes)
-- ✅ Specific performance metrics (77% win rate, 12-25% returns)
-- ✅ Verifiable current market data (BTC $68k, Fear Index 12)
+**Feature Expectations:**
+- [FX Replay: Top Backtesting Features 2026](https://www.fxreplay.com/learn/top-backtesting-features-every-trader-should-look-for-in-2026) — Table stakes identification
+- [QuantConnect: Backtest Analysis](https://www.quantconnect.com/docs/v2/research-environment/meta-analysis/backtest-analysis) — Competitor feature analysis
+- [QuantConnect: Report Generation](https://www.quantconnect.com/docs/v2/cloud-platform/backtesting/report) — Professional reporting standards
 
-**Weaknesses:**
-- ⚠️ Some platform marketing claims (potential survivor bias)
-- ⚠️ Self-reported trader performance (may be cherry-picked)
-- ⚠️ 77% RSI+MACD+BB win rate from single source (needs independent validation)
-- ⚠️ Limited Binance-specific pair analysis (LINK, ADA, DOT, XRP, DOGE)
+**Pitfalls & Warnings:**
+- [Quantified Strategies - Survivorship Bias](https://www.quantifiedstrategies.com/survivorship-bias-in-backtesting/) — 95% failure rate of backtested strategies
+- [QuantNomad - Why Live Trading is Worse](https://quantnomad.com/why-your-live-trading-is-so-much-worse-than-your-backtests/) — Backtest-to-live gap
+- [Unger Academy - Walk Forward Analysis Mistakes](https://ungeracademy.com/posts/how-to-use-walk-forward-analysis-you-may-be-doing-it-wrong) — Meta-overfitting prevention
 
-**Mitigation:**
-- Prioritize Phase 3 validation (walk-forward, out-of-sample) to discover if claims hold
-- Phase 4 small capital deployment will reality-test all assumptions
-- Track actual performance vs research claims; adjust roadmap if divergence >30%
+### Tertiary (LOW confidence)
 
-**Pre-Submission Checklist:**
-- [x] All domains investigated (stack, features, architecture, pitfalls)
-- [x] Negative claims verified with official docs (73% failure rate from multiple sources)
-- [x] Multiple sources for critical claims (77% win rate, over-optimization trap, transaction costs)
-- [x] URLs provided for authoritative sources (30+ sources cited in FEATURES.md)
-- [x] Publication dates checked (Jan-March 2026, current)
-- [x] Confidence levels assigned honestly (HIGH for table stakes, MEDIUM-HIGH for signal combinations)
-- [x] "What might I have missed?" review completed (identified gaps for phase-specific research)
+**Crypto-Specific Insights:**
+- [Amberdata: Funding Rate Arbitrage Guide](https://blog.amberdata.io/the-ultimate-guide-to-funding-rate-arbitrage-amberdata) — Funding interval handling
+- [DCA vs Grid Trading Bots](https://www.nadcab.com/blog/dca-bot-vs-grid-bot-comparison) — Strategy comparison patterns
+- [Grid Trading vs DCA](https://tradelink.pro/blog/grid-trading-vs-dca/) — Performance expectations
+
+---
+*Research completed: 2026-03-12*
+*Ready for roadmap: yes*
