@@ -114,6 +114,10 @@ Recent decisions affecting current work:
 - [Phase 05-01]: Grid trading activates when ADX < 25 (same threshold as RegimeFlexV1)
 - [Phase 05-01]: ATR-based grid spacing: low vol=5 levels, normal=4, high=3
 - [Phase 05-01]: Breakout exit when ADX > 30 (5 points above activation)
+- [Phase 05-02]: Used BaseModel instead of ControllerConfigBase to avoid Cython dependencies in tests
+- [Phase 05-02]: Rate threshold uses abs() for both positive and negative rates
+- [Phase 05-02]: Entry window 30-60 min before funding (per CONTEXT.md)
+- [Phase 05-02]: Lazy imports in __init__.py to handle Cython-dependent modules
 
 ### Pending Todos
 
@@ -135,6 +139,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T10:52:00.000Z
-Stopped at: Completed 05-01-PLAN.md
-Resume file: .planning/phases/05-strategy-diversification/05-02-PLAN.md
+Last session: 2026-03-12T11:00:00.000Z
+Stopped at: Completed 05-02-PLAN.md
+Resume file: .planning/phases/05-strategy-diversification/05-03-PLAN.md
