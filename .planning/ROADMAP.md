@@ -87,10 +87,14 @@ Plans:
   3. Limit orders (maker) used where possible for fee reduction (0.02% vs 0.04% taker)
   4. Order slippage tracked and optimized to <0.1% per trade
   5. DNS/connectivity issues resolved with no missed order executions
-**Plans**: TBD
+**Plans**: 5 plans in 2 waves
 
 Plans:
-- [ ] TBD
+- [ ] 04-00-PLAN.md — Wave 0: TDD test stubs for deployment modules (EXEC-01, EXEC-02, EXEC-03)
+- [ ] 04-01-PLAN.md — Wave 1: Expected price tracking and slippage alerting (EXEC-02)
+- [ ] 04-02-PLAN.md — Wave 1: LIMIT_MAKER entry orders with market fallback (EXEC-01)
+- [ ] 04-03-PLAN.md — Wave 1: Exponential backoff retry and Docker DNS config (EXEC-03)
+- [ ] 04-04-PLAN.md — Wave 2: Testnet deployment runner and daily summary (VAL-04)
 
 ### Phase 5: Strategy Diversification
 **Goal**: Multi-strategy portfolio with regime-appropriate strategies
@@ -117,5 +121,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Signal Optimization | 5/5 | Complete   | 2026-03-11 |
 | 2. Risk Management | 6/6 | Complete | 2026-03-11 |
 | 3. Validation Framework | 4/4 | Complete   | 2026-03-11 |
-| 4. Live Deployment | 0/TBD | Not started | - |
+| 4. Live Deployment | 0/5 | Planned | - |
 | 5. Strategy Diversification | 0/TBD | Not started | - |
