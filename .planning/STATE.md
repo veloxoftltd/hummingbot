@@ -49,7 +49,7 @@ Progress: [████████░░] 85%
 | 4. Live Deployment | 2 | 14 min | 7.0 min |
 
 **Recent Trend:**
-- Last 5 plans: 03-02 (5 min), 03-03 (8 min), 04-00 (7 min)
+- Last 5 plans: 03-02 (5 min), 03-03 (8 min), 04-00 (7 min), 04-01 (7 min)
 - Trend: Fast execution (TDD implementation)
 
 *Updated after each plan completion*
@@ -101,6 +101,9 @@ Recent decisions affecting current work:
 - Exponential backoff: 2^(attempt-1) * base_interval formula (EXEC-03)
 - Default retry intervals: 1s, 2s, 4s, 8s, 16s (5 retries)
 - Docker DNS fallback: Google (8.8.8.8) + Cloudflare (1.1.1.1)
+- expected_price stored on Order model (nullable for existing orders)
+- Slippage = abs(fill - expected) / expected (absolute percentage)
+- Alert threshold 0.1% per trade (WARNING log level)
 
 ### Pending Todos
 
@@ -122,6 +125,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-12T08:18:00Z
-Stopped at: Completed 04-00-PLAN.md
-Resume file: .planning/phases/04-live-deployment/04-00-SUMMARY.md
+Last session: 2026-03-12T08:19:00Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: .planning/phases/04-live-deployment/04-01-SUMMARY.md
