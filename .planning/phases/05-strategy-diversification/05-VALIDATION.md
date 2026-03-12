@@ -1,8 +1,8 @@
 ---
 phase: 5
 slug: strategy-diversification
-status: draft
-nyquist_compliant: false
+status: planned
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-03-12
 ---
@@ -38,22 +38,25 @@ created: 2026-03-12
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 05-01-01 | 01 | 0 | STRAT-03 | unit | `pytest test/controllers/portfolio_management/test_grid_trading_v1.py::test_adx_activation -x` | ❌ W0 | ⬜ pending |
-| 05-01-02 | 01 | 0 | STRAT-04 | unit | `pytest test/controllers/portfolio_management/test_funding_rate_v1.py::test_rate_threshold -x` | ❌ W0 | ⬜ pending |
-| 05-01-03 | 01 | 0 | STRAT-05 | unit | `pytest test/controllers/portfolio_management/test_portfolio_manager.py::test_exclusive_strategy -x` | ❌ W0 | ⬜ pending |
-| 05-02-01 | 02 | 1 | STRAT-03 | unit | `pytest test/controllers/portfolio_management/test_grid_trading_v1.py::test_atr_spacing -x` | ❌ W0 | ⬜ pending |
-| 05-02-02 | 02 | 1 | STRAT-03 | unit | `pytest test/controllers/portfolio_management/test_grid_trading_v1.py::test_breakout_exit -x` | ❌ W0 | ⬜ pending |
-| 05-03-01 | 03 | 2 | STRAT-04 | unit | `pytest test/controllers/portfolio_management/test_funding_rate_v1.py::test_entry_timing -x` | ❌ W0 | ⬜ pending |
-| 05-03-02 | 03 | 2 | STRAT-04 | integration | `pytest test/controllers/portfolio_management/test_funding_rate_v1.py::test_hedge_integration -x` | ❌ W0 | ⬜ pending |
-| 05-04-01 | 04 | 3 | STRAT-05 | unit | `pytest test/controllers/portfolio_management/test_portfolio_manager.py::test_clean_transition -x` | ❌ W0 | ⬜ pending |
-| 05-04-02 | 04 | 3 | STRAT-05 | unit | `pytest test/controllers/portfolio_management/test_portfolio_manager.py::test_allocation_limits -x` | ❌ W0 | ⬜ pending |
-| 05-04-03 | 04 | 3 | STRAT-05 | integration | `pytest test/controllers/portfolio_management/test_portfolio_backtest.py::test_combined_sharpe -x` | ❌ W0 | ⬜ pending |
+| 05-00-01 | 00 | 0 | ALL | setup | `pytest test/controllers/portfolio_management/ --collect-only` | ❌ creates | ⬜ pending |
+| 05-00-02 | 00 | 0 | ALL | setup | `pytest test/controllers/portfolio_management/ -v` | ❌ creates | ⬜ pending |
+| 05-01-01 | 01 | 1 | STRAT-03 | unit | `pytest test/controllers/portfolio_management/test_grid_trading_v1.py -v -x` | W0 | ⬜ pending |
+| 05-01-02 | 01 | 1 | STRAT-03 | unit | `pytest test/controllers/portfolio_management/test_grid_trading_v1.py -v --tb=short` | W0 | ⬜ pending |
+| 05-02-01 | 02 | 1 | STRAT-04 | unit | `pytest test/controllers/portfolio_management/test_funding_rate_v1.py -v -x` | W0 | ⬜ pending |
+| 05-02-02 | 02 | 1 | STRAT-04 | unit | `pytest test/controllers/portfolio_management/test_funding_rate_v1.py -v --tb=short` | W0 | ⬜ pending |
+| 05-03-01 | 03 | 2 | STRAT-05 | unit | `pytest test/controllers/portfolio_management/test_portfolio_manager.py -v -x` | W0 | ⬜ pending |
+| 05-03-02 | 03 | 2 | STRAT-05 | unit | `pytest test/controllers/portfolio_management/test_portfolio_manager.py -v --tb=short` | W0 | ⬜ pending |
+| 05-04-01 | 04 | 3 | STRAT-05 | unit | `pytest test/controllers/portfolio_management/test_portfolio_backtest.py::test_combined_sharpe -v -x` | W0 | ⬜ pending |
+| 05-04-02 | 04 | 3 | STRAT-05 | unit | `pytest test/controllers/portfolio_management/test_portfolio_backtest.py -v --tb=short` | W0 | ⬜ pending |
+| 05-04-03 | 04 | 3 | STRAT-05 | checkpoint | Manual verification of all Phase 5 components | N/A | ⬜ pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: ⬜ pending . ✅ green . ❌ red . ⚠️ flaky*
 
 ---
 
 ## Wave 0 Requirements
+
+Plan 05-00 creates all test infrastructure:
 
 - [ ] `test/controllers/portfolio_management/__init__.py` — test directory marker
 - [ ] `test/controllers/portfolio_management/conftest.py` — shared fixtures (mock connectors, sample candles, FundingInfo mocks)
@@ -75,11 +78,25 @@ created: 2026-03-12
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references (05-00 creates test stubs)
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** Ready for execution
+
+---
+
+## Plan-to-Requirement Coverage
+
+| Plan | Requirements | Verification |
+|------|--------------|--------------|
+| 05-00 | STRAT-03, STRAT-04, STRAT-05 | Test stubs for all |
+| 05-01 | STRAT-03 | Grid trading tests pass |
+| 05-02 | STRAT-04 | Funding rate tests pass |
+| 05-03 | STRAT-05 | Portfolio manager tests pass |
+| 05-04 | STRAT-05 | Backtest Sharpe + checkpoint |
+
+All requirements (STRAT-03, STRAT-04, STRAT-05) have automated test coverage.
