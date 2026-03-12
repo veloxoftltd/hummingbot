@@ -2,6 +2,12 @@
 Tools for running asynchronous functions multiple times.
 """
 
+__all__ = [
+    "AllTriesFailedException",
+    "async_retry",
+    "async_retry_with_backoff",
+]
+
 import asyncio
 import functools
 import logging
