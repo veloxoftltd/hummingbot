@@ -45,3 +45,20 @@ try:
     __all__.extend(["FundingRateV1Controller", "FundingRateV1Config"])
 except ImportError:
     pass
+
+# Portfolio backtest - pure Python, always available
+try:
+    from controllers.portfolio_management.portfolio_backtest import (
+        PortfolioBacktester,
+        PortfolioBacktestConfig,
+        calculate_sharpe_ratio,
+        analyze_regime_distribution,
+    )
+    __all__.extend([
+        "PortfolioBacktester",
+        "PortfolioBacktestConfig",
+        "calculate_sharpe_ratio",
+        "analyze_regime_distribution",
+    ])
+except ImportError:
+    pass
