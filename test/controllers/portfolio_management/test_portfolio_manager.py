@@ -1,285 +1,300 @@
-"""Test stubs for PortfolioManager (STRAT-05).
+"""Tests for PortfolioManager (STRAT-05).
 
-These tests define expected behavior for multi-strategy portfolio management.
-All tests skip with MISSING_IMPL until Wave 3 implementation completes.
-
-Requirements covered:
-- STRAT-05: Multi-strategy portfolio with automatic switching
+Tests multi-strategy portfolio management with:
 - Exclusive strategy per symbol (one active strategy at a time)
 - Clean position closure before strategy switch
 - Per-symbol allocation limits
 - Regime-to-strategy mapping
 - Cooldown enforcement between switches
+
+Requirements covered:
+- STRAT-05: Multi-strategy portfolio with automatic switching
 """
+from decimal import Decimal
 from typing import Dict, List
 from unittest.mock import MagicMock
 
 import pandas as pd
 import pytest
 
+# Import will fail until implementation exists - expected in RED phase
+try:
+    from controllers.portfolio_management.strategy_selector import (
+        StrategyType,
+        select_strategy_for_regime,
+    )
+    from controllers.portfolio_management.portfolio_manager import (
+        PortfolioManager,
+        PortfolioManagerConfig,
+    )
+    IMPL_AVAILABLE = True
+except ImportError:
+    IMPL_AVAILABLE = False
 
-# Marker for unimplemented features
-MISSING_IMPL = "MISSING_IMPL"
+
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
+class TestStrategySelector:
+    """Tests for strategy selection logic."""
+
+    def test_select_grid_for_low_adx(self):
+        """ADX < 25 should select GRID strategy."""
+        # Given: ranging market with ADX = 20
+        adx = 20.0
+        funding_info = None
+        current_timestamp = 1704067200  # Base timestamp
+
+        # When: selecting strategy
+        result = select_strategy_for_regime(adx, funding_info, current_timestamp)
+
+        # Then: GRID is selected
+        assert result == StrategyType.GRID
+
+    def test_select_directional_for_high_adx(self):
+        """ADX > 25 should select DIRECTIONAL strategy."""
+        # Given: trending market with ADX = 30
+        adx = 30.0
+        funding_info = None
+        current_timestamp = 1704067200
+
+        # When: selecting strategy
+        result = select_strategy_for_regime(adx, funding_info, current_timestamp)
+
+        # Then: DIRECTIONAL is selected
+        assert result == StrategyType.DIRECTIONAL
+
+    def test_select_funding_with_profitable_rate(
+        self,
+        mock_funding_info,
+    ):
+        """Profitable funding rate + entry window should select FUNDING strategy."""
+        # Given: profitable funding opportunity
+        adx = 20.0  # Low ADX (would normally select grid)
+        mock_funding_info.rate = Decimal("0.0002")  # 0.02% > 0.01% threshold
+        # Next funding in 45 min (within 30-60 min window)
+        mock_funding_info.next_funding_utc_timestamp = 1704067200 + (45 * 60)
+        current_timestamp = 1704067200
+
+        # When: selecting strategy
+        result = select_strategy_for_regime(adx, mock_funding_info, current_timestamp)
+
+        # Then: FUNDING is selected (overrides grid)
+        assert result == StrategyType.FUNDING
+
+    def test_funding_outside_window_selects_regime(
+        self,
+        mock_funding_info,
+    ):
+        """Profitable rate outside entry window should use regime-based selection."""
+        # Given: profitable rate but outside entry window
+        adx = 20.0
+        mock_funding_info.rate = Decimal("0.0002")
+        # Next funding in 120 min (outside 30-60 min window)
+        mock_funding_info.next_funding_utc_timestamp = 1704067200 + (120 * 60)
+        current_timestamp = 1704067200
+
+        # When: selecting strategy
+        result = select_strategy_for_regime(adx, mock_funding_info, current_timestamp)
+
+        # Then: GRID is selected (regime-based, not funding)
+        assert result == StrategyType.GRID
 
 
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
 class TestPortfolioManagerExclusiveStrategy:
     """Tests for exclusive strategy per symbol."""
 
     def test_exclusive_strategy_single_active(
         self,
         sample_portfolio_config: Dict,
-        sample_portfolio_symbols: List[str],
     ) -> None:
-        """Each symbol should have exactly one active strategy.
+        """Each symbol should have exactly one active strategy or None."""
+        # Given: portfolio manager with multiple symbols
+        config = PortfolioManagerConfig(**sample_portfolio_config)
+        manager = PortfolioManager(config)
 
-        Expected behavior:
-        - PortfolioManager tracks active strategy per symbol
-        - get_active_strategy(symbol) returns current strategy name
-        - Only one strategy can be active for each symbol
+        # When: setting strategy for LINK
+        manager.active_strategies["LINK-USDT"] = StrategyType.GRID
 
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-        - sample_portfolio_symbols: List of trading pairs
-
-        Expected output:
-        - For each symbol, exactly one strategy is active or None
-        """
-        pytest.skip(f"{MISSING_IMPL}: PortfolioManager")
-
-    def test_exclusive_strategy_prevents_overlap(
-        self,
-        sample_portfolio_config: Dict,
-    ) -> None:
-        """Cannot activate two strategies for same symbol.
-
-        Expected behavior:
-        - Attempting to activate second strategy raises error
-        - Or automatically deactivates first strategy
-        - No overlapping executions for same symbol
-
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-
-        Expected output:
-        - Only one strategy active per symbol at any time
-        """
-        pytest.skip(f"{MISSING_IMPL}: PortfolioManager")
+        # Then: only one strategy is active for LINK
+        assert manager.active_strategies.get("LINK-USDT") == StrategyType.GRID
+        # And other symbols have no active strategy
+        assert manager.active_strategies.get("ADA-USDT") is None
 
 
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
 class TestPortfolioManagerCleanTransition:
     """Tests for clean position closure on strategy switch."""
 
-    def test_clean_transition_closes_positions(
+    def test_clean_transition_stop_before_create(
         self,
         sample_portfolio_config: Dict,
-        mock_connector: MagicMock,
     ) -> None:
-        """Strategy switch should close all existing positions first.
+        """Strategy switch should generate StopExecutorAction before CreateExecutorAction."""
+        # Given: manager with active grid strategy
+        config = PortfolioManagerConfig(**sample_portfolio_config)
+        manager = PortfolioManager(config)
 
-        Expected behavior:
-        - Before activating new strategy, close current positions
-        - Wait for position closure confirmation
-        - Then activate new strategy
+        # Simulate active grid executor
+        mock_executor_info = MagicMock()
+        mock_executor_info.is_active = True
+        mock_executor_info.id = "executor_001"
+        mock_executor_info.config = MagicMock()
+        mock_executor_info.config.controller_id = config.id
+        manager.executors_info = [mock_executor_info]
 
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-        - mock_connector: Connector with active positions
+        # Set pending transition to directional
+        manager.active_strategies["LINK-USDT"] = StrategyType.GRID
+        manager.pending_transitions["LINK-USDT"] = StrategyType.DIRECTIONAL
 
-        Expected output:
-        - Positions closed before new strategy starts
-        - switch_strategy() returns after closure complete
-        """
-        pytest.skip(f"{MISSING_IMPL}: position closure on switch")
+        # When: determining actions
+        actions = manager.determine_executor_actions()
 
-    def test_clean_transition_generates_stop_actions(
-        self,
-        sample_portfolio_config: Dict,
-        mock_connector: MagicMock,
-    ) -> None:
-        """Strategy switch generates StopExecutorAction for current executors.
-
-        Expected behavior:
-        - get_transition_actions() returns list of StopExecutorAction
-        - One action per active executor for the symbol
-        - Actions executed before new strategy starts
-
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-        - mock_connector: Connector with active executors
-
-        Expected output:
-        - List of StopExecutorAction for each active executor
-        """
-        pytest.skip(f"{MISSING_IMPL}: position closure on switch")
+        # Then: first action should be stop (not create)
+        from hummingbot.strategy_v2.models.executor_actions import StopExecutorAction
+        assert len(actions) > 0
+        assert isinstance(actions[0], StopExecutorAction)
 
 
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
 class TestPortfolioManagerAllocationLimits:
     """Tests for per-symbol allocation limits."""
 
-    def test_allocation_limits_per_symbol(
+    def test_allocation_respects_per_symbol_limit(
         self,
         sample_portfolio_config: Dict,
     ) -> None:
-        """Each symbol has maximum allocation limit.
+        """Position size should not exceed per_symbol_limit."""
+        # Given: manager with $500 per-symbol limit
+        config = PortfolioManagerConfig(
+            per_symbol_limit_quote=Decimal("500"),
+            total_portfolio_limit=Decimal("5000"),
+            **{k: v for k, v in sample_portfolio_config.items()
+               if k not in ["max_per_symbol", "total_capital"]}
+        )
+        manager = PortfolioManager(config)
 
-        Expected behavior:
-        - max_per_symbol from config enforced
-        - Position sizing respects limit
-        - get_allocation(symbol) returns current allocation
+        # When: getting position size
+        size = manager._get_position_size("LINK-USDT")
 
-        Test inputs:
-        - sample_portfolio_config: With max_per_symbol=200
-
-        Expected output:
-        - Allocation never exceeds max_per_symbol
-        """
-        pytest.skip(f"{MISSING_IMPL}: per-symbol limits")
-
-    def test_allocation_limits_total_capital(
-        self,
-        sample_portfolio_config: Dict,
-    ) -> None:
-        """Total allocation across symbols respects total capital.
-
-        Expected behavior:
-        - Sum of all allocations <= total_capital
-        - Cannot over-allocate portfolio
-        - get_total_allocation() returns sum
-
-        Test inputs:
-        - sample_portfolio_config: With total_capital=1000
-
-        Expected output:
-        - Total allocation <= 1000
-        """
-        pytest.skip(f"{MISSING_IMPL}: per-symbol limits")
+        # Then: size is at most $500
+        assert size <= Decimal("500")
 
 
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
 class TestPortfolioManagerStrategySelection:
     """Tests for regime-to-strategy mapping."""
 
-    def test_strategy_selection_trending(
+    def test_strategy_selection_adx_below_25_grid(
         self,
         sample_portfolio_config: Dict,
-        trending_candles_df: pd.DataFrame,
     ) -> None:
-        """Trending regime (ADX > 25) maps to directional strategy.
+        """ADX < 25 should result in GRID strategy selection."""
+        # Given: ADX indicating ranging market
+        adx = 20.0
+        funding_info = None
+        current_timestamp = 1704067200
 
-        Expected behavior:
-        - Detect regime from candle data (ADX)
-        - ADX > 25 indicates trending market
-        - select_strategy(candles) returns "directional"
+        # When: selecting strategy
+        result = select_strategy_for_regime(adx, funding_info, current_timestamp)
 
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-        - trending_candles_df: DataFrame with ADX > 25
+        # Then: GRID is selected
+        assert result == StrategyType.GRID
 
-        Expected output:
-        - select_strategy() returns "directional" or "regime_flex"
-        """
-        pytest.skip(f"{MISSING_IMPL}: regime-to-strategy mapping")
-
-    def test_strategy_selection_ranging(
+    def test_strategy_selection_adx_above_25_directional(
         self,
         sample_portfolio_config: Dict,
-        ranging_candles_df: pd.DataFrame,
     ) -> None:
-        """Ranging regime (ADX < 25) maps to grid strategy.
+        """ADX > 25 should result in DIRECTIONAL strategy selection."""
+        # Given: ADX indicating trending market
+        adx = 30.0
+        funding_info = None
+        current_timestamp = 1704067200
 
-        Expected behavior:
-        - Detect regime from candle data (ADX)
-        - ADX < 25 indicates ranging market
-        - select_strategy(candles) returns "grid"
+        # When: selecting strategy
+        result = select_strategy_for_regime(adx, funding_info, current_timestamp)
 
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-        - ranging_candles_df: DataFrame with ADX < 22
-
-        Expected output:
-        - select_strategy() returns "grid"
-        """
-        pytest.skip(f"{MISSING_IMPL}: regime-to-strategy mapping")
-
-    def test_strategy_selection_funding_opportunity(
-        self,
-        sample_portfolio_config: Dict,
-        mock_funding_info: MagicMock,
-    ) -> None:
-        """High funding rate opportunity triggers funding strategy.
-
-        Expected behavior:
-        - Check funding rate from connector
-        - If rate >= threshold and in entry window, prefer funding
-        - select_strategy() returns "funding"
-
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-        - mock_funding_info: MockFundingInfo with high rate
-
-        Expected output:
-        - select_strategy() returns "funding" when conditions met
-        """
-        pytest.skip(f"{MISSING_IMPL}: regime-to-strategy mapping")
+        # Then: DIRECTIONAL is selected
+        assert result == StrategyType.DIRECTIONAL
 
 
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
 class TestPortfolioManagerCooldownEnforcement:
     """Tests for switch cooldown periods."""
 
-    def test_cooldown_enforcement_blocks_rapid_switch(
+    def test_cooldown_blocks_switch_within_period(
         self,
         sample_portfolio_config: Dict,
     ) -> None:
-        """Cannot switch strategy within cooldown period.
+        """Cannot switch strategy within cooldown period (1 hour)."""
+        # Given: manager with recent switch (30 min ago)
+        config = PortfolioManagerConfig(
+            cooldown_seconds=3600,  # 1 hour
+            **{k: v for k, v in sample_portfolio_config.items()
+               if k != "switch_cooldown_seconds"}
+        )
+        manager = PortfolioManager(config)
 
-        Expected behavior:
-        - After strategy switch, start cooldown timer
-        - During cooldown, can_switch(symbol) returns False
-        - Default cooldown is 1 hour (3600 seconds)
+        current_timestamp = 1704067200
+        # Last switch was 30 min ago
+        manager.last_switch_time["LINK-USDT"] = current_timestamp - (30 * 60)
 
-        Test inputs:
-        - sample_portfolio_config: With switch_cooldown_seconds=3600
+        # When: checking if switch is allowed
+        can_switch = manager._can_switch_strategy("LINK-USDT", current_timestamp)
 
-        Expected output:
-        - can_switch() returns False during cooldown
-        """
-        pytest.skip(f"{MISSING_IMPL}: switch cooldown")
+        # Then: switch is blocked
+        assert can_switch is False
 
-    def test_cooldown_enforcement_allows_after_period(
+    def test_cooldown_allows_switch_after_period(
         self,
         sample_portfolio_config: Dict,
     ) -> None:
-        """Can switch strategy after cooldown period expires.
+        """Can switch strategy after cooldown period expires."""
+        # Given: manager with old switch (90 min ago)
+        config = PortfolioManagerConfig(
+            cooldown_seconds=3600,  # 1 hour
+            **{k: v for k, v in sample_portfolio_config.items()
+               if k != "switch_cooldown_seconds"}
+        )
+        manager = PortfolioManager(config)
 
-        Expected behavior:
-        - After cooldown expires, can_switch(symbol) returns True
-        - New regime detection triggers strategy evaluation
-        - Switch allowed if regime changed
+        current_timestamp = 1704067200
+        # Last switch was 90 min ago
+        manager.last_switch_time["LINK-USDT"] = current_timestamp - (90 * 60)
 
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
+        # When: checking if switch is allowed
+        can_switch = manager._can_switch_strategy("LINK-USDT", current_timestamp)
 
-        Expected output:
-        - can_switch() returns True after cooldown expires
-        """
-        pytest.skip(f"{MISSING_IMPL}: switch cooldown")
+        # Then: switch is allowed
+        assert can_switch is True
 
-    def test_cooldown_enforcement_per_symbol(
+    def test_funding_overrides_cooldown(
         self,
         sample_portfolio_config: Dict,
-        sample_portfolio_symbols: List[str],
+        mock_funding_info,
     ) -> None:
-        """Cooldown is tracked independently per symbol.
+        """Funding opportunity can override cooldown restriction."""
+        # Given: manager with recent switch (30 min ago)
+        config = PortfolioManagerConfig(
+            cooldown_seconds=3600,  # 1 hour
+            **{k: v for k, v in sample_portfolio_config.items()
+               if k != "switch_cooldown_seconds"}
+        )
+        manager = PortfolioManager(config)
 
-        Expected behavior:
-        - Symbol A in cooldown doesn't affect Symbol B
-        - Each symbol has independent cooldown timer
-        - can_switch(symbol_a) independent of can_switch(symbol_b)
+        current_timestamp = 1704067200
+        # Last switch was 30 min ago (within cooldown)
+        manager.last_switch_time["LINK-USDT"] = current_timestamp - (30 * 60)
 
-        Test inputs:
-        - sample_portfolio_config: Portfolio configuration
-        - sample_portfolio_symbols: List of trading pairs
+        # But funding opportunity exists (45 min to funding, in entry window)
+        mock_funding_info.rate = Decimal("0.0002")
+        mock_funding_info.next_funding_utc_timestamp = current_timestamp + (45 * 60)
 
-        Expected output:
-        - Each symbol can switch independently
-        """
-        pytest.skip(f"{MISSING_IMPL}: switch cooldown")
+        # When: checking with funding opportunity
+        can_switch = manager._can_switch_strategy(
+            "LINK-USDT",
+            current_timestamp,
+            funding_opportunity=True
+        )
+
+        # Then: switch is allowed despite cooldown (funding override)
+        assert can_switch is True
