@@ -63,12 +63,13 @@ class PortfolioManagerRunnerConfig(StrategyV2ConfigBase):
     )
 
     # Connector configuration
+    # Using TESTNET for paper trading (no API keys needed)
     connector_name: str = Field(
-        default="binance_perpetual",
+        default="binance_perpetual_testnet",
         description="Primary connector for perpetual trading"
     )
     spot_connector: Optional[str] = Field(
-        default="binance",
+        default=None,  # Testnet doesn't have spot, disable for now
         description="Spot connector for funding rate arbitrage"
     )
 
@@ -151,16 +152,9 @@ class PortfolioManagerRunner(StrategyV2Base):
     """
 
     # Default markets - used when running without a config file
-    # These match the default symbols in PortfolioManagerRunnerConfig
+    # Using TESTNET connectors for paper trading (no API keys needed)
     markets = {
-        "binance_perpetual": {
-            "LINK-USDT",
-            "ADA-USDT",
-            "DOT-USDT",
-            "XRP-USDT",
-            "DOGE-USDT",
-        },
-        "binance": {
+        "binance_perpetual_testnet": {
             "LINK-USDT",
             "ADA-USDT",
             "DOT-USDT",
