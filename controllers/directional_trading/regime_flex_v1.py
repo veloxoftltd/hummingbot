@@ -527,4 +527,11 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
             lines.append(f"Take Profit: {float(take_profit) * 100:.2f}%")
             lines.append(f"Position Size: {self.processed_data.get('adjusted_position_multiplier', 0) * 100:.1f}%")
 
+        # Add order execution info (EXEC-01)
+        lines.append("")
+        lines.append(f"Entry Order Type: {self.config.entry_order_type}")
+        lines.append(f"Entry Timeout: {self.config.entry_timeout_seconds}s")
+        lines.append(f"Stop Loss Type: {self.config.stop_loss_order_type}")
+        lines.append(f"Take Profit Type: {self.config.take_profit_order_type}")
+
         return "\n".join(lines)
