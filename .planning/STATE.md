@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Comprehensive Backtesting
-status: completed
-stopped_at: Phase 7 context gathered
-last_updated: "2026-03-13T18:54:19.381Z"
-last_activity: 2026-03-13 - Completed plan 06-04 (Strategy Comparison)
+status: in_progress
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-03-13T19:22:00.000Z"
+last_activity: 2026-03-13 - Completed plan 07-01 (Walk-Forward Optimizer)
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 100
+  total_plans: 8
+  completed_plans: 5
+  percent: 63
 ---
 
 # Project State
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 ## Current Position
 
 Milestone: v1.1 Comprehensive Backtesting
-Phase: 6 of 9 (Core Comparison) - COMPLETE
-Plan: 4 of 4 in current phase
-Status: Phase Complete
-Last activity: 2026-03-13 - Completed plan 06-04 (Strategy Comparison)
+Phase: 7 of 9 (Walk-Forward Optimization)
+Plan: 1 of 4 in current phase
+Status: In Progress
+Last activity: 2026-03-13 - Completed plan 07-01 (Walk-Forward Optimizer)
 
-Progress: [==============================] 100% (Phase 6 complete)
+Progress: [==================------------] 63% (5 of 8 plans complete)
 
 ## Performance Metrics
 
@@ -49,6 +49,7 @@ Progress: [==============================] 100% (Phase 6 complete)
 | 6 (06-02) | 1 | 6 min | 6 min |
 | 6 (06-03) | 1 | 4 min | 4 min |
 | 6 (06-04) | 1 | 8 min | 8 min |
+| 7 (07-01) | 1 | 8 min | 8 min |
 
 *Updated after each plan completion*
 
@@ -72,6 +73,10 @@ Recent decisions affecting current work:
 - 06-04: NormalizedBacktestResult dataclass with 14 fields for cross-strategy comparison
 - 06-04: StrategyComparator ensures identical time range for fair comparison
 - 06-04: Standalone HTML reports with inline CSS (no external dependencies)
+- 07-01: Optuna ask/tell interface for async validation compatibility
+- 07-01: WFE = OOS_PF / IS_PF (higher = better generalization)
+- 07-01: TPE sampler with n_startup_trials=10, multivariate=True, seed=42
+- 07-01: Study name format: {controller_name}_{regime}
 
 ### Pending Todos
 
@@ -83,9 +88,9 @@ None active.
 
 ## Session Continuity
 
-Last session: 2026-03-13T18:54:19.378Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-walk-forward-optimization/07-CONTEXT.md
+Last session: 2026-03-13T19:22:00.000Z
+Stopped at: Completed 07-01-PLAN.md
+Resume file: .planning/phases/07-walk-forward-optimization/07-02-PLAN.md
 
 ---
-*Phase 6 complete. Run `/gsd:phase-context 07` to start Phase 7 (Optimization)*
+*Phase 7 in progress. Run `/gsd:execute-phase 07 02` for Plan 02 (ADX Regime Filtering)*

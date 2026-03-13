@@ -61,7 +61,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 07-01-PLAN.md - Walk-forward optimizer core with Optuna TPE (WFO-01, WFO-02, WFO-03)
+- [x] 07-01-PLAN.md - Walk-forward optimizer core with Optuna TPE (WFO-01, WFO-02, WFO-03)
 - [ ] 07-02-PLAN.md - IS vs OOS visualization and HTML reports (WFO-04)
 - [ ] 07-03-PLAN.md - User-facing optimization script (WFO-01)
 
@@ -100,7 +100,7 @@ Plans:
 | 4. Live Deployment | v1.0 | 7/7 | Complete | 2026-03-12 |
 | 5. Strategy Diversification | v1.0 | 5/5 | Complete | 2026-03-12 |
 | 6. Core Comparison | v1.1 | 4/4 | Complete | 2026-03-13 |
-| 7. Walk-Forward Optimization | v1.1 | 0/3 | Planned | - |
+| 7. Walk-Forward Optimization | v1.1 | 1/3 | In Progress | - |
 | 8. Stress Testing | v1.1 | 0/TBD | Not started | - |
 | 9. Comprehensive Reporting | v1.1 | 0/TBD | Not started | - |
 

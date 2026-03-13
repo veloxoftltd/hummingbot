@@ -17,9 +17,9 @@ Requirements for comprehensive backtesting milestone. Each maps to roadmap phase
 
 ### Walk-Forward Optimization
 
-- [ ] **WFO-01**: User can run parameter search with walk-forward validation
-- [ ] **WFO-02**: System enforces WFE > 50% threshold for parameter acceptance
-- [ ] **WFO-03**: System requires minimum 100 trades per validation window
+- [x] **WFO-01**: User can run parameter search with walk-forward validation
+- [x] **WFO-02**: System enforces WFE > 50% threshold for parameter acceptance
+- [x] **WFO-03**: System requires minimum 100 trades per validation window
 - [ ] **WFO-04**: User can see IS vs OOS performance comparison
 
 ### Stress Testing
@@ -65,9 +65,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMP-03 | Phase 6 | Complete |
 | COMP-04 | Phase 6 | Complete |
 | COMP-05 | Phase 6 | Complete |
-| WFO-01 | Phase 7 | Pending |
-| WFO-02 | Phase 7 | Pending |
-| WFO-03 | Phase 7 | Pending |
+| WFO-01 | Phase 7 | Complete |
+| WFO-02 | Phase 7 | Complete |
+| WFO-03 | Phase 7 | Complete |
 | WFO-04 | Phase 7 | Pending |
 | STRESS-01 | Phase 8 | Pending |
 | STRESS-02 | Phase 8 | Pending |
