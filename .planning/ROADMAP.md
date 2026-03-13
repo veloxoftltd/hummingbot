@@ -44,7 +44,7 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details.
 **Plans**: 4 plans
 
 Plans:
-- [ ] 06-01-PLAN.md - Parquet data caching layer (COMP-05)
+- [x] 06-01-PLAN.md - Parquet data caching layer (COMP-05)
 - [ ] 06-02-PLAN.md - Grid executor simulator for backtesting (COMP-01)
 - [ ] 06-03-PLAN.md - Equity curve visualization with regime bands (COMP-02, COMP-04)
 - [ ] 06-04-PLAN.md - Strategy comparison framework and HTML reports (COMP-01, COMP-03)
@@ -94,7 +94,7 @@ Plans:
 | 3. Validation Framework | v1.0 | 4/4 | Complete | 2026-03-11 |
 | 4. Live Deployment | v1.0 | 7/7 | Complete | 2026-03-12 |
 | 5. Strategy Diversification | v1.0 | 5/5 | Complete | 2026-03-12 |
-| 6. Core Comparison | v1.1 | 0/4 | Planned | - |
+| 6. Core Comparison | v1.1 | 1/4 | In Progress | - |
 | 7. Walk-Forward Optimization | v1.1 | 0/TBD | Not started | - |
 | 8. Stress Testing | v1.1 | 0/TBD | Not started | - |
 | 9. Comprehensive Reporting | v1.1 | 0/TBD | Not started | - |

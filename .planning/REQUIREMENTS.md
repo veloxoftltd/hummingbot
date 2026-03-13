@@ -13,7 +13,7 @@ Requirements for comprehensive backtesting milestone. Each maps to roadmap phase
 - [ ] **COMP-02**: User can view equity curve visualization for each strategy
 - [ ] **COMP-03**: User can compare strategies side-by-side on same historical data
 - [ ] **COMP-04**: User can see regime labels (trending/ranging) on performance charts
-- [ ] **COMP-05**: Historical data cached in Parquet format for fast re-runs
+- [x] **COMP-05**: Historical data cached in Parquet format for fast re-runs
 
 ### Walk-Forward Optimization
 
@@ -64,7 +64,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMP-02 | Phase 6 | Pending |
 | COMP-03 | Phase 6 | Pending |
 | COMP-04 | Phase 6 | Pending |
-| COMP-05 | Phase 6 | Pending |
+| COMP-05 | Phase 6 | Complete |
 | WFO-01 | Phase 7 | Pending |
 | WFO-02 | Phase 7 | Pending |
 | WFO-03 | Phase 7 | Pending |
