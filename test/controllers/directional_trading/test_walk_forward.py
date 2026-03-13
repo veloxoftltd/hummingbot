@@ -8,11 +8,11 @@ to prevent overfitting. Per user decisions:
 - 15% max degradation tolerance
 - Profitability floor: PF > 1.0 required
 """
-import pytest
 from dataclasses import fields
-from typing import List
-from unittest.mock import MagicMock, AsyncMock
+from unittest.mock import MagicMock
+
 import pandas as pd
+import pytest
 
 
 class TestWindowResultDataclass:
@@ -33,6 +33,7 @@ class TestWindowResultDataclass:
             "out_of_sample_pf",
             "degradation_pct",
             "passed",
+            "trade_count",  # Added for WFO-03
         }
         assert expected_fields == field_names
 
@@ -76,10 +77,7 @@ class TestWalkForwardResultDataclass:
 
     def test_walk_forward_result_instantiation(self):
         """WalkForwardResult can be instantiated with valid data."""
-        from controllers.directional_trading.validation import (
-            WindowResult,
-            WalkForwardResult,
-        )
+        from controllers.directional_trading.validation import WalkForwardResult, WindowResult
 
         window = WindowResult(
             window_num=0,
@@ -393,10 +391,7 @@ class TestWalkForwardResultAggregation:
 
     def test_calculates_median_in_sample_pf(self):
         """Given multiple windows, computes median of in-sample PFs."""
-        from controllers.directional_trading.validation import (
-            WindowResult,
-            WalkForwardResult,
-        )
+        from controllers.directional_trading.validation import WalkForwardResult, WindowResult
 
         windows = [
             WindowResult(
@@ -420,10 +415,7 @@ class TestWalkForwardResultAggregation:
 
     def test_calculates_pass_rate(self):
         """Given 3 of 5 windows pass, pass_rate = 60%."""
-        from controllers.directional_trading.validation import (
-            WindowResult,
-            WalkForwardResult,
-        )
+        from controllers.directional_trading.validation import WalkForwardResult, WindowResult
 
         windows = [
             WindowResult(
@@ -448,10 +440,7 @@ class TestWalkForwardResultAggregation:
 
     def test_overall_pass_requires_all_windows_pass(self):
         """Given multiple windows, overall passes only if ALL windows pass."""
-        from controllers.directional_trading.validation import (
-            WindowResult,
-            WalkForwardResult,
-        )
+        from controllers.directional_trading.validation import WalkForwardResult, WindowResult
 
         # 4 pass, 1 fail
         windows = [
@@ -514,6 +503,7 @@ class TestWalkForwardValidatorIntegration:
         # Mock the engine
         mock_engine = MagicMock()
         # Return IS=1.5, OOS=1.35 (10% degradation, passes)
+
         async def mock_run(*args, **kwargs):
             start = kwargs.get("start", args[1] if len(args) > 1 else 0)
             # Vary results slightly between IS and OOS
