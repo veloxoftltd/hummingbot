@@ -31,6 +31,7 @@ class WindowResult:
     out_of_sample_pf: float
     degradation_pct: float
     passed: bool
+    trade_count: int = 0  # Number of trades in OOS period (WFO-03)
 
 
 @dataclass
@@ -140,6 +141,8 @@ class WalkForwardValidator:
                 trade_cost=self.trade_cost,
             )
             oos_pf = oos_result["results"].get("profit_factor", 0.0)
+            # Extract trade count from OOS result for WFO-03 filtering
+            oos_trade_count = oos_result["results"].get("total_positions", 0)
 
             # Calculate degradation
             degradation_pct = self._calculate_degradation(is_pf, oos_pf)
@@ -158,6 +161,7 @@ class WalkForwardValidator:
                     out_of_sample_pf=oos_pf,
                     degradation_pct=degradation_pct,
                     passed=passed,
+                    trade_count=oos_trade_count,
                 )
             )
 
