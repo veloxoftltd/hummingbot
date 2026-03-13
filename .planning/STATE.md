@@ -63,6 +63,8 @@ Recent decisions affecting current work:
 - 06-01: Cache path structure data/backtests/{connector}/{pair}/{interval}.parquet
 - 06-01: Snappy compression for balance of speed and size reduction
 - 06-01: Used pyarrow pq.read_table/write_table for explicit compression control
+- 06-02: Grid fill logic BUY on low <= level, SELL on high >= level
+- 06-02: Breakout triggers STOP_LOSS for stress testing compatibility
 
 ### Pending Todos
 
@@ -74,9 +76,9 @@ None active.
 
 ## Session Continuity
 
-Last session: 2026-03-13T07:32:00Z
-Stopped at: Completed 06-01-PLAN.md
-Resume file: .planning/phases/06-core-comparison/06-01-SUMMARY.md
+Last session: 2026-03-13T07:32:19Z
+Stopped at: Completed 06-02-PLAN.md
+Resume file: .planning/phases/06-core-comparison/06-02-SUMMARY.md
 
 ---
-*Run `/gsd:execute-phase 06-02` to continue Phase 6*
+*Run `/gsd:execute-phase 06-03` to continue Phase 6*
