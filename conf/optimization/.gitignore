@@ -1,0 +1,5 @@
+# Track only example files
+*
+!.gitignore
+!example_*.yml
+!example_*.json

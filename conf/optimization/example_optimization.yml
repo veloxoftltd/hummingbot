@@ -1,0 +1,35 @@
+# Walk-Forward Optimization Configuration
+# Run with: start --script optimize_strategies.py
+
+# Strategy controller to optimize
+controller_type: "directional_trading"
+controller_name: "regime_flex_v1"
+
+# Trading configuration
+connector: "binance_perpetual"
+trading_pair: "ETH-USDT"
+
+# Optimization settings
+n_trials: 100  # Trials per strategy+regime
+total_days: 90  # Historical data window
+regimes:
+  - trending  # ADX >= 25
+  - ranging   # ADX < 25
+
+# Parameter search ranges: {param_name: [min, max, step]}
+param_ranges:
+  rsi_pullback_threshold: [35.0, 55.0, 2.5]
+  adx_trend_threshold: [20.0, 30.0, 2.0]
+  stop_loss: [0.01, 0.03, 0.005]  # Will be converted to Decimal
+  take_profit: [0.02, 0.06, 0.01]  # Will be converted to Decimal
+  mtf_full_multiplier: [0.7, 1.3, 0.1]
+
+# Validation thresholds (per REQUIREMENTS.md)
+wfe_threshold: 0.5      # WFE > 50% required
+min_trades_per_window: 100
+min_valid_windows: 3
+
+# Output paths
+storage_path: "data/optimization/studies.db"
+report_dir: "data/optimization"
+config_output_dir: "optimized_configs"
