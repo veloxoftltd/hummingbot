@@ -1,19 +1,13 @@
 """
 Validation package for strategy robustness testing.
 
-Provides walk-forward validation and parameter sensitivity analysis
-to ensure strategies are not overfit to historical data.
+Provides walk-forward validation, parameter sensitivity analysis,
+and parameter optimization to ensure strategies are not overfit to historical data.
 """
-from .walk_forward import (
-    WalkForwardValidator,
-    WindowResult,
-    WalkForwardResult,
-)
-from .sensitivity import (
-    ParameterSensitivityAnalyzer,
-    SensitivityResult,
-)
+from .optimizer import OptimizationResult, TrialResult, WalkForwardOptimizer
 from .report import ValidationReportGenerator
+from .sensitivity import ParameterSensitivityAnalyzer, SensitivityResult
+from .walk_forward import WalkForwardResult, WalkForwardValidator, WindowResult
 
 __all__ = [
     "WalkForwardValidator",
@@ -21,5 +15,8 @@ __all__ = [
     "WalkForwardResult",
     "ParameterSensitivityAnalyzer",
     "SensitivityResult",
+    "WalkForwardOptimizer",
+    "OptimizationResult",
+    "TrialResult",
     "ValidationReportGenerator",
 ]
