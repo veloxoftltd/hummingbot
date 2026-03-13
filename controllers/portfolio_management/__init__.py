@@ -77,3 +77,12 @@ try:
     ])
 except ImportError:
     pass
+
+# Optimization report - pure Python, always available
+try:
+    from controllers.portfolio_management.optimization_report import generate_optimization_report  # noqa: F401
+    __all__.extend([
+        "generate_optimization_report",
+    ])
+except ImportError:
+    pass
