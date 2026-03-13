@@ -24,7 +24,7 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details.
 
 **Milestone Goal:** Build a complete backtesting pipeline that validates strategies, compares performance, optimizes parameters, and stress tests the portfolio before live deployment.
 
-- [ ] **Phase 6: Core Comparison** - Foundation for running and comparing backtests across all v1.0 strategies
+- [x] **Phase 6: Core Comparison** - Foundation for running and comparing backtests across all v1.0 strategies (completed 2026-03-13)
 - [ ] **Phase 7: Walk-Forward Optimization** - Parameter search with proper validation and overfitting prevention
 - [ ] **Phase 8: Stress Testing** - Crash scenarios, volatility simulation, and Monte Carlo validation
 - [ ] **Phase 9: Comprehensive Reporting** - HTML tear sheets, performance metrics, and regime-aware analysis
@@ -47,7 +47,7 @@ Plans:
 - [x] 06-01-PLAN.md - Parquet data caching layer (COMP-05)
 - [x] 06-02-PLAN.md - Grid executor simulator for backtesting (COMP-01)
 - [x] 06-03-PLAN.md - Equity curve visualization with regime bands (COMP-02, COMP-04)
-- [ ] 06-04-PLAN.md - Strategy comparison framework and HTML reports (COMP-01, COMP-03)
+- [x] 06-04-PLAN.md - Strategy comparison framework and HTML reports (COMP-01, COMP-03)
 
 ### Phase 7: Walk-Forward Optimization
 **Goal**: Users can optimize strategy parameters with proper walk-forward validation that prevents overfitting
@@ -94,7 +94,7 @@ Plans:
 | 3. Validation Framework | v1.0 | 4/4 | Complete | 2026-03-11 |
 | 4. Live Deployment | v1.0 | 7/7 | Complete | 2026-03-12 |
 | 5. Strategy Diversification | v1.0 | 5/5 | Complete | 2026-03-12 |
-| 6. Core Comparison | v1.1 | 3/4 | In Progress | - |
+| 6. Core Comparison | v1.1 | 4/4 | Complete | 2026-03-13 |
 | 7. Walk-Forward Optimization | v1.1 | 0/TBD | Not started | - |
 | 8. Stress Testing | v1.1 | 0/TBD | Not started | - |
 | 9. Comprehensive Reporting | v1.1 | 0/TBD | Not started | - |
