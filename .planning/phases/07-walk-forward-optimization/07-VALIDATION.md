@@ -18,17 +18,17 @@ created: 2026-03-13
 | Property | Value |
 |----------|-------|
 | **Framework** | pytest 7.x + pytest-asyncio |
-| **Config file** | `test/hummingbot/strategy_v2/backtesting/test_walk_forward_optimizer.py` |
-| **Quick run command** | `pytest test/hummingbot/strategy_v2/backtesting/test_walk_forward_optimizer.py -v` |
-| **Full suite command** | `pytest test/hummingbot/strategy_v2/backtesting/ -v --tb=short` |
+| **Test files** | `test/controllers/directional_trading/test_optimizer.py`, `test/controllers/portfolio_management/test_optimization_report.py`, `test/scripts/test_optimize_strategies.py` |
+| **Quick run command** | `pytest test/controllers/directional_trading/test_optimizer.py test/controllers/portfolio_management/test_optimization_report.py test/scripts/test_optimize_strategies.py -v` |
+| **Full suite command** | `pytest test/controllers/ test/scripts/test_optimize_strategies.py -v --tb=short` |
 | **Estimated runtime** | ~15 seconds |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `pytest test/hummingbot/strategy_v2/backtesting/test_walk_forward_optimizer.py -v`
-- **After every plan wave:** Run `pytest test/hummingbot/strategy_v2/backtesting/ -v --tb=short`
+- **After every task commit:** Run relevant test file for the plan being executed
+- **After every plan wave:** Run `pytest test/controllers/ test/scripts/test_optimize_strategies.py -v --tb=short`
 - **Before `/gsd:verify-work`:** Full suite must be green
 - **Max feedback latency:** 15 seconds
 
@@ -38,10 +38,14 @@ created: 2026-03-13
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 07-01-01 | 01 | 1 | WFO-01 | unit | `pytest test/..._optimizer.py::test_data_split_70_15_15 -v` | ❌ W0 | ⬜ pending |
-| 07-01-02 | 01 | 1 | WFO-02 | unit | `pytest test/..._optimizer.py::test_wfe_rejection_below_50 -v` | ❌ W0 | ⬜ pending |
-| 07-02-01 | 02 | 2 | WFO-03 | unit | `pytest test/..._optimizer.py::test_min_trade_count_validation -v` | ❌ W0 | ⬜ pending |
-| 07-02-02 | 02 | 2 | WFO-04 | integration | `pytest test/..._optimizer.py::test_is_oos_comparison_report -v` | ❌ W0 | ⬜ pending |
+| 07-01-01 | 01 | 1 | WFO-01, WFO-02 | unit | `pytest test/controllers/directional_trading/test_optimizer.py -v` | ❌ W0 | ⬜ pending |
+| 07-01-02 | 01 | 1 | WFO-03 | unit | `pytest test/controllers/directional_trading/test_optimizer.py::test_min_trade_count -v` | ❌ W0 | ⬜ pending |
+| 07-01-03 | 01 | 1 | WFO-01, WFO-02, WFO-03 | integration | `pytest test/controllers/directional_trading/test_optimizer.py -v` | ❌ W0 | ⬜ pending |
+| 07-02-01 | 02 | 2 | WFO-04 | unit | `pytest test/controllers/portfolio_management/test_optimization_report.py -v` | ❌ W0 | ⬜ pending |
+| 07-02-02 | 02 | 2 | WFO-04 | integration | `pytest test/controllers/portfolio_management/test_optimization_report.py -v` | ❌ W0 | ⬜ pending |
+| 07-03-01 | 03 | 2 | WFO-01 | unit | `pytest test/scripts/test_optimize_strategies.py -v` | ❌ W0 | ⬜ pending |
+| 07-03-02 | 03 | 2 | WFO-01 | integration | `pytest test/scripts/test_optimize_strategies.py -v` | ❌ W0 | ⬜ pending |
+| 07-03-03 | 03 | 2 | WFO-01 | unit | `pytest test/scripts/test_optimize_strategies.py -v` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -49,7 +53,9 @@ created: 2026-03-13
 
 ## Wave 0 Requirements
 
-- [ ] `test/hummingbot/strategy_v2/backtesting/test_walk_forward_optimizer.py` — stubs for WFO-01, WFO-02, WFO-03, WFO-04
+- [ ] `test/controllers/directional_trading/test_optimizer.py` — stubs for WFO-01, WFO-02, WFO-03
+- [ ] `test/controllers/portfolio_management/test_optimization_report.py` — stubs for WFO-04
+- [ ] `test/scripts/test_optimize_strategies.py` — stubs for WFO-01 script integration
 - [ ] Shared fixtures for mock backtest results with trade counts and profit factors
 
 *If none: "Existing infrastructure covers all phase requirements."*
