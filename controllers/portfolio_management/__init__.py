@@ -8,7 +8,7 @@ __all__ = []
 
 # Strategy selector - pure Python, always available
 try:
-    from controllers.portfolio_management.strategy_selector import (
+    from controllers.portfolio_management.strategy_selector import (  # noqa: F401
         StrategyType,
         select_strategy_for_regime,
     )
@@ -18,7 +18,7 @@ except ImportError:
 
 # Portfolio manager - pure Python, always available
 try:
-    from controllers.portfolio_management.portfolio_manager import (
+    from controllers.portfolio_management.portfolio_manager import (  # noqa: F401
         PortfolioManager,
         PortfolioManagerConfig,
     )
@@ -28,9 +28,9 @@ except ImportError:
 
 # Grid trading - requires Cython
 try:
-    from controllers.portfolio_management.grid_trading_v1 import (
-        GridTradingV1Controller,
+    from controllers.portfolio_management.grid_trading_v1 import (  # noqa: F401
         GridTradingV1Config,
+        GridTradingV1Controller,
     )
     __all__.extend(["GridTradingV1Controller", "GridTradingV1Config"])
 except ImportError:
@@ -38,9 +38,9 @@ except ImportError:
 
 # Funding rate - pure pydantic
 try:
-    from controllers.portfolio_management.funding_rate_v1 import (
-        FundingRateV1Controller,
+    from controllers.portfolio_management.funding_rate_v1 import (  # noqa: F401
         FundingRateV1Config,
+        FundingRateV1Controller,
     )
     __all__.extend(["FundingRateV1Controller", "FundingRateV1Config"])
 except ImportError:
@@ -48,17 +48,32 @@ except ImportError:
 
 # Portfolio backtest - pure Python, always available
 try:
-    from controllers.portfolio_management.portfolio_backtest import (
-        PortfolioBacktester,
+    from controllers.portfolio_management.portfolio_backtest import (  # noqa: F401
         PortfolioBacktestConfig,
-        calculate_sharpe_ratio,
+        PortfolioBacktester,
         analyze_regime_distribution,
+        calculate_sharpe_ratio,
     )
     __all__.extend([
         "PortfolioBacktester",
         "PortfolioBacktestConfig",
         "calculate_sharpe_ratio",
         "analyze_regime_distribution",
+    ])
+except ImportError:
+    pass
+
+# Comparison report - pure Python, always available
+try:
+    from controllers.portfolio_management.comparison_report import (  # noqa: F401
+        NormalizedBacktestResult,
+        StrategyComparator,
+        generate_comparison_report,
+    )
+    __all__.extend([
+        "NormalizedBacktestResult",
+        "StrategyComparator",
+        "generate_comparison_report",
     ])
 except ImportError:
     pass

@@ -96,13 +96,14 @@ class TestStrategyComparator:
             "processed_data": {}
         }
 
-        with patch(
-            "controllers.portfolio_management.comparison_report.BacktestingEngineBase"
-        ) as MockEngine:
-            mock_engine = AsyncMock()
-            mock_engine.run_backtesting = AsyncMock(return_value=mock_result)
-            MockEngine.return_value = mock_engine
+        # Mock the engine at the actual module path
+        mock_engine = MagicMock()
+        mock_engine.run_backtesting = AsyncMock(return_value=mock_result)
 
+        with patch(
+            "hummingbot.strategy_v2.backtesting.backtesting_engine_base.BacktestingEngineBase",
+            return_value=mock_engine
+        ):
             comparator = StrategyComparator(
                 start=1704067200000,
                 end=1704153600000
@@ -141,13 +142,13 @@ class TestStrategyComparator:
         start_ts = 1704067200000
         end_ts = 1704153600000
 
-        with patch(
-            "controllers.portfolio_management.comparison_report.BacktestingEngineBase"
-        ) as MockEngine:
-            mock_engine = AsyncMock()
-            mock_engine.run_backtesting = AsyncMock(return_value=mock_result)
-            MockEngine.return_value = mock_engine
+        mock_engine = MagicMock()
+        mock_engine.run_backtesting = AsyncMock(return_value=mock_result)
 
+        with patch(
+            "hummingbot.strategy_v2.backtesting.backtesting_engine_base.BacktestingEngineBase",
+            return_value=mock_engine
+        ):
             comparator = StrategyComparator(start=start_ts, end=end_ts)
             await comparator.compare([mock_config, mock_config])
 
@@ -187,13 +188,13 @@ class TestStrategyComparator:
             }
         }
 
-        with patch(
-            "controllers.portfolio_management.comparison_report.BacktestingEngineBase"
-        ) as MockEngine:
-            mock_engine = AsyncMock()
-            mock_engine.run_backtesting = AsyncMock(return_value=mock_result)
-            MockEngine.return_value = mock_engine
+        mock_engine = MagicMock()
+        mock_engine.run_backtesting = AsyncMock(return_value=mock_result)
 
+        with patch(
+            "hummingbot.strategy_v2.backtesting.backtesting_engine_base.BacktestingEngineBase",
+            return_value=mock_engine
+        ):
             comparator = StrategyComparator(
                 start=1704067200000,
                 end=1704153600000
