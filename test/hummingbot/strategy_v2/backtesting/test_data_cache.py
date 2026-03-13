@@ -27,8 +27,10 @@ class TestGetCachePath:
         """get_cache_path replaces / with - in trading pair."""
         result = get_cache_path("binance", "ETH/USDT", "5m")
 
-        assert "/" not in str(result)
+        # Check that the trading pair portion is sanitized (/ replaced with -)
+        # The path itself will contain / as path separators
         assert "ETH-USDT" in str(result)
+        assert "ETH/USDT" not in str(result)  # Original pair should not appear
         assert result == Path("data/backtests/binance/ETH-USDT/5m.parquet")
 
 
