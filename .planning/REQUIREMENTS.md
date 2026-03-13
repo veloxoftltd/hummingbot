@@ -60,30 +60,30 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| COMP-01 | TBD | Pending |
-| COMP-02 | TBD | Pending |
-| COMP-03 | TBD | Pending |
-| COMP-04 | TBD | Pending |
-| COMP-05 | TBD | Pending |
-| WFO-01 | TBD | Pending |
-| WFO-02 | TBD | Pending |
-| WFO-03 | TBD | Pending |
-| WFO-04 | TBD | Pending |
-| STRESS-01 | TBD | Pending |
-| STRESS-02 | TBD | Pending |
-| STRESS-03 | TBD | Pending |
-| STRESS-04 | TBD | Pending |
-| STRESS-05 | TBD | Pending |
-| REPORT-01 | TBD | Pending |
-| REPORT-02 | TBD | Pending |
-| REPORT-03 | TBD | Pending |
-| REPORT-04 | TBD | Pending |
+| COMP-01 | Phase 6 | Pending |
+| COMP-02 | Phase 6 | Pending |
+| COMP-03 | Phase 6 | Pending |
+| COMP-04 | Phase 6 | Pending |
+| COMP-05 | Phase 6 | Pending |
+| WFO-01 | Phase 7 | Pending |
+| WFO-02 | Phase 7 | Pending |
+| WFO-03 | Phase 7 | Pending |
+| WFO-04 | Phase 7 | Pending |
+| STRESS-01 | Phase 8 | Pending |
+| STRESS-02 | Phase 8 | Pending |
+| STRESS-03 | Phase 8 | Pending |
+| STRESS-04 | Phase 8 | Pending |
+| STRESS-05 | Phase 8 | Pending |
+| REPORT-01 | Phase 9 | Pending |
+| REPORT-02 | Phase 9 | Pending |
+| REPORT-03 | Phase 9 | Pending |
+| REPORT-04 | Phase 9 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 18 total
-- Mapped to phases: 0
-- Unmapped: 18
+- Mapped to phases: 18
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-12*
-*Last updated: 2026-03-12 after initial definition*
+*Last updated: 2026-03-13 after roadmap creation*
