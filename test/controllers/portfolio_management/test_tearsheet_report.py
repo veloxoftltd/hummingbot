@@ -358,27 +358,105 @@ class TestCalculateRegimeMetrics:
         assert result["ranging"]["win_rate"] == 0.0
 
 
-@pytest.mark.skip(reason="Plan 09-03: stubs - implementation pending")
 class TestBuildRegimeEquityChart:
     """Tests for build_regime_equity_chart() - Plan 09-03 Task 2"""
 
     def test_creates_side_by_side_equity_curves(self):
         """build_regime_equity_chart() creates side-by-side equity curves"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import build_regime_equity_chart
+
+        # Create trades with mixed regimes
+        trades = pd.DataFrame({
+            "timestamp": [
+                1704067200000,  # ADX 30 (trending)
+                1704153600000,  # ADX 20 (ranging)
+                1704240000000,  # ADX 35 (trending)
+                1704326400000,  # ADX 15 (ranging)
+            ],
+            "pnl": [100.0, 50.0, 150.0, -30.0],
+        })
+
+        features = pd.DataFrame({
+            "timestamp": [
+                1704067200000,
+                1704153600000,
+                1704240000000,
+                1704326400000,
+            ],
+            "ADX_14": [30.0, 20.0, 35.0, 15.0],
+        })
+
+        html = build_regime_equity_chart(trades, features, adx_threshold=25.0)
+
+        # Should return HTML string
+        assert isinstance(html, str)
+        # Should contain Plotly chart div
+        assert "<div id=" in html
+        # Should contain script for Plotly rendering
+        assert "Plotly.newPlot" in html
+        # Should reference both regimes
+        assert "Trending" in html or "trending" in html.lower()
+        assert "Ranging" in html or "ranging" in html.lower()
 
     def test_chart_uses_plotly_format(self):
         """Charts use correct Plotly format for embedding"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import build_regime_equity_chart
+
+        trades = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000],
+            "pnl": [100.0, 50.0],
+        })
+
+        features = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000],
+            "ADX_14": [30.0, 35.0],
+        })
+
+        html = build_regime_equity_chart(trades, features, adx_threshold=25.0)
+
+        # Should be valid HTML embeddable content
+        assert "div" in html
+        assert "script" in html
+        # Should contain Plotly JavaScript call
+        assert "Plotly" in html
 
 
-@pytest.mark.skip(reason="Plan 09-03: stubs - implementation pending")
 class TestBuildAdxHistogram:
     """Tests for build_adx_histogram() - Plan 09-03 Task 2"""
 
     def test_creates_histogram_with_bins(self):
         """build_adx_histogram() creates histogram with bins"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import build_adx_histogram
+
+        features = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000, 1704326400000],
+            "ADX_14": [15.0, 20.0, 30.0, 40.0],
+        })
+
+        html = build_adx_histogram(features, adx_threshold=25.0)
+
+        # Should return HTML string
+        assert isinstance(html, str)
+        # Should contain Plotly chart div
+        assert "<div id=" in html
+        # Should contain script for Plotly rendering
+        assert "Plotly.newPlot" in html
+        # Should mention ADX
+        assert "ADX" in html
 
     def test_shows_threshold_line_at_25(self):
         """ADX histogram shows threshold line at 25"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import build_adx_histogram
+
+        features = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000],
+            "ADX_14": [15.0, 25.0, 35.0],
+        })
+
+        html = build_adx_histogram(features, adx_threshold=25.0)
+
+        # Should include the threshold value in the chart
+        # The threshold line is typically added as a shape or annotation
+        assert "25" in html  # Threshold value should appear
+        # Should be a Plotly chart
+        assert "Plotly" in html

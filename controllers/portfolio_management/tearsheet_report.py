@@ -14,6 +14,7 @@ Usage:
         candles=historical_candles  # Optional: for benchmark
     )
 """
+import json
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -225,6 +226,217 @@ def calculate_regime_metrics(
             }
 
     return result
+
+
+def build_regime_equity_chart(
+    trades: pd.DataFrame,
+    features: pd.DataFrame,
+    adx_threshold: float = 25.0,
+) -> str:
+    """
+    Build side-by-side equity curve charts for trending and ranging regimes.
+
+    Creates a Plotly figure with two subplots showing cumulative PnL for each regime.
+
+    Args:
+        trades: DataFrame with timestamp (ms) and pnl columns
+        features: DataFrame with timestamp (ms) and ADX_14 columns
+        adx_threshold: ADX threshold for regime classification (default 25.0)
+
+    Returns:
+        HTML string containing div and script for Plotly embedding
+    """
+    if trades.empty or features.empty:
+        return '<div class="no-data">No data available for regime equity chart</div>'
+
+    # Merge trades with ADX
+    trades_df = trades.copy().sort_values("timestamp").reset_index(drop=True)
+    features_df = features.copy().sort_values("timestamp").reset_index(drop=True)
+
+    merged = pd.merge_asof(
+        trades_df,
+        features_df[["timestamp", "ADX_14"]],
+        on="timestamp",
+        direction="backward",
+    )
+
+    merged["regime"] = np.where(merged["ADX_14"] >= adx_threshold, "trending", "ranging")
+
+    # Build cumulative PnL for each regime
+    trending_trades = merged[merged["regime"] == "trending"].copy()
+    ranging_trades = merged[merged["regime"] == "ranging"].copy()
+
+    # Create traces
+    traces = []
+
+    # Trending equity curve
+    if not trending_trades.empty:
+        trending_cum = trending_trades["pnl"].cumsum().tolist()
+        traces.append({
+            "x": list(range(1, len(trending_cum) + 1)),
+            "y": trending_cum,
+            "mode": "lines",
+            "type": "scatter",
+            "name": "Trending (ADX >= 25)",
+            "line": {"color": "#00c853", "width": 2},
+            "xaxis": "x",
+            "yaxis": "y",
+        })
+
+    # Ranging equity curve
+    if not ranging_trades.empty:
+        ranging_cum = ranging_trades["pnl"].cumsum().tolist()
+        traces.append({
+            "x": list(range(1, len(ranging_cum) + 1)),
+            "y": ranging_cum,
+            "mode": "lines",
+            "type": "scatter",
+            "name": "Ranging (ADX < 25)",
+            "line": {"color": "#2196f3", "width": 2},
+            "xaxis": "x2",
+            "yaxis": "y2",
+        })
+
+    # Layout for side-by-side subplots
+    layout = {
+        "title": {
+            "text": "Equity Curves by Regime",
+            "font": {"color": "#eee"},
+        },
+        "grid": {"rows": 1, "columns": 2, "pattern": "independent"},
+        "xaxis": {
+            "title": "Trending Trade #",
+            "gridcolor": "#333",
+            "domain": [0, 0.45],
+        },
+        "yaxis": {
+            "title": "Cumulative PnL",
+            "gridcolor": "#333",
+        },
+        "xaxis2": {
+            "title": "Ranging Trade #",
+            "gridcolor": "#333",
+            "domain": [0.55, 1],
+        },
+        "yaxis2": {
+            "title": "Cumulative PnL",
+            "gridcolor": "#333",
+            "anchor": "x2",
+        },
+        "paper_bgcolor": "#16213e",
+        "plot_bgcolor": "#1a1a2e",
+        "font": {"color": "#eee"},
+        "legend": {
+            "x": 0.5,
+            "y": -0.15,
+            "xanchor": "center",
+            "orientation": "h",
+        },
+        "showlegend": True,
+    }
+
+    chart_id = "regime-equity-chart"
+    traces_json = json.dumps(traces)
+    layout_json = json.dumps(layout)
+
+    return f"""
+    <div id="{chart_id}" style="width: 100%; height: 400px;"></div>
+    <script>
+        Plotly.newPlot('{chart_id}', {traces_json}, {layout_json}, {{responsive: true}});
+    </script>
+    """
+
+
+def build_adx_histogram(
+    features: pd.DataFrame,
+    adx_threshold: float = 25.0,
+) -> str:
+    """
+    Build ADX distribution histogram with threshold line.
+
+    Creates a Plotly histogram showing ADX_14 distribution with a vertical line
+    at the threshold value to visually separate trending and ranging periods.
+
+    Args:
+        features: DataFrame with ADX_14 column
+        adx_threshold: ADX threshold for regime classification (default 25.0)
+
+    Returns:
+        HTML string containing div and script for Plotly embedding
+    """
+    if features.empty or "ADX_14" not in features.columns:
+        return '<div class="no-data">No ADX data available for histogram</div>'
+
+    adx_values = features["ADX_14"].dropna().tolist()
+
+    if not adx_values:
+        return '<div class="no-data">No ADX data available for histogram</div>'
+
+    # Create histogram trace
+    traces = [
+        {
+            "x": adx_values,
+            "type": "histogram",
+            "name": "ADX Distribution",
+            "marker": {"color": "#2196f3", "opacity": 0.7},
+            "nbinsx": 20,
+        }
+    ]
+
+    # Layout with threshold line as shape
+    layout = {
+        "title": {
+            "text": "ADX Distribution During Trading",
+            "font": {"color": "#eee"},
+        },
+        "xaxis": {
+            "title": "ADX_14 Value",
+            "gridcolor": "#333",
+        },
+        "yaxis": {
+            "title": "Frequency",
+            "gridcolor": "#333",
+        },
+        "paper_bgcolor": "#16213e",
+        "plot_bgcolor": "#1a1a2e",
+        "font": {"color": "#eee"},
+        "shapes": [
+            {
+                "type": "line",
+                "x0": adx_threshold,
+                "x1": adx_threshold,
+                "y0": 0,
+                "y1": 1,
+                "yref": "paper",
+                "line": {
+                    "color": "#ff5252",
+                    "width": 2,
+                    "dash": "dash",
+                },
+            }
+        ],
+        "annotations": [
+            {
+                "x": adx_threshold,
+                "y": 1.05,
+                "yref": "paper",
+                "text": f"Threshold: {adx_threshold}",
+                "showarrow": False,
+                "font": {"color": "#ff5252", "size": 12},
+            }
+        ],
+    }
+
+    chart_id = "adx-histogram"
+    traces_json = json.dumps(traces)
+    layout_json = json.dumps(layout)
+
+    return f"""
+    <div id="{chart_id}" style="width: 100%; height: 350px;"></div>
+    <script>
+        Plotly.newPlot('{chart_id}', {traces_json}, {layout_json}, {{responsive: true}});
+    </script>
+    """
 
 
 def generate_tearsheet(
