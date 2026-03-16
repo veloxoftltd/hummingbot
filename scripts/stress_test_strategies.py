@@ -24,6 +24,7 @@ from typing import Dict, Optional, Set
 
 import numpy as np
 
+from controllers.directional_trading.validation.stress_tester import scale_volatility, simulate_crash
 from hummingbot.connector.connector_base import ConnectorBase
 from hummingbot.strategy.script_strategy_base import ScriptStrategyBase
 
@@ -239,21 +240,51 @@ class StressTestStrategies(ScriptStrategyBase):
     ) -> Dict:
         """Run backtest with crash scenario applied.
 
-        Args:
-            engine: BacktestingEngineBase instance
-            config: Controller configuration
-            start_time: Start timestamp (ms)
-            end_time: End timestamp (ms)
-            crash_timestamp: Timestamp for crash injection
-
-        Returns:
-            Dict with crash scenario results
+        Loads candles, applies 30% crash transformation, then runs backtest.
         """
-        # Note: simulate_crash would be used here to transform data before backtesting
-        # Currently runs baseline backtest as placeholder
         try:
-            # Run backtest with crash transformation
-            result = await engine.run_backtesting(
+            # Create fresh engine for crash scenario (don't pollute baseline engine's cache)
+            from hummingbot.strategy_v2.backtesting.backtesting_engine_base import BacktestingEngineBase
+            crash_engine = BacktestingEngineBase()
+
+            # Initialize data provider to load candles
+            crash_engine.backtesting_data_provider.update_backtesting_time(start_time, end_time)
+            await crash_engine.backtesting_data_provider.initialize_trading_rules(config.connector_name)
+
+            # Load candles into data provider
+            from hummingbot.data_feed.candles_feed.data_types import CandlesConfig
+            candles_config = CandlesConfig(
+                connector=config.connector_name,
+                trading_pair=config.trading_pair,
+                interval=self.RESOLUTION
+            )
+            await crash_engine.backtesting_data_provider.get_candles_feed(candles_config)
+
+            # Get the candle key and transform
+            candle_key = f"{config.connector_name}_{config.trading_pair}_{self.RESOLUTION}"
+            original_candles = crash_engine.backtesting_data_provider.candles_feeds.get(candle_key)
+
+            if original_candles is not None and not original_candles.empty:
+                # Set index to timestamp for simulate_crash (expects timestamp index)
+                candles_df = original_candles.copy()
+                if 'timestamp' in candles_df.columns:
+                    candles_df = candles_df.set_index('timestamp')
+
+                # Apply crash transformation
+                crashed_df = simulate_crash(
+                    candles_df,
+                    crash_timestamp=crash_timestamp,
+                    crash_magnitude=self.CRASH_MAGNITUDE
+                )
+
+                # Reset index to match expected format
+                crashed_df = crashed_df.reset_index()
+
+                # Inject transformed candles back
+                crash_engine.backtesting_data_provider.candles_feeds[candle_key] = crashed_df
+
+            # Run backtest with transformed data
+            result = await crash_engine.run_backtesting(
                 controller_config=config,
                 start=start_time,
                 end=end_time,
@@ -275,6 +306,8 @@ class StressTestStrategies(ScriptStrategyBase):
             }
         except Exception as e:
             self.logger().warning(f"Crash backtest failed: {e}")
+            import traceback
+            self.logger().debug(traceback.format_exc())
             return {}
 
     async def _run_volatility_backtest(
@@ -286,20 +319,50 @@ class StressTestStrategies(ScriptStrategyBase):
     ) -> Dict:
         """Run backtest with volatility scaling applied.
 
-        Args:
-            engine: BacktestingEngineBase instance
-            config: Controller configuration
-            start_time: Start timestamp (ms)
-            end_time: End timestamp (ms)
-
-        Returns:
-            Dict with volatility scenario results
+        Loads candles, applies volatility scaling, then runs backtest.
         """
-        # Note: scale_volatility would be used here to transform data before backtesting
-        # Currently runs baseline backtest as placeholder
         try:
-            # Run backtest with volatility transformation
-            result = await engine.run_backtesting(
+            # Create fresh engine for volatility scenario
+            from hummingbot.strategy_v2.backtesting.backtesting_engine_base import BacktestingEngineBase
+            vol_engine = BacktestingEngineBase()
+
+            # Initialize data provider to load candles
+            vol_engine.backtesting_data_provider.update_backtesting_time(start_time, end_time)
+            await vol_engine.backtesting_data_provider.initialize_trading_rules(config.connector_name)
+
+            # Load candles into data provider
+            from hummingbot.data_feed.candles_feed.data_types import CandlesConfig
+            candles_config = CandlesConfig(
+                connector=config.connector_name,
+                trading_pair=config.trading_pair,
+                interval=self.RESOLUTION
+            )
+            await vol_engine.backtesting_data_provider.get_candles_feed(candles_config)
+
+            # Get the candle key and transform
+            candle_key = f"{config.connector_name}_{config.trading_pair}_{self.RESOLUTION}"
+            original_candles = vol_engine.backtesting_data_provider.candles_feeds.get(candle_key)
+
+            if original_candles is not None and not original_candles.empty:
+                # Set index to timestamp for scale_volatility (expects timestamp index)
+                candles_df = original_candles.copy()
+                if 'timestamp' in candles_df.columns:
+                    candles_df = candles_df.set_index('timestamp')
+
+                # Apply volatility scaling
+                scaled_df = scale_volatility(
+                    candles_df,
+                    scale_factor=self.VOLATILITY_FACTOR
+                )
+
+                # Reset index to match expected format
+                scaled_df = scaled_df.reset_index()
+
+                # Inject transformed candles back
+                vol_engine.backtesting_data_provider.candles_feeds[candle_key] = scaled_df
+
+            # Run backtest with transformed data
+            result = await vol_engine.run_backtesting(
                 controller_config=config,
                 start=start_time,
                 end=end_time,
@@ -321,6 +384,8 @@ class StressTestStrategies(ScriptStrategyBase):
             }
         except Exception as e:
             self.logger().warning(f"Volatility backtest failed: {e}")
+            import traceback
+            self.logger().debug(traceback.format_exc())
             return {}
 
     def _extract_trades(self, backtest_result: Dict) -> np.ndarray:
