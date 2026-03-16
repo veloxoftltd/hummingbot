@@ -1,5 +1,34 @@
 # Milestones
 
+## v1.1 Comprehensive Backtesting (Shipped: 2026-03-16)
+
+**Phases completed:** 4 phases, 16 plans
+**Timeline:** 4 days (2026-03-13 to 2026-03-16)
+**Git range:** 93 files changed, +21,536/-118 lines
+
+**Delivered:** Complete backtesting pipeline that validates strategies, compares performance across asset types, optimizes parameters with overfitting prevention, and stress tests against extreme market conditions.
+
+**Key accomplishments:**
+1. Parquet data caching layer for fast historical candle retrieval and backtest re-runs
+2. Strategy comparison framework with NormalizedBacktestResult for side-by-side analysis of directional, grid, and funding rate strategies
+3. Walk-Forward Optimizer with Optuna TPE sampler, WFE >50% threshold, and 100+ trade requirement per window
+4. Monte Carlo simulation engine with 1000+ randomized scenarios and 95% confidence intervals
+5. Stress test CLI script for crash/volatility simulation with Plotly confidence band visualization
+6. Quantstats tearsheet integration with 70+ metrics and regime-aware analysis (trending vs ranging)
+
+**Requirements delivered:** 18/18 v1.1 requirements
+- Core Comparison: COMP-01, COMP-02, COMP-03, COMP-04, COMP-05
+- Walk-Forward Optimization: WFO-01, WFO-02, WFO-03, WFO-04
+- Stress Testing: STRESS-01, STRESS-02, STRESS-03, STRESS-04, STRESS-05
+- Reporting: REPORT-01, REPORT-02, REPORT-03, REPORT-04
+
+**Archives:**
+- `.planning/milestones/v1.1-ROADMAP.md`
+- `.planning/milestones/v1.1-REQUIREMENTS.md`
+- `.planning/milestones/v1.1-MILESTONE-AUDIT.md`
+
+---
+
 ## v1.0 Profitable Trading Bots (Shipped: 2026-03-12)
 
 **Phases completed:** 5 phases, 27 plans
