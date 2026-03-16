@@ -26,7 +26,7 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details.
 
 - [x] **Phase 6: Core Comparison** - Foundation for running and comparing backtests across all v1.0 strategies (completed 2026-03-13)
 - [x] **Phase 7: Walk-Forward Optimization** - Parameter search with proper validation and overfitting prevention (completed 2026-03-13)
-- [x] **Phase 8: Stress Testing** - Crash scenarios, volatility simulation, and Monte Carlo validation (completed 2026-03-16)
+- [ ] **Phase 8: Stress Testing** - Crash scenarios, volatility simulation, and Monte Carlo validation (gap closure in progress)
 - [ ] **Phase 9: Comprehensive Reporting** - HTML tear sheets, performance metrics, and regime-aware analysis
 
 ## Phase Details
@@ -75,12 +75,13 @@ Plans:
   3. User can run 1000+ Monte Carlo iterations with randomized trade sequences
   4. Performance metrics include 95% confidence intervals from Monte Carlo results
   5. Grid strategy backtests include range breakout scenarios (price exits grid range)
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
 - [x] 08-01-PLAN.md - Stress testing core (crash/volatility simulation) (STRESS-01, STRESS-02)
 - [x] 08-02-PLAN.md - Monte Carlo simulation engine (STRESS-03, STRESS-04)
 - [x] 08-03-PLAN.md - User script with HTML report and grid breakout testing (STRESS-04, STRESS-05)
+- [ ] 08-04-PLAN.md - Gap closure: wire crash/volatility in CLI script (STRESS-01, STRESS-02)
 
 ### Phase 9: Comprehensive Reporting
 **Goal**: Users can generate professional-grade reports that consolidate all backtesting results
@@ -106,7 +107,7 @@ Plans:
 | 5. Strategy Diversification | v1.0 | 5/5 | Complete | 2026-03-12 |
 | 6. Core Comparison | v1.1 | 4/4 | Complete | 2026-03-13 |
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
-| 8. Stress Testing | v1.1 | 3/3 | Complete | 2026-03-16 |
+| 8. Stress Testing | v1.1 | 3/4 | Gap Closure | - |
 | 9. Comprehensive Reporting | v1.1 | 0/TBD | Not started | - |
 
 ---
