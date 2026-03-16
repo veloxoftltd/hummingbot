@@ -2,7 +2,7 @@
 phase: 9
 slug: comprehensive-reporting
 status: draft
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-03-16
 ---
@@ -25,6 +25,16 @@ created: 2026-03-16
 
 ---
 
+## Wave Structure
+
+| Wave | Plans | Description |
+|------|-------|-------------|
+| 0 | 09-00 | Test stubs creation (Nyquist compliance) |
+| 1 | 09-01, 09-02 | Core tearsheet + export system |
+| 2 | 09-03, 09-04 | Regime analysis + index generation |
+
+---
+
 ## Sampling Rate
 
 - **After every task commit:** Run `pytest test/controllers/portfolio_management/test_tearsheet_report.py -x`
@@ -38,24 +48,34 @@ created: 2026-03-16
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 09-01-01 | 01 | 0 | REPORT-01 | unit | `pytest test/controllers/portfolio_management/test_tearsheet_report.py -x` | ❌ W0 | ⬜ pending |
-| 09-01-02 | 01 | 0 | REPORT-04 | unit | `pytest test/controllers/portfolio_management/test_report_exporter.py -x` | ❌ W0 | ⬜ pending |
-| 09-02-01 | 02 | 1 | REPORT-01 | unit | `pytest test/controllers/portfolio_management/test_tearsheet_report.py::test_tearsheet_html_generated -x` | ❌ W0 | ⬜ pending |
-| 09-02-02 | 02 | 1 | REPORT-02 | unit | `pytest test/controllers/portfolio_management/test_tearsheet_report.py::test_contains_70_metrics -x` | ❌ W0 | ⬜ pending |
-| 09-03-01 | 03 | 2 | REPORT-03 | unit | `pytest test/controllers/portfolio_management/test_tearsheet_report.py::test_regime_breakdown -x` | ❌ W0 | ⬜ pending |
-| 09-04-01 | 04 | 2 | REPORT-04 | unit | `pytest test/controllers/portfolio_management/test_report_exporter.py -x` | ❌ W0 | ⬜ pending |
-| 09-04-02 | 04 | 2 | REPORT-04 | unit | `pytest test/controllers/portfolio_management/test_report_index.py -x` | ❌ W0 | ⬜ pending |
+| 09-00-01 | 00 | 0 | REPORT-01 | scaffold | `pytest test/controllers/portfolio_management/test_tearsheet_report.py --collect-only` | creates file | pending |
+| 09-00-02 | 00 | 0 | REPORT-04 | scaffold | `pytest test/controllers/portfolio_management/test_report_exporter.py --collect-only` | creates file | pending |
+| 09-00-03 | 00 | 0 | REPORT-04 | scaffold | `pytest test/controllers/portfolio_management/test_report_index.py --collect-only` | creates file | pending |
+| 09-01-01 | 01 | 1 | REPORT-01 | config | `grep "quantstats" setup.py` | N/A | pending |
+| 09-01-02 | 01 | 1 | REPORT-01,02 | unit | `pytest test/controllers/portfolio_management/test_tearsheet_report.py -x` | from W0 | pending |
+| 09-02-01 | 02 | 1 | REPORT-04 | unit | `pytest test/controllers/portfolio_management/test_report_exporter.py -x` | from W0 | pending |
+| 09-02-02 | 02 | 1 | REPORT-04 | integration | `python -c "from controllers.portfolio_management.comparison_report import get_comparison_metrics"` | N/A | pending |
+| 09-03-01 | 03 | 2 | REPORT-03 | unit | `pytest test/controllers/portfolio_management/test_tearsheet_report.py::TestCalculateRegimeMetrics -x` | from W0 | pending |
+| 09-03-02 | 03 | 2 | REPORT-03 | unit | `pytest test/controllers/portfolio_management/test_tearsheet_report.py::TestBuildRegimeEquityChart -x` | from W0 | pending |
+| 09-03-03 | 03 | 2 | REPORT-03 | integration | `pytest test/controllers/portfolio_management/test_tearsheet_report.py -x` | from W0 | pending |
+| 09-04-01 | 04 | 2 | REPORT-04 | unit | `pytest test/controllers/portfolio_management/test_report_index.py -x` | from W0 | pending |
+| 09-04-02 | 04 | 2 | REPORT-04 | unit | `pytest test/controllers/portfolio_management/test_report_index.py::TestAddRelatedReportsSection -x` | from W0 | pending |
+| 09-04-03 | 04 | 2 | REPORT-04 | integration | `python -c "from controllers.portfolio_management.report_exporter import export_report_triad"` | N/A | pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: pending | green | red | flaky*
 
 ---
 
 ## Wave 0 Requirements
 
+Wave 0 (Plan 09-00) creates test stubs to satisfy Nyquist Rule BEFORE Wave 1 TDD execution:
+
 - [ ] `test/controllers/portfolio_management/test_tearsheet_report.py` — stubs for REPORT-01, REPORT-02, REPORT-03
 - [ ] `test/controllers/portfolio_management/test_report_exporter.py` — stubs for REPORT-04
 - [ ] `test/controllers/portfolio_management/test_report_index.py` — stubs for index generation
-- [ ] Add `quantstats>=0.0.81` to setup.py install_requires
+
+Wave 1 plans (09-01, 09-02) depend on Wave 0 completion.
+Wave 2 plans (09-03, 09-04) depend on Wave 0 and their respective Wave 1 plans.
 
 ---
 
@@ -70,11 +90,11 @@ created: 2026-03-16
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 10s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING test file references
+- [x] No watch-mode flags
+- [x] Feedback latency < 10s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** pending (awaiting Wave 0 execution)

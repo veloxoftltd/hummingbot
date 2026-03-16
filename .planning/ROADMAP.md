@@ -92,9 +92,10 @@ Plans:
   2. Report displays 70+ performance metrics including Sharpe, Sortino, max drawdown, profit factor
   3. Report includes regime-aware breakdown showing performance during trending vs ranging periods
   4. User can export strategy comparison and stress test results to markdown or HTML
-**Plans**: 4 plans
+**Plans**: 5 plans
 
 Plans:
+- [ ] 09-00-PLAN.md - Wave 0: Test stubs for Nyquist compliance (REPORT-01, REPORT-02, REPORT-03, REPORT-04)
 - [ ] 09-01-PLAN.md - Quantstats tearsheet generation with 70+ metrics (REPORT-01, REPORT-02)
 - [ ] 09-02-PLAN.md - Multi-format export system (HTML/markdown/JSON) (REPORT-04)
 - [ ] 09-03-PLAN.md - Regime-aware analysis in tearsheets (REPORT-03)
@@ -114,7 +115,7 @@ Plans:
 | 6. Core Comparison | v1.1 | 4/4 | Complete | 2026-03-13 |
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
-| 9. Comprehensive Reporting | v1.1 | 0/4 | Planned | - |
+| 9. Comprehensive Reporting | v1.1 | 0/5 | Planned | - |
 
 ---
 *Roadmap created: 2026-03-13*
