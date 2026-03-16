@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Comprehensive Backtesting
 status: executing
-stopped_at: Completed 08-03-PLAN.md
-last_updated: "2026-03-16T08:48:13.000Z"
-last_activity: 2026-03-16 - Completed plan 08-03 (Stress Test Report & CLI)
+stopped_at: Completed 08-04-PLAN.md
+last_updated: "2026-03-16T09:50:00.000Z"
+last_activity: 2026-03-16 - Completed plan 08-04 (Gap Closure - STRESS-01/02 wiring)
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 11
+  completed_plans: 11
   percent: 100
 ---
 
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 Milestone: v1.1 Comprehensive Backtesting
 Phase: 8 of 9 (Stress Testing)
-Plan: 3 of 3 in current phase (Complete)
+Plan: 4 of 4 in current phase (Complete)
 Status: Phase Complete
-Last activity: 2026-03-16 - Completed plan 08-03 (Stress Test Report & CLI)
+Last activity: 2026-03-16 - Completed plan 08-04 (Gap Closure - STRESS-01/02 wiring)
 
-Progress: [=================================] 100% (10 of 10 plans complete)
+Progress: [=================================] 100% (11 of 11 plans complete)
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Progress: [=================================] 100% (10 of 10 plans complete)
 | 8 (08-01) | 1 | 5 min | 5 min |
 | 8 (08-02) | 1 | 6 min | 6 min |
 | 8 (08-03) | 1 | 11 min | 11 min |
+| 8 (08-04) | 1 | 2 min | 2 min |
 
 *Updated after each plan completion*
 
@@ -102,6 +103,8 @@ Recent decisions affecting current work:
 - 08-03: Metrics format "Median [5th - 95th]" for stress test report
 - 08-03: Grid breakout uses progressive quadratic movement for ADX > 30
 - 08-03: Script uses lazy imports to avoid loading heavy modules at startup
+- 08-04: Fresh BacktestingEngineBase per stress scenario to avoid cache pollution
+- 08-04: Set timestamp index before transformation, reset after for compatibility
 
 ### Pending Todos
 
@@ -113,9 +116,9 @@ None active.
 
 ## Session Continuity
 
-Last session: 2026-03-16T08:48:13.000Z
-Stopped at: Completed 08-03-PLAN.md
-Resume file: .planning/phases/08-stress-testing/08-03-SUMMARY.md
+Last session: 2026-03-16T09:50:00.000Z
+Stopped at: Completed 08-04-PLAN.md
+Resume file: .planning/phases/08-stress-testing/08-04-SUMMARY.md
 
 ---
 *Phase 8 complete. Milestone v1.1 Comprehensive Backtesting at 100%.*
