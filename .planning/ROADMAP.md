@@ -26,7 +26,7 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details.
 
 - [x] **Phase 6: Core Comparison** - Foundation for running and comparing backtests across all v1.0 strategies (completed 2026-03-13)
 - [x] **Phase 7: Walk-Forward Optimization** - Parameter search with proper validation and overfitting prevention (completed 2026-03-13)
-- [ ] **Phase 8: Stress Testing** - Crash scenarios, volatility simulation, and Monte Carlo validation
+- [x] **Phase 8: Stress Testing** - Crash scenarios, volatility simulation, and Monte Carlo validation (completed 2026-03-16)
 - [ ] **Phase 9: Comprehensive Reporting** - HTML tear sheets, performance metrics, and regime-aware analysis
 
 ## Phase Details
@@ -80,7 +80,7 @@ Plans:
 Plans:
 - [x] 08-01-PLAN.md - Stress testing core (crash/volatility simulation) (STRESS-01, STRESS-02)
 - [x] 08-02-PLAN.md - Monte Carlo simulation engine (STRESS-03, STRESS-04)
-- [ ] 08-03-PLAN.md - User script with HTML report and grid breakout testing (STRESS-04, STRESS-05)
+- [x] 08-03-PLAN.md - User script with HTML report and grid breakout testing (STRESS-04, STRESS-05)
 
 ### Phase 9: Comprehensive Reporting
 **Goal**: Users can generate professional-grade reports that consolidate all backtesting results
@@ -106,7 +106,7 @@ Plans:
 | 5. Strategy Diversification | v1.0 | 5/5 | Complete | 2026-03-12 |
 | 6. Core Comparison | v1.1 | 4/4 | Complete | 2026-03-13 |
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
-| 8. Stress Testing | v1.1 | 2/3 | In Progress | - |
+| 8. Stress Testing | v1.1 | 3/3 | Complete | 2026-03-16 |
 | 9. Comprehensive Reporting | v1.1 | 0/TBD | Not started | - |
 
 ---
