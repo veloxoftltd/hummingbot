@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Comprehensive Backtesting
 status: executing
-stopped_at: Phase 8 context gathered
-last_updated: "2026-03-16T07:57:22.529Z"
-last_activity: 2026-03-13 - Completed plan 07-03 (User Optimization Script)
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-03-16T08:35:00.000Z"
+last_activity: 2026-03-16 - Completed plan 08-01 (Stress Tester)
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
-  percent: 88
+  total_plans: 10
+  completed_plans: 8
+  percent: 80
 ---
 
 # Project State
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 ## Current Position
 
 Milestone: v1.1 Comprehensive Backtesting
-Phase: 7 of 9 (Walk-Forward Optimization)
-Plan: 3 of 3 in current phase (Complete)
+Phase: 8 of 9 (Stress Testing)
+Plan: 1 of 3 in current phase (Complete)
 Status: In Progress
-Last activity: 2026-03-13 - Completed plan 07-03 (User Optimization Script)
+Last activity: 2026-03-16 - Completed plan 08-01 (Stress Tester)
 
-Progress: [==========================----] 88% (7 of 8 plans complete)
+Progress: [============================--] 88% (8 of 9 plans complete)
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [==========================----] 88% (7 of 8 plans complete)
 | 7 (07-01) | 1 | 8 min | 8 min |
 | 7 (07-02) | 1 | 4 min | 4 min |
 | 7 (07-03) | 1 | 4 min | 4 min |
+| 8 (08-01) | 1 | 5 min | 5 min |
 
 *Updated after each plan completion*
 
@@ -87,6 +88,10 @@ Recent decisions affecting current work:
 - 07-03: TqdmCallback shows best WFE and OOS PF in progress bar
 - 07-03: Config validation catches invalid param names before optimization
 - 07-03: Decimal-to-float conversion for JSON serialization
+- 08-01: Scale OHLC prices uniformly from crash_timestamp (instant regime shift)
+- 08-01: Volume doubles during crash for realistic market dynamics
+- 08-01: Volatility scaling preserves close price exactly, scales range around it
+- 08-01: Open clamped to [low, high] range to ensure OHLC constraints
 
 ### Pending Todos
 
@@ -98,9 +103,9 @@ None active.
 
 ## Session Continuity
 
-Last session: 2026-03-16T07:57:22.527Z
-Stopped at: Phase 8 context gathered
-Resume file: .planning/phases/08-stress-testing/08-CONTEXT.md
+Last session: 2026-03-16T08:35:00.000Z
+Stopped at: Completed 08-01-PLAN.md
+Resume file: .planning/phases/08-stress-testing/08-01-SUMMARY.md
 
 ---
-*Phase 7 in progress. Run `/gsd:execute-phase 07 04` for Plan 04*
+*Phase 8 in progress. Run `/gsd:execute-phase 08 02` for Plan 02*
