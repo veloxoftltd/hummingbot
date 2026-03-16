@@ -9,7 +9,7 @@ from .monte_carlo import MonteCarloResult, MonteCarloSimulator
 from .optimizer import OptimizationResult, TrialResult, WalkForwardOptimizer
 from .report import ValidationReportGenerator
 from .sensitivity import ParameterSensitivityAnalyzer, SensitivityResult
-from .stress_tester import scale_volatility, simulate_crash, simulate_funding_spike
+from .stress_tester import create_breakout_scenario, scale_volatility, simulate_crash, simulate_funding_spike
 from .walk_forward import WalkForwardResult, WalkForwardValidator, WindowResult
 
 __all__ = [
@@ -27,4 +27,5 @@ __all__ = [
     "simulate_crash",
     "scale_volatility",
     "simulate_funding_spike",
+    "create_breakout_scenario",
 ]
