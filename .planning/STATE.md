@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Comprehensive Backtesting
 status: in-progress
-stopped_at: Completed 09-02-PLAN.md
-last_updated: "2026-03-16T12:33:15.000Z"
-last_activity: 2026-03-16 - Completed plan 09-02 (Multi-Format Report Export)
+stopped_at: Completed 09-01-PLAN.md
+last_updated: "2026-03-16T12:35:57.000Z"
+last_activity: 2026-03-16 - Completed plan 09-01 (Quantstats Tearsheet Integration)
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 16
-  completed_plans: 14
-  percent: 88
+  completed_plans: 15
+  percent: 94
 ---
 
 # Project State
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 Milestone: v1.1 Comprehensive Backtesting
 Phase: 9 of 9 (Comprehensive Reporting)
-Plan: 2 of 5 in current phase
+Plan: 3 of 5 in current phase (09-00, 09-01, 09-02 complete)
 Status: In Progress
-Last activity: 2026-03-16 - Completed plan 09-02 (Multi-Format Report Export)
+Last activity: 2026-03-16 - Completed plan 09-01 (Quantstats Tearsheet Integration)
 
-Progress: [████████░░] 88% (14 of 16 plans complete)
+Progress: [█████████░] 94% (15 of 16 plans complete)
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: [████████░░] 88% (14 of 16 plans complete)
 | 8 (08-03) | 1 | 11 min | 11 min |
 | 8 (08-04) | 1 | 2 min | 2 min |
 | 9 (09-00) | 1 | 4 min | 4 min |
+| 9 (09-01) | 1 | 7 min | 7 min |
 | 9 (09-02) | 1 | 5 min | 5 min |
 
 *Updated after each plan completion*
@@ -108,6 +109,10 @@ Recent decisions affecting current work:
 - 08-04: Fresh BacktestingEngineBase per stress scenario to avoid cache pollution
 - 08-04: Set timestamp index before transformation, reset after for compatibility
 - [Phase 09]: Used pytest.mark.skip at module level for Nyquist compliance
+- 09-01: periods_per_year=365 for crypto (24/7 trading) in quantstats
+- 09-01: Normalize equity curve to base 1000 for percentage calculations
+- 09-01: Resample candles to daily for benchmark calculation
+- 09-01: ValueError raised for empty/insufficient data in tearsheet generation
 - 09-02: DecimalEncoder handles Decimal, numpy float/int, and ndarray types
 - 09-02: JSON output uses indent=2 for readability
 - 09-02: Markdown tables generated via pandas to_markdown(index=False)
@@ -123,9 +128,9 @@ None active.
 
 ## Session Continuity
 
-Last session: 2026-03-16T12:33:15.000Z
-Stopped at: Completed 09-02-PLAN.md
+Last session: 2026-03-16T12:35:57.000Z
+Stopped at: Completed 09-01-PLAN.md
 Resume file: .planning/phases/09-comprehensive-reporting/09-03-PLAN.md
 
 ---
-*Phase 9 in progress. Milestone v1.1 Comprehensive Backtesting at 88%.*
+*Phase 9 in progress. Milestone v1.1 Comprehensive Backtesting at 94%.*
