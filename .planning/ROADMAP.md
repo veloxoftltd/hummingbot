@@ -1,14 +1,19 @@
 # Roadmap: Profitable Crypto Trading Bots
 
+## Overview
+
+v1.2 takes the complete trading system and backtesting pipeline (v1.0/v1.1) through production readiness. Shadow mode validates signals on live market data without risking capital, testnet runs prove system stability over 2 weeks, and live deployment swaps credentials with verified risk controls. Three phases: build signal logging, validate performance, deploy with safeguards.
+
 ## Milestones
 
-- ✅ **v1.0 Profitable Trading Bots** - Phases 1-5 (shipped 2026-03-12)
-- ✅ **v1.1 Comprehensive Backtesting** - Phases 6-9 (shipped 2026-03-16)
+- [x] **v1.0 Profitable Trading Bots** - Phases 1-5 (shipped 2026-03-12)
+- [x] **v1.1 Comprehensive Backtesting** - Phases 6-9 (shipped 2026-03-16)
+- [ ] **v1.2 Testnet Validation & Live Deployment** - Phases 10-12 (in progress)
 
 ## Phases
 
 <details>
-<summary>✅ v1.0 Profitable Trading Bots (Phases 1-5) - SHIPPED 2026-03-12</summary>
+<summary>v1.0 Profitable Trading Bots (Phases 1-5) - SHIPPED 2026-03-12</summary>
 
 - [x] Phase 1: Signal Optimization (5/5 plans) - completed 2026-03-11
 - [x] Phase 2: Risk Management (6/6 plans) - completed 2026-03-11
@@ -21,7 +26,7 @@ See: `.planning/milestones/v1.0-ROADMAP.md` for full details.
 </details>
 
 <details>
-<summary>✅ v1.1 Comprehensive Backtesting (Phases 6-9) - SHIPPED 2026-03-16</summary>
+<summary>v1.1 Comprehensive Backtesting (Phases 6-9) - SHIPPED 2026-03-16</summary>
 
 - [x] Phase 6: Core Comparison (4/4 plans) - completed 2026-03-13
 - [x] Phase 7: Walk-Forward Optimization (3/3 plans) - completed 2026-03-13
@@ -32,7 +37,64 @@ See: `.planning/milestones/v1.1-ROADMAP.md` for full details.
 
 </details>
 
+### v1.2 Testnet Validation & Live Deployment (In Progress)
+
+**Milestone Goal:** Validate system on testnet, add shadow mode for live market validation, deploy with real capital ($5k).
+
+- [ ] **Phase 10: Shadow Mode Infrastructure** - Signal logging without execution, trade decision audit trail
+- [ ] **Phase 11: Shadow Validation** - Shadow P&L tracking, 2-week testnet validation with metrics
+- [ ] **Phase 12: Live Deployment** - Credential swap, balance checks, kill switch verification
+
+## Phase Details
+
+### Phase 10: Shadow Mode Infrastructure
+**Goal**: System can generate and log trade signals without executing them
+**Depends on**: Phase 9 (v1.1 complete)
+**Requirements**: SHADOW-01, SHADOW-02
+**Success Criteria** (what must be TRUE):
+  1. User can enable shadow mode and see signals generated without orders placed
+  2. Every trade decision is logged with timestamp, indicators, signal type, sizing, and risk barriers
+  3. Shadow mode uses live market data (not historical replay)
+  4. Logs are queryable for later analysis
+**Plans**: TBD
+
+Plans:
+- [ ] 10-01: TBD
+- [ ] 10-02: TBD
+
+### Phase 11: Shadow Validation
+**Goal**: Shadow mode tracks theoretical P&L and validates strategy performance
+**Depends on**: Phase 10
+**Requirements**: SHADOW-03, TEST-01, TEST-02
+**Success Criteria** (what must be TRUE):
+  1. Shadow P&L is calculated from logged signals vs actual subsequent price movements
+  2. System runs 2-week testnet validation with continuous metrics tracking
+  3. Validation report shows Sharpe ratio, win rate, and max drawdown
+  4. Performance thresholds are verified (Sharpe >1.0, win rate >50%, drawdown <20%)
+**Plans**: TBD
+
+Plans:
+- [ ] 11-01: TBD
+- [ ] 11-02: TBD
+
+### Phase 12: Live Deployment
+**Goal**: System can safely deploy to mainnet with verified risk controls
+**Depends on**: Phase 11
+**Requirements**: DEPLOY-01, DEPLOY-02, DEPLOY-03
+**Success Criteria** (what must be TRUE):
+  1. User can swap credentials from testnet to mainnet via configuration
+  2. Pre-deployment check verifies sufficient mainnet balance before trading
+  3. Kill switch halts all trading when 20% drawdown is reached on mainnet
+  4. System validates it is connected to expected environment (testnet vs mainnet)
+**Plans**: TBD
+
+Plans:
+- [ ] 12-01: TBD
+- [ ] 12-02: TBD
+
 ## Progress
+
+**Execution Order:** Phases execute in numeric order: 10 -> 11 -> 12
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -45,7 +107,10 @@ See: `.planning/milestones/v1.1-ROADMAP.md` for full details.
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
+| 10. Shadow Mode Infrastructure | v1.2 | 0/TBD | Not started | - |
+| 11. Shadow Validation | v1.2 | 0/TBD | Not started | - |
+| 12. Live Deployment | v1.2 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-16 after v1.1 milestone shipped*
+*Last updated: 2026-03-16 after v1.2 roadmap created*
