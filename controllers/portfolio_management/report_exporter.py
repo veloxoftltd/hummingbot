@@ -12,6 +12,7 @@ Per CONTEXT.md:
 """
 
 import json
+import logging
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -19,6 +20,10 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 import pandas as pd
+
+from controllers.portfolio_management.report_index import regenerate_report_index
+
+logger = logging.getLogger(__name__)
 
 
 class DecimalEncoder(json.JSONEncoder):
@@ -215,5 +220,11 @@ def export_report_triad(
         output_path=json_path,
     )
     result_paths["json"] = json_path
+
+    # Auto-regenerate index
+    try:
+        regenerate_report_index(base_path.parent)
+    except Exception as e:
+        logger.warning(f"Failed to regenerate report index: {e}")
 
     return result_paths
