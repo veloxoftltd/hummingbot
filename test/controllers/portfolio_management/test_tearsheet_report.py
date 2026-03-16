@@ -201,30 +201,161 @@ class TestGenerateTearsheet:
                 )
 
 
-# Tests for Plan 09-03 - keep skipped until that plan executes
-@pytest.mark.skip(reason="Plan 09-03: stubs - implementation pending")
+# Tests for Plan 09-03 - regime analysis
 class TestCalculateRegimeMetrics:
     """Tests for calculate_regime_metrics() - Plan 09-03 Task 1"""
 
     def test_separates_trades_by_adx_threshold(self):
         """calculate_regime_metrics() separates trades by ADX threshold 25"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import calculate_regime_metrics
+
+        # Create trades DataFrame with timestamps
+        trades = pd.DataFrame({
+            "timestamp": [
+                1704067200000,  # 2024-01-01 - will have ADX 30 (trending)
+                1704153600000,  # 2024-01-02 - will have ADX 20 (ranging)
+                1704240000000,  # 2024-01-03 - will have ADX 35 (trending)
+                1704326400000,  # 2024-01-04 - will have ADX 15 (ranging)
+            ],
+            "pnl": [100.0, 50.0, 150.0, -30.0],
+            "returns": [0.10, 0.05, 0.15, -0.03],
+        })
+
+        # Create features DataFrame with ADX_14 values
+        features = pd.DataFrame({
+            "timestamp": [
+                1704067200000,  # ADX 30
+                1704153600000,  # ADX 20
+                1704240000000,  # ADX 35
+                1704326400000,  # ADX 15
+            ],
+            "ADX_14": [30.0, 20.0, 35.0, 15.0],
+        })
+
+        result = calculate_regime_metrics(trades, features, adx_threshold=25.0)
+
+        # Should have both trending and ranging keys
+        assert "trending" in result
+        assert "ranging" in result
+        # Trending: 2 trades (ADX 30 and 35), Ranging: 2 trades (ADX 20 and 15)
+        assert result["trending"]["trade_count"] == 2
+        assert result["ranging"]["trade_count"] == 2
 
     def test_trending_metrics_from_adx_above_25(self):
         """Trending metrics calculated only from ADX >= 25 trades"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import calculate_regime_metrics
+
+        # Create trades - all above ADX 25 threshold
+        trades = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000],
+            "pnl": [100.0, 150.0, 50.0],
+            "returns": [0.10, 0.15, 0.05],
+        })
+
+        features = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000],
+            "ADX_14": [30.0, 35.0, 28.0],  # All above 25
+        })
+
+        result = calculate_regime_metrics(trades, features, adx_threshold=25.0)
+
+        # All trades should be in trending
+        assert result["trending"]["trade_count"] == 3
+        assert result["trending"]["total_pnl"] == 300.0
+        # Win rate should be 100% (all positive)
+        assert result["trending"]["win_rate"] == 1.0
+        # Ranging should have 0 trades
+        assert result["ranging"]["trade_count"] == 0
 
     def test_ranging_metrics_from_adx_below_25(self):
         """Ranging metrics calculated only from ADX < 25 trades"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import calculate_regime_metrics
+
+        # Create trades - all below ADX 25 threshold
+        trades = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000],
+            "pnl": [50.0, -30.0, 80.0],
+            "returns": [0.05, -0.03, 0.08],
+        })
+
+        features = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000],
+            "ADX_14": [15.0, 20.0, 18.0],  # All below 25
+        })
+
+        result = calculate_regime_metrics(trades, features, adx_threshold=25.0)
+
+        # All trades should be in ranging
+        assert result["ranging"]["trade_count"] == 3
+        assert result["ranging"]["total_pnl"] == 100.0  # 50 - 30 + 80
+        # Win rate should be 66.67% (2/3 positive)
+        assert abs(result["ranging"]["win_rate"] - 2 / 3) < 0.01
+        # Trending should have 0 trades
+        assert result["trending"]["trade_count"] == 0
 
     def test_returns_full_metrics_dict_per_regime(self):
         """Returns full metrics dict (sharpe, pf, win_rate, max_dd) per regime"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import calculate_regime_metrics
+
+        trades = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000, 1704326400000],
+            "pnl": [100.0, 50.0, 150.0, -30.0],
+            "returns": [0.10, 0.05, 0.15, -0.03],
+        })
+
+        features = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000, 1704240000000, 1704326400000],
+            "ADX_14": [30.0, 20.0, 35.0, 15.0],
+        })
+
+        result = calculate_regime_metrics(trades, features, adx_threshold=25.0)
+
+        # Check that trending regime has all required metrics
+        trending = result["trending"]
+        assert "sharpe_ratio" in trending
+        assert "profit_factor" in trending
+        assert "win_rate" in trending
+        assert "max_drawdown" in trending
+        assert "trade_count" in trending
+        assert "total_pnl" in trending
+
+        # Check that ranging regime has all required metrics
+        ranging = result["ranging"]
+        assert "sharpe_ratio" in ranging
+        assert "profit_factor" in ranging
+        assert "win_rate" in ranging
+        assert "max_drawdown" in ranging
+        assert "trade_count" in ranging
+        assert "total_pnl" in ranging
 
     def test_handles_all_trades_in_one_regime(self):
         """Handles case where all trades are in one regime"""
-        pass
+        from controllers.portfolio_management.tearsheet_report import calculate_regime_metrics
+
+        # All trades in trending regime
+        trades = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000],
+            "pnl": [100.0, 50.0],
+            "returns": [0.10, 0.05],
+        })
+
+        features = pd.DataFrame({
+            "timestamp": [1704067200000, 1704153600000],
+            "ADX_14": [30.0, 40.0],  # All above 25
+        })
+
+        result = calculate_regime_metrics(trades, features, adx_threshold=25.0)
+
+        # Should still have both keys
+        assert "trending" in result
+        assert "ranging" in result
+        # Trending has all trades
+        assert result["trending"]["trade_count"] == 2
+        # Ranging has 0 trades but valid metrics structure
+        assert result["ranging"]["trade_count"] == 0
+        assert result["ranging"]["sharpe_ratio"] == 0.0
+        assert result["ranging"]["profit_factor"] == 0.0
+        assert result["ranging"]["win_rate"] == 0.0
 
 
 @pytest.mark.skip(reason="Plan 09-03: stubs - implementation pending")

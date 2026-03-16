@@ -15,8 +15,9 @@ Usage:
     )
 """
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, Optional
 
+import numpy as np
 import pandas as pd
 import quantstats as qs
 
@@ -108,6 +109,122 @@ def calculate_buy_and_hold_benchmark(
     returns.name = "Benchmark"
 
     return returns
+
+
+def calculate_regime_metrics(
+    trades: pd.DataFrame,
+    features: pd.DataFrame,
+    adx_threshold: float = 25.0,
+) -> Dict[str, Dict[str, Any]]:
+    """
+    Calculate performance metrics separated by market regime (trending vs ranging).
+
+    Uses ADX_14 at trade entry time to classify trades:
+    - ADX >= threshold: Trending regime
+    - ADX < threshold: Ranging regime
+
+    For each regime, calculates:
+    - sharpe_ratio: Annualized (sqrt(365) * mean/std of returns)
+    - profit_factor: sum(positive_pnl) / abs(sum(negative_pnl))
+    - win_rate: count(pnl > 0) / total_trades
+    - max_drawdown: Maximum peak-to-trough decline in cumulative returns
+    - trade_count: Number of trades in regime
+    - total_pnl: Sum of PnL
+
+    Args:
+        trades: DataFrame with columns:
+            - timestamp: int (milliseconds since epoch)
+            - pnl: float (trade profit/loss)
+            - returns: float (trade return as decimal)
+        features: DataFrame with columns:
+            - timestamp: int (milliseconds since epoch)
+            - ADX_14: float (ADX indicator value)
+        adx_threshold: ADX threshold for regime classification (default 25.0)
+
+    Returns:
+        Dict with "trending" and "ranging" keys, each containing metrics dict
+    """
+    if trades.empty or features.empty:
+        empty_metrics = {
+            "sharpe_ratio": 0.0,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "max_drawdown": 0.0,
+            "trade_count": 0,
+            "total_pnl": 0.0,
+        }
+        return {"trending": empty_metrics.copy(), "ranging": empty_metrics.copy()}
+
+    # Make copies and ensure sorted
+    trades_df = trades.copy().sort_values("timestamp").reset_index(drop=True)
+    features_df = features.copy().sort_values("timestamp").reset_index(drop=True)
+
+    # Merge trades with ADX using merge_asof (backward looking)
+    merged = pd.merge_asof(
+        trades_df,
+        features_df[["timestamp", "ADX_14"]],
+        on="timestamp",
+        direction="backward",
+    )
+
+    # Classify regimes
+    merged["regime"] = np.where(merged["ADX_14"] >= adx_threshold, "trending", "ranging")
+
+    # Calculate metrics for each regime
+    result = {}
+    for regime in ["trending", "ranging"]:
+        regime_trades = merged[merged["regime"] == regime]
+
+        if regime_trades.empty:
+            result[regime] = {
+                "sharpe_ratio": 0.0,
+                "profit_factor": 0.0,
+                "win_rate": 0.0,
+                "max_drawdown": 0.0,
+                "trade_count": 0,
+                "total_pnl": 0.0,
+            }
+        else:
+            # Basic counts
+            trade_count = len(regime_trades)
+            total_pnl = float(regime_trades["pnl"].sum())
+
+            # Win rate
+            winning_trades = (regime_trades["pnl"] > 0).sum()
+            win_rate = float(winning_trades / trade_count) if trade_count > 0 else 0.0
+
+            # Profit factor
+            positive_pnl = regime_trades[regime_trades["pnl"] > 0]["pnl"].sum()
+            negative_pnl = regime_trades[regime_trades["pnl"] < 0]["pnl"].sum()
+            if negative_pnl < 0:
+                profit_factor = float(positive_pnl / abs(negative_pnl))
+            else:
+                # No losing trades
+                profit_factor = float(positive_pnl) if positive_pnl > 0 else 0.0
+
+            # Sharpe ratio (annualized)
+            returns = regime_trades["returns"]
+            if len(returns) > 1 and returns.std() > 0:
+                sharpe_ratio = float(returns.mean() / returns.std() * np.sqrt(365))
+            else:
+                sharpe_ratio = 0.0
+
+            # Max drawdown
+            cumulative = regime_trades["pnl"].cumsum()
+            running_max = cumulative.cummax()
+            drawdown = cumulative - running_max
+            max_drawdown = float(drawdown.min()) if len(drawdown) > 0 else 0.0
+
+            result[regime] = {
+                "sharpe_ratio": sharpe_ratio,
+                "profit_factor": profit_factor,
+                "win_rate": win_rate,
+                "max_drawdown": max_drawdown,
+                "trade_count": trade_count,
+                "total_pnl": total_pnl,
+            }
+
+    return result
 
 
 def generate_tearsheet(
