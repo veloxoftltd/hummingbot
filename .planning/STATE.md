@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Comprehensive Backtesting
-status: in-progress
-stopped_at: Completed 09-01-PLAN.md
-last_updated: "2026-03-16T12:35:57.000Z"
-last_activity: 2026-03-16 - Completed plan 09-01 (Quantstats Tearsheet Integration)
+status: complete
+stopped_at: Completed 09-04-PLAN.md
+last_updated: "2026-03-16T12:45:00.000Z"
+last_activity: 2026-03-16 - Completed plan 09-04 (Report Index)
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 16
-  completed_plans: 15
-  percent: 94
+  completed_plans: 16
+  percent: 100
 ---
 
 # Project State
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 Milestone: v1.1 Comprehensive Backtesting
 Phase: 9 of 9 (Comprehensive Reporting)
-Plan: 3 of 5 in current phase (09-00, 09-01, 09-02 complete)
-Status: In Progress
-Last activity: 2026-03-16 - Completed plan 09-01 (Quantstats Tearsheet Integration)
+Plan: 5 of 5 in current phase (09-00, 09-01, 09-02, 09-03, 09-04 complete)
+Status: Complete
+Last activity: 2026-03-16 - Completed plan 09-04 (Report Index)
 
-Progress: [█████████░] 94% (15 of 16 plans complete)
+Progress: [██████████] 100% (16 of 16 plans complete)
 
 ## Performance Metrics
 
@@ -59,6 +59,8 @@ Progress: [█████████░] 94% (15 of 16 plans complete)
 | 9 (09-00) | 1 | 4 min | 4 min |
 | 9 (09-01) | 1 | 7 min | 7 min |
 | 9 (09-02) | 1 | 5 min | 5 min |
+| 9 (09-03) | 1 | 5 min | 5 min |
+| 9 (09-04) | 1 | 5 min | 5 min |
 
 *Updated after each plan completion*
 
@@ -117,6 +119,13 @@ Recent decisions affecting current work:
 - 09-02: JSON output uses indent=2 for readability
 - 09-02: Markdown tables generated via pandas to_markdown(index=False)
 - 09-02: Export helpers return flat Dict[str, Any] for easy serialization
+- 09-03: ADX threshold 25 for regime classification (consistent with prior phases)
+- 09-03: merge_asof direction=backward for ADX at trade entry time
+- 09-03: Side-by-side Plotly subplots for trending vs ranging equity curves
+- 09-03: Regime section appended to quantstats HTML after generation
+- 09-04: Index groups reports by type with sections for tearsheet, comparison, optimization, stress
+- 09-04: Related reports section limited to 5 same-type reports
+- 09-04: Index regeneration failure is logged but doesn't fail export
 
 ### Pending Todos
 
@@ -128,9 +137,9 @@ None active.
 
 ## Session Continuity
 
-Last session: 2026-03-16T12:35:57.000Z
-Stopped at: Completed 09-01-PLAN.md
-Resume file: .planning/phases/09-comprehensive-reporting/09-03-PLAN.md
+Last session: 2026-03-16T12:45:00.000Z
+Stopped at: Completed 09-04-PLAN.md
+Resume file: N/A - Phase 9 complete
 
 ---
-*Phase 9 in progress. Milestone v1.1 Comprehensive Backtesting at 94%.*
+*Phase 9 complete. Milestone v1.1 Comprehensive Backtesting at 100%.*
