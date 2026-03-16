@@ -8,6 +8,15 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 **Bots must execute profitable trades.** Signal generation, position management, risk controls, and strategy validation all serve this single purpose.
 
+## Current Milestone: v1.2 Testnet Validation & Live Deployment
+
+**Goal:** Validate system performance on testnet, add shadow mode for live market validation, and deploy with real capital.
+
+**Target features:**
+- 2-week testnet validation run (hit Sharpe >1.0, win rate >50%, drawdown <20%)
+- Shadow mode: signals on live data, log trades without execution
+- Live deployment: swap testnet credentials for mainnet
+
 ## Current State
 
 **v1.1 Shipped:** 2026-03-16
@@ -75,9 +84,9 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 ### Active
 
-- [ ] 2-week testnet validation run
-- [ ] Live performance vs backtest comparison
-- [ ] Production deployment with real capital
+- [ ] 2-week testnet validation (Sharpe >1.0, win rate >50%, drawdown <20%)
+- [ ] Shadow mode for live market validation
+- [ ] Live deployment with real capital ($5k)
 
 ### Out of Scope
 
@@ -130,4 +139,4 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 - **Latency**: 1-minute minimum timeframe
 
 ---
-*Last updated: 2026-03-16 after v1.1 milestone*
+*Last updated: 2026-03-16 after starting v1.2 milestone*
