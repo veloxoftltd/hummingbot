@@ -689,3 +689,35 @@ def _build_best_params_section(result: "OptimizationResult") -> str:
         <div class="json-block">{params_json}</div>
     </div>
     """
+
+
+def get_optimization_metrics(result: "OptimizationResult") -> dict:
+    """Extract metrics dict from optimization result for export.
+
+    Returns a flat dict suitable for JSON serialization and markdown table generation.
+
+    Args:
+        result: OptimizationResult from WalkForwardOptimizer
+
+    Returns:
+        Dict with optimization metrics
+    """
+    metrics = {
+        "strategy_name": result.strategy_name,
+        "regime": result.regime,
+        "study_name": result.study_name,
+        "total_trials": result.total_trials,
+        "accepted_trials": result.accepted_trials,
+        "rejected_trials": result.rejected_trials,
+        "best_wfe": float(result.best_wfe) if result.best_wfe else 0.0,
+        "best_oos_pf": float(result.best_oos_pf) if result.best_oos_pf else 0.0,
+        "best_params": result.best_params if result.best_params else {},
+    }
+
+    # Calculate acceptance rate
+    if result.total_trials > 0:
+        metrics["acceptance_rate"] = result.accepted_trials / result.total_trials
+    else:
+        metrics["acceptance_rate"] = 0.0
+
+    return metrics

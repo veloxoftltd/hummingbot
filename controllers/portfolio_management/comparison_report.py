@@ -744,3 +744,39 @@ def _calculate_calmar(result: NormalizedBacktestResult) -> str:
 
     calmar = result.net_pnl_pct / abs(result.max_drawdown_pct)
     return f"{calmar:.3f}"
+
+
+def get_comparison_metrics(results: List[NormalizedBacktestResult]) -> Dict[str, Any]:
+    """Extract metrics dict from comparison results for export.
+
+    Flattens metrics from all compared strategies into a single dict
+    suitable for JSON serialization and markdown table generation.
+
+    Args:
+        results: List of NormalizedBacktestResult to export
+
+    Returns:
+        Dict with flattened metrics for each strategy
+    """
+    metrics: Dict[str, Any] = {
+        "num_strategies": len(results),
+    }
+
+    for idx, result in enumerate(results, start=1):
+        prefix = f"strategy_{idx}"
+
+        metrics[f"{prefix}_name"] = result.strategy_name
+        metrics[f"{prefix}_type"] = result.strategy_type
+        metrics[f"{prefix}_net_pnl_quote"] = float(result.net_pnl_quote)
+        metrics[f"{prefix}_net_pnl_pct"] = float(result.net_pnl_pct)
+        metrics[f"{prefix}_sharpe_ratio"] = float(result.sharpe_ratio)
+        metrics[f"{prefix}_max_drawdown_pct"] = float(result.max_drawdown_pct)
+        metrics[f"{prefix}_total_trades"] = result.total_trades
+        metrics[f"{prefix}_win_rate"] = float(result.win_rate)
+        metrics[f"{prefix}_profit_factor"] = float(result.profit_factor)
+        metrics[f"{prefix}_trending_pnl_pct"] = float(result.trending_pnl_pct)
+        metrics[f"{prefix}_ranging_pnl_pct"] = float(result.ranging_pnl_pct)
+        metrics[f"{prefix}_trending_trades"] = result.trending_trades
+        metrics[f"{prefix}_ranging_trades"] = result.ranging_trades
+
+    return metrics

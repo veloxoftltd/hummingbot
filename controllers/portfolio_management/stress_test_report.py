@@ -629,3 +629,57 @@ def _build_volatility_section(volatility_results: Optional[Dict[str, Any]]) -> s
         </div>
     </section>
     """
+
+
+def get_stress_test_metrics(
+    mc_result: MonteCarloResult,
+    crash_results: Optional[Dict[str, Any]] = None,
+    volatility_results: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Extract metrics dict from stress test results for export.
+
+    Returns a flat dict suitable for JSON serialization and markdown table generation.
+
+    Args:
+        mc_result: MonteCarloResult from Monte Carlo simulation
+        crash_results: Optional dict with crash backtest metrics
+        volatility_results: Optional dict with volatility scaling backtest metrics
+
+    Returns:
+        Dict with stress test metrics
+    """
+    metrics: Dict[str, Any] = {
+        # Monte Carlo summary
+        "mc_iterations": mc_result.n_iterations,
+        "mc_sharpe_median": float(mc_result.sharpe_median),
+        "mc_sharpe_p5": float(mc_result.sharpe_p5),
+        "mc_sharpe_p95": float(mc_result.sharpe_p95),
+        "mc_profit_factor_median": float(mc_result.profit_factor_median),
+        "mc_profit_factor_p5": float(mc_result.profit_factor_p5),
+        "mc_profit_factor_p95": float(mc_result.profit_factor_p95),
+        "mc_max_drawdown_median": float(mc_result.max_drawdown_median),
+        "mc_max_drawdown_p5": float(mc_result.max_drawdown_p5),
+        "mc_max_drawdown_p95": float(mc_result.max_drawdown_p95),
+    }
+
+    # Add crash scenario metrics if available
+    if crash_results is not None:
+        metrics["crash_scenario"] = crash_results.get("scenario", "30% Crash")
+        metrics["crash_net_pnl_pct"] = float(crash_results.get("net_pnl_pct", 0))
+        metrics["crash_sharpe_ratio"] = float(crash_results.get("sharpe_ratio", 0))
+        metrics["crash_max_drawdown"] = float(crash_results.get("max_drawdown", 0))
+        metrics["crash_profit_factor"] = float(crash_results.get("profit_factor", 0))
+        metrics["crash_win_rate"] = float(crash_results.get("win_rate", 0))
+        metrics["crash_total_trades"] = crash_results.get("total_trades", 0)
+
+    # Add volatility scenario metrics if available
+    if volatility_results is not None:
+        metrics["volatility_scenario"] = volatility_results.get("scenario", "2x Volatility")
+        metrics["volatility_net_pnl_pct"] = float(volatility_results.get("net_pnl_pct", 0))
+        metrics["volatility_sharpe_ratio"] = float(volatility_results.get("sharpe_ratio", 0))
+        metrics["volatility_max_drawdown"] = float(volatility_results.get("max_drawdown", 0))
+        metrics["volatility_profit_factor"] = float(volatility_results.get("profit_factor", 0))
+        metrics["volatility_win_rate"] = float(volatility_results.get("win_rate", 0))
+        metrics["volatility_total_trades"] = volatility_results.get("total_trades", 0)
+
+    return metrics
