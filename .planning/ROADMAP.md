@@ -115,7 +115,7 @@ Plans:
 | 6. Core Comparison | v1.1 | 4/4 | Complete | 2026-03-13 |
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
-| 9. Comprehensive Reporting | v1.1 | 0/5 | Planned | - |
+| 9. Comprehensive Reporting | 2/5 | In Progress|  | - |
 
 ---
 *Roadmap created: 2026-03-13*

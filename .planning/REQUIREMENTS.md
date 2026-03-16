@@ -32,10 +32,10 @@ Requirements for comprehensive backtesting milestone. Each maps to roadmap phase
 
 ### Reporting
 
-- [ ] **REPORT-01**: User can generate HTML tear sheet with quantstats
-- [ ] **REPORT-02**: Report includes 70+ performance metrics
-- [ ] **REPORT-03**: Report shows regime-aware analysis (trending vs ranging periods)
-- [ ] **REPORT-04**: User can export comparison results to markdown/HTML
+- [x] **REPORT-01**: User can generate HTML tear sheet with quantstats
+- [x] **REPORT-02**: Report includes 70+ performance metrics
+- [x] **REPORT-03**: Report shows regime-aware analysis (trending vs ranging periods)
+- [x] **REPORT-04**: User can export comparison results to markdown/HTML
 
 ## v1.2 Requirements (Deferred)
 
@@ -74,10 +74,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STRESS-03 | Phase 8 | Complete |
 | STRESS-04 | Phase 8 | Complete |
 | STRESS-05 | Phase 8 | Complete |
-| REPORT-01 | Phase 9 | Pending |
-| REPORT-02 | Phase 9 | Pending |
-| REPORT-03 | Phase 9 | Pending |
-| REPORT-04 | Phase 9 | Pending |
+| REPORT-01 | Phase 9 | Complete |
+| REPORT-02 | Phase 9 | Complete |
+| REPORT-03 | Phase 9 | Complete |
+| REPORT-04 | Phase 9 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 18 total

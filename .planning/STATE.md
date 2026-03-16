@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Comprehensive Backtesting
-status: completed
-stopped_at: Phase 9 context gathered
-last_updated: "2026-03-16T10:16:56.205Z"
-last_activity: 2026-03-16 - Completed plan 08-04 (Gap Closure - STRESS-01/02 wiring)
+status: in-progress
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-03-16T12:33:15.000Z"
+last_activity: 2026-03-16 - Completed plan 09-02 (Multi-Format Report Export)
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
+  total_plans: 16
+  completed_plans: 14
+  percent: 88
 ---
 
 # Project State
@@ -21,17 +21,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-12)
 
 **Core value:** Bots must execute profitable trades
-**Current focus:** Phase 6 - Core Comparison COMPLETE (v1.1 Comprehensive Backtesting)
+**Current focus:** Phase 9 - Comprehensive Reporting (v1.1 Comprehensive Backtesting)
 
 ## Current Position
 
 Milestone: v1.1 Comprehensive Backtesting
-Phase: 8 of 9 (Stress Testing)
-Plan: 4 of 4 in current phase (Complete)
-Status: Phase Complete
-Last activity: 2026-03-16 - Completed plan 08-04 (Gap Closure - STRESS-01/02 wiring)
+Phase: 9 of 9 (Comprehensive Reporting)
+Plan: 2 of 5 in current phase
+Status: In Progress
+Last activity: 2026-03-16 - Completed plan 09-02 (Multi-Format Report Export)
 
-Progress: [=================================] 100% (11 of 11 plans complete)
+Progress: [████████░░] 88% (14 of 16 plans complete)
 
 ## Performance Metrics
 
@@ -56,6 +56,8 @@ Progress: [=================================] 100% (11 of 11 plans complete)
 | 8 (08-02) | 1 | 6 min | 6 min |
 | 8 (08-03) | 1 | 11 min | 11 min |
 | 8 (08-04) | 1 | 2 min | 2 min |
+| 9 (09-00) | 1 | 4 min | 4 min |
+| 9 (09-02) | 1 | 5 min | 5 min |
 
 *Updated after each plan completion*
 
@@ -105,6 +107,11 @@ Recent decisions affecting current work:
 - 08-03: Script uses lazy imports to avoid loading heavy modules at startup
 - 08-04: Fresh BacktestingEngineBase per stress scenario to avoid cache pollution
 - 08-04: Set timestamp index before transformation, reset after for compatibility
+- [Phase 09]: Used pytest.mark.skip at module level for Nyquist compliance
+- 09-02: DecimalEncoder handles Decimal, numpy float/int, and ndarray types
+- 09-02: JSON output uses indent=2 for readability
+- 09-02: Markdown tables generated via pandas to_markdown(index=False)
+- 09-02: Export helpers return flat Dict[str, Any] for easy serialization
 
 ### Pending Todos
 
@@ -116,9 +123,9 @@ None active.
 
 ## Session Continuity
 
-Last session: 2026-03-16T10:16:56.204Z
-Stopped at: Phase 9 context gathered
-Resume file: .planning/phases/09-comprehensive-reporting/09-CONTEXT.md
+Last session: 2026-03-16T12:33:54.359Z
+Stopped at: Completed 09-00-PLAN.md
+Resume file: None
 
 ---
-*Phase 8 complete. Milestone v1.1 Comprehensive Backtesting at 100%.*
+*Phase 9 in progress. Milestone v1.1 Comprehensive Backtesting at 81%.*
