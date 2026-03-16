@@ -56,11 +56,12 @@ See: `.planning/milestones/v1.1-ROADMAP.md` for full details.
   2. Every trade decision is logged with timestamp, indicators, signal type, sizing, and risk barriers
   3. Shadow mode uses live market data (not historical replay)
   4. Logs are queryable for later analysis
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 10-01: TBD
-- [ ] 10-02: TBD
+- [ ] 10-01-PLAN.md — ShadowSignal ORM model and slippage/fill probability calculations
+- [ ] 10-02-PLAN.md — ShadowModeOrchestrator wrapper, ShadowSignalRecorder, deployment_mode config
+- [ ] 10-03-PLAN.md — CLI 'shadow status' command integration
 
 ### Phase 11: Shadow Validation
 **Goal**: Shadow mode tracks theoretical P&L and validates strategy performance
@@ -107,10 +108,10 @@ Plans:
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
-| 10. Shadow Mode Infrastructure | v1.2 | 0/TBD | Not started | - |
+| 10. Shadow Mode Infrastructure | v1.2 | 0/3 | Planning complete | - |
 | 11. Shadow Validation | v1.2 | 0/TBD | Not started | - |
 | 12. Live Deployment | v1.2 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-16 after v1.2 roadmap created*
+*Last updated: 2026-03-16 after Phase 10 planning*
