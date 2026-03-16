@@ -95,3 +95,18 @@ try:
     ])
 except ImportError:
     pass
+
+# Tearsheet report - requires quantstats
+try:
+    from controllers.portfolio_management.tearsheet_report import (  # noqa: F401
+        calculate_buy_and_hold_benchmark,
+        equity_curve_to_returns,
+        generate_tearsheet,
+    )
+    __all__.extend([
+        "generate_tearsheet",
+        "equity_curve_to_returns",
+        "calculate_buy_and_hold_benchmark",
+    ])
+except ImportError:
+    pass
