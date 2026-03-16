@@ -1,0 +1,77 @@
+# Requirements: Profitable Crypto Trading Bots
+
+**Defined:** 2026-03-16
+**Core Value:** Bots must execute profitable trades
+
+## v1.2 Requirements
+
+Requirements for testnet validation, shadow mode, and live deployment.
+
+### Shadow Mode
+
+- [ ] **SHADOW-01**: System can generate signals without executing trades (signal-only mode)
+- [ ] **SHADOW-02**: Trade decisions are logged with full context (timestamp, indicators, signal, sizing, risk barriers)
+- [ ] **SHADOW-03**: Shadow P&L is calculated from logged signals vs actual price movements
+
+### Testnet Validation
+
+- [ ] **TEST-01**: System runs 2-week testnet validation with metrics tracking
+- [ ] **TEST-02**: Validation results show Sharpe >1.0, win rate >50%, drawdown <20%
+
+### Live Deployment
+
+- [ ] **DEPLOY-01**: Credentials can be swapped from testnet to mainnet
+- [ ] **DEPLOY-02**: Pre-deployment check verifies sufficient mainnet balance
+- [ ] **DEPLOY-03**: Kill switch halts trading at 20% drawdown on mainnet
+
+## Future Requirements
+
+Deferred to v1.3+ milestones.
+
+### Strategy Evolution
+
+- **EVOLVE-01**: System auto-adjusts parameters based on live trading results
+- **EVOLVE-02**: Periodic re-optimization runs using recent performance data
+- **EVOLVE-03**: Strategy degradation detection triggers alerts
+
+### Complex Strategy Support
+
+- **COMPLEX-01**: Backtesting supports multi-indicator patterns beyond RSI+MACD+BB
+- **COMPLEX-02**: Machine learning signals can be integrated into confluence
+- **COMPLEX-03**: Strategy complexity does not degrade backtest performance
+
+## Out of Scope
+
+Explicitly excluded from v1.2.
+
+| Feature | Reason |
+|---------|--------|
+| Automatic shadow-to-live promotion | Requires human review of results |
+| Multi-exchange shadow mode | Complexity without proportional value |
+| Real-time paper trading P&L display | Creates false confidence; paper != live |
+| Auto-scaling position sizes | Requires proven profitability first |
+| Side-by-side comparison dashboard | Nice to have, defer to v1.3 |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| SHADOW-01 | TBD | Pending |
+| SHADOW-02 | TBD | Pending |
+| SHADOW-03 | TBD | Pending |
+| TEST-01 | TBD | Pending |
+| TEST-02 | TBD | Pending |
+| DEPLOY-01 | TBD | Pending |
+| DEPLOY-02 | TBD | Pending |
+| DEPLOY-03 | TBD | Pending |
+
+**Coverage:**
+- v1.2 requirements: 8 total
+- Mapped to phases: 0
+- Unmapped: 8 (pending roadmap creation)
+
+---
+*Requirements defined: 2026-03-16*
+*Last updated: 2026-03-16 after initial definition*
