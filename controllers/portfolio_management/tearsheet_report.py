@@ -439,11 +439,150 @@ def build_adx_histogram(
     """
 
 
+def _build_regime_metrics_table(regime_metrics: Dict[str, Dict[str, Any]]) -> str:
+    """
+    Build HTML table showing regime metrics comparison.
+
+    Args:
+        regime_metrics: Dict from calculate_regime_metrics()
+
+    Returns:
+        HTML string for metrics table
+    """
+    trending = regime_metrics["trending"]
+    ranging = regime_metrics["ranging"]
+
+    def format_metric(value: float, fmt: str = ".2f") -> str:
+        """Format metric value."""
+        return f"{value:{fmt}}"
+
+    def format_pct(value: float) -> str:
+        """Format as percentage."""
+        return f"{value:.1%}"
+
+    rows = [
+        ("Trade Count", str(trending["trade_count"]), str(ranging["trade_count"])),
+        ("Total PnL", format_metric(trending["total_pnl"]), format_metric(ranging["total_pnl"])),
+        ("Sharpe Ratio", format_metric(trending["sharpe_ratio"]), format_metric(ranging["sharpe_ratio"])),
+        ("Profit Factor", format_metric(trending["profit_factor"]), format_metric(ranging["profit_factor"])),
+        ("Win Rate", format_pct(trending["win_rate"]), format_pct(ranging["win_rate"])),
+        ("Max Drawdown", format_metric(trending["max_drawdown"]), format_metric(ranging["max_drawdown"])),
+    ]
+
+    rows_html = "".join([
+        f"<tr><td>{name}</td><td>{trend_val}</td><td>{range_val}</td></tr>"
+        for name, trend_val, range_val in rows
+    ])
+
+    return f"""
+    <table class="regime-metrics-table">
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Trending (ADX >= 25)</th>
+                <th>Ranging (ADX &lt; 25)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {rows_html}
+        </tbody>
+    </table>
+    """
+
+
+def _build_regime_section(
+    trades: pd.DataFrame,
+    features: pd.DataFrame,
+    adx_threshold: float = 25.0,
+) -> str:
+    """
+    Build complete regime analysis HTML section.
+
+    Args:
+        trades: DataFrame with timestamp, pnl, returns columns
+        features: DataFrame with timestamp, ADX_14 columns
+        adx_threshold: ADX threshold for regime classification
+
+    Returns:
+        HTML string for regime analysis section
+    """
+    # Calculate regime metrics
+    regime_metrics = calculate_regime_metrics(trades, features, adx_threshold)
+
+    # Build components
+    metrics_table = _build_regime_metrics_table(regime_metrics)
+    equity_chart = build_regime_equity_chart(trades, features, adx_threshold)
+    adx_histogram = build_adx_histogram(features, adx_threshold)
+
+    return f"""
+    <section class="regime-analysis">
+        <h2 style="color: #eee; border-bottom: 2px solid #2196f3; padding-bottom: 10px;">
+            Regime Analysis
+        </h2>
+        <p style="color: #aaa; margin-bottom: 20px;">
+            Performance breakdown by market regime. Trades are classified based on ADX_14 at entry time:
+            Trending (ADX >= {adx_threshold}) vs Ranging (ADX &lt; {adx_threshold}).
+        </p>
+        <div class="regime-metrics" style="margin-bottom: 30px;">
+            {metrics_table}
+        </div>
+        <div class="regime-charts" style="margin-bottom: 30px;">
+            {equity_chart}
+        </div>
+        <div class="adx-distribution">
+            {adx_histogram}
+        </div>
+    </section>
+    <style>
+        .regime-analysis {{
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }}
+        .regime-metrics-table {{
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+            background: #16213e;
+        }}
+        .regime-metrics-table th,
+        .regime-metrics-table td {{
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #333;
+            color: #eee;
+        }}
+        .regime-metrics-table th {{
+            background: #1a1a2e;
+            color: #aaa;
+            text-align: center;
+            font-weight: 600;
+        }}
+        .regime-metrics-table td:first-child {{
+            text-align: left;
+        }}
+        .regime-metrics-table tr:hover {{
+            background: rgba(255, 255, 255, 0.05);
+        }}
+        .no-data {{
+            color: #aaa;
+            font-style: italic;
+            padding: 20px;
+            text-align: center;
+        }}
+    </style>
+    """
+
+
 def generate_tearsheet(
     equity_curve: pd.DataFrame,
     strategy_name: str,
     output_path: Path,
     candles: Optional[pd.DataFrame] = None,
+    trades: Optional[pd.DataFrame] = None,
+    features: Optional[pd.DataFrame] = None,
 ) -> Optional[Path]:
     """
     Generate a quantstats HTML tearsheet for the given equity curve.
@@ -455,6 +594,7 @@ def generate_tearsheet(
     - Drawdown analysis
     - Rolling volatility and Sharpe
     - Benchmark comparison (if candles provided)
+    - Regime analysis section (if trades and features provided)
 
     Args:
         equity_curve: DataFrame with timestamp (ms) and cumulative_returns columns
@@ -462,6 +602,10 @@ def generate_tearsheet(
         output_path: Path where to save the HTML file
         candles: Optional DataFrame for buy-and-hold benchmark comparison.
                  Must have timestamp (ms) and close columns.
+        trades: Optional DataFrame for regime analysis.
+                Must have timestamp (ms), pnl, and returns columns.
+        features: Optional DataFrame with ADX_14 for regime classification.
+                  Must have timestamp (ms) and ADX_14 columns.
 
     Returns:
         Path to the generated HTML file, or None if equity curve is empty
@@ -514,5 +658,29 @@ def generate_tearsheet(
         download_filename=str(output_path),
         periods_per_year=365,  # Crypto trades 24/7
     )
+
+    # If trades and features provided, append regime analysis section
+    if trades is not None and features is not None:
+        if not trades.empty and not features.empty:
+            # Read the generated HTML
+            html_content = output_path.read_text(encoding="utf-8")
+
+            # Build regime analysis section
+            regime_section = _build_regime_section(trades, features)
+
+            # Add Plotly CDN script if not already present
+            plotly_cdn = '<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>'
+            if plotly_cdn not in html_content:
+                # Insert before closing </head> or before </body>
+                if "</head>" in html_content:
+                    html_content = html_content.replace("</head>", f"{plotly_cdn}\n</head>")
+                else:
+                    html_content = html_content.replace("</body>", f"{plotly_cdn}\n</body>")
+
+            # Insert regime section before closing </body>
+            html_content = html_content.replace("</body>", f"{regime_section}\n</body>")
+
+            # Write back
+            output_path.write_text(html_content, encoding="utf-8")
 
     return output_path
