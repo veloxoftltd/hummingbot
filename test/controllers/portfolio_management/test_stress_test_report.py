@@ -129,8 +129,13 @@ class TestConfidenceBandVisualization:
             html = result_path.read_text()
 
             # Plotly fill='toself' for shaded region
-            # Could be single or double quotes
-            assert "fill='toself'" in html or 'fill="toself"' in html or "fill: 'toself'" in html
+            # Could be single or double quotes, or JSON format with escaped quotes
+            assert (
+                "fill='toself'" in html or
+                'fill="toself"' in html or
+                "fill: 'toself'" in html or
+                'fill": "toself"' in html
+            )
 
 
 class TestMetricsFormat:

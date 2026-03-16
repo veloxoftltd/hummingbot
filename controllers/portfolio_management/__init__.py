@@ -86,3 +86,12 @@ try:
     ])
 except ImportError:
     pass
+
+# Stress test report - pure Python, always available
+try:
+    from controllers.portfolio_management.stress_test_report import generate_stress_test_report  # noqa: F401
+    __all__.extend([
+        "generate_stress_test_report",
+    ])
+except ImportError:
+    pass
