@@ -1,273 +1,290 @@
 # Project Research Summary
 
-**Project:** Comprehensive Backtesting Pipeline (v1.1)
-**Domain:** Crypto trading strategy validation and comparison
-**Researched:** 2026-03-12
+**Project:** Shadow Mode & Live Deployment (v1.2)
+**Domain:** Crypto algorithmic trading system deployment
+**Researched:** 2026-03-16
 **Confidence:** HIGH
 
 ## Executive Summary
 
-The v1.1 Comprehensive Backtesting milestone builds on solid v1.0 foundations (BacktestingEngineBase, WalkForwardValidator, ParameterSensitivityAnalyzer) to create a production-ready validation pipeline. Research confirms the critical finding: **95% of strategies that backtest profitably fail in live trading**. The comprehensive backtesting pipeline must actively detect and prevent overfitting, look-ahead bias, and unrealistic fill assumptions—not just report performance metrics.
+Shadow mode and live deployment for v1.2 requires zero new library dependencies. Hummingbot's existing infrastructure provides paper trade exchange, testnet connectors, MQTT notifications, and event logging. The gap is not technological but operational: creating a signal-only mode that logs trade decisions with realistic fill assumptions, and establishing a safe promotion path from testnet to mainnet with proper credential isolation and risk controls.
 
-The recommended approach combines strategy comparison (directional vs grid vs funding rate), stress testing (crash scenarios, volatility simulation), and robust reporting (confidence intervals, regime-aware analysis) using industry-standard tools. The stack additions are minimal and well-justified: **joblib** for parallel execution (6-10x speedup), **pyarrow** for historical data caching (4x smaller than CSV), **plotly** for interactive visualization, and **quantstats** for professional-grade reporting. All integrate cleanly with the existing pandas/numpy/SQLAlchemy foundation.
+The recommended approach is a three-phase deployment: (1) Shadow Mode on mainnet data to validate signals with realistic slippage and fill probability models, (2) Testnet Validation with extended runs to verify reconnection and kill switch behavior, (3) Live Deployment with gradual capital scaling (starting at 10-25% of target) and explicit credential validation. The existing v1.0/v1.1 architecture—StrategyV2Base with ExecutorOrchestrator, controllers, and executors—requires only a thin ShadowModeOrchestrator wrapper to intercept ExecutorActions and log instead of execute.
 
-The key risk is **overfitting through parameter optimization**. Academic research shows regime-aware systems reduce error by 80% compared to static approaches, but only when validated using proper walk-forward analysis with out-of-sample degradation < 15%. The existing 70/15/15 split in WalkForwardValidator addresses this, but the comprehensive pipeline must enforce it consistently across all strategies and prevent meta-overfitting (adjusting validation windows to improve results).
+The primary risk is the 30-50% performance degradation observed when moving from paper to live trading. This stems from unrealistic fill assumptions (perfect execution at exact prices), missing slippage models, and credential confusion between environments. Prevention requires conservative slippage buffers (0.05-0.1% for major pairs), LIMIT_MAKER fill probability estimation based on order book depth, and explicit environment validation on startup. The 73% failure rate of automated trading accounts within six months is largely due to skipping shadow mode validation and deploying with inadequate risk controls.
 
 ## Key Findings
 
 ### Recommended Stack
 
-The existing Hummingbot stack (pandas ≥2.3.2, numpy ≥2.2.6, pandas-ta ≥0.4.71b, SQLAlchemy ≥1.4.49) provides the foundation. Four strategic additions enable comprehensive backtesting without architectural changes:
+Zero new dependencies required for v1.2. Hummingbot's existing infrastructure fully supports shadow mode and live deployment without additional libraries. The work is configuration and wrapper code, not dependency installation.
 
-**Core technologies:**
-- **joblib ≥1.5.3**: Parallel backtest execution — Industry standard for embarrassingly parallel loops, bypasses GIL for 6-10x speedups on CPU-bound parameter grids, simpler than Dask for single-machine use
-- **pyarrow ≥23.0.1**: Parquet file format for candle data — 4x smaller than CSV, faster than HDF5 with parallelization, native pandas integration, columnar access perfect for OHLCV queries
-- **plotly ≥6.5.2**: Interactive backtest charts — Interactive HTML output superior to Matplotlib for dashboards, excellent for equity curves/drawdowns, handles large datasets well
-- **quantstats ≥0.0.81**: Portfolio analytics and tear sheets — 70+ built-in metrics, HTML reports, integrated Monte Carlo, saves significant development time vs custom metrics
+**Core technologies (already installed):**
+- **Hummingbot StrategyV2Base**: Orchestrates controllers, executors, and market data — foundation for shadow mode wrapper
+- **PaperTradeExchange**: Simulates spot market execution with live order book data — pattern to follow for perpetual shadow mode
+- **binance_perpetual_testnet**: Separate testnet API domain with connector swap mechanism — credential isolation works
+- **commlib-py 0.11.5**: MQTT notifications for remote monitoring — existing alerting infrastructure
+- **SQLAlchemy + SQLite**: Trade logging and persistence — extend with shadow_signals table
+- **pandas-ta**: Technical indicators (RSI, MACD, BB) — already used in v1.0 signal generation
 
-**What NOT to add:**
-- **VectorBT**: Different paradigm (vectorized) incompatible with Hummingbot's event-based BacktestingEngineBase
-- **Dask**: Overkill for single-machine, adds 30% runtime overhead for DataFrame conversion, joblib can switch to Dask backend later if needed
-- **Backtrader**: Aging, Python 3.10+ compatibility issues, maintenance stalled
+**Optional enhancement:**
+- **python-telegram-bot 21.x**: Real-time mobile alerts if MQTT insufficient — add only if needed
+
+**Version compatibility confirmed:**
+- Python 3.10.12+ (required by Hummingbot)
+- Binance Perpetual API (testnet: `testnet.binancefuture.com`, mainnet: `fapi.binance.com`)
+- MQTT commlib-py 0.11.5 (specific version required)
 
 ### Expected Features
 
-Research across QuantConnect, VectorBT Pro, and institutional backtesting systems reveals clear feature tiers:
+Shadow mode is a standard validation step users expect before risking capital. Live deployment is primarily credential swap plus risk control verification. The infrastructure for paper trading (v1.0) and testnet deployment (v1.0) exists—the gap is signal-only logging with realistic execution modeling.
 
 **Must have (table stakes):**
-- **Strategy Comparison Dashboard** — Traders need side-by-side performance metrics to choose strategies; comparing directional vs grid vs funding rate on same data is prerequisite
-- **Multi-Asset Backtesting** — Portfolio trades 5 symbols, need combined results with correlation analysis
-- **Performance Visualization** — Equity curves and drawdown charts are universal; industry expects visual proof, not just numbers
-- **Historical Data Management** — Reliable data fetching and caching for consistent results; data quality is prerequisite per industry consensus
-- **Trade-by-Trade Analysis** — Inspect individual trades, entry/exit reasoning; already captured in executors_info, needs better presentation
-- **Basic Reporting** — PDF/HTML summary of backtest results; QuantConnect standard, traders share results
+- Signal logging without execution — intercept signals, log decisions, skip executor creation
+- Live data connectivity — already working via testnet infrastructure
+- Trade decision audit trail — timestamp, signal details, indicators, decision rationale
+- Performance metrics tracking — Sharpe, win rate, drawdown (calculation code exists)
+- Credential swap mechanism — Hummingbot supports `binance_perpetual` vs `binance_perpetual_testnet`
+- Balance verification — exchange API calls via connector
+- Position limit enforcement — already have $500/symbol, $5000 total limits
+- Emergency stop capability — Hummingbot has `kill_switch_mode` in conf_client.yml
 
 **Should have (competitive advantage):**
-- **Monte Carlo Stress Testing** — Validates strategy survives randomized scenarios, not just historical sequence; 65% of institutional traders use MC
-- **Regime-Aware Comparison** — Compare strategies within trending vs ranging periods separately; unique to multi-strategy portfolio
-- **Walk-Forward Parameter Optimization** — Extend existing validation to actual optimization with IS/OOS protocol
-- **Crash Scenario Simulation** — Test against Black Monday, COVID crash, specific historical events beyond normal market conditions
-- **Correlation Breakdown Analysis** — Detect when portfolio diversification fails under stress; risk parity breaks during stress events
+- Side-by-side shadow comparison — run shadow alongside testnet, compare decisions
+- Slippage pre-analysis — estimate live slippage from testnet fills
+- Live market latency monitoring — track order book update delays
+- Regime switch logging — track ADX transitions during shadow
+- Position sizing validation — compare recommended vs actual sizes
 
 **Defer (v2+):**
-- **Live vs Backtest Comparison** — Requires testnet run (v1.2 scope)
-- **Probability of Backtest Overfitting (PBO)** — Academic gold standard per Bailey (2014), but refinement on already-validated strategies
-- **Tick-Level Simulation** — Massive data requirements, marginal accuracy gain for 5m+ timeframes, HFT not in scope
+- Automatic shadow-to-live promotion — requires 7+ consecutive profitable days
+- Multi-exchange shadow mode — backup exchange testing
+- Auto-scaling position sizes — requires proven profitability first
+- Real-time alerting — manual monitoring acceptable at $5k scale
 
 ### Architecture Approach
 
-The existing backtesting infrastructure is well-designed and extensible. Research confirms the component boundaries are appropriate and the addition of comprehensive features requires minimal refactoring—primarily **extending** existing components rather than replacing them.
+Shadow mode integrates via an orchestrator wrapper pattern. ShadowModeOrchestrator wraps ExecutorOrchestrator and intercepts CreateExecutorActions. In shadow mode, it logs signal details to a new shadow_signals table and creates simulated executors for P&L tracking instead of real executors. In live mode, it passes through to real ExecutorOrchestrator unchanged. This approach keeps core executor code unchanged and makes shadow mode easily toggled via configuration.
 
 **Major components:**
-1. **StrategyComparator** (new) — Orchestrates comparison of directional, grid, and funding rate strategies on identical data using adapter pattern, produces normalized BacktestResult for each
-2. **StressTester** (new) — Applies scenario strategy pattern (crash, high volatility, low volatility) to synthetic price data injection, re-runs strategies through modified market conditions
-3. **BacktestReportGenerator** (new) — Builder pattern for composable report sections (summary, comparison, stress results, recommendations), outputs markdown/HTML with quantstats integration
-4. **PortfolioBacktester** (enhance existing stub) — Full implementation using BacktestingEngineBase to aggregate multi-symbol results, calculate combined Sharpe, track regime distribution
-5. **GridExecutorSimulator** (new) — Extends executor_simulator_base for grid trading mechanics, handles level fills and inventory tracking
-6. **HistoricalDataCache** (new) — Parquet-based storage layer for BacktestingDataProvider, prevents API refetching, enables offline backtesting
 
-**Key architectural patterns identified:**
-- **Adapter Pattern** for strategy types: Each strategy (directional/grid/funding) has different executor types; wrap in common interface for uniform comparison
-- **Strategy Pattern** for stress scenarios: Different scenarios (crash, volatility) as interchangeable objects, easy to add new scenarios without modifying StressTester
-- **Builder Pattern** for reports: Construct complex reports step-by-step from various data sources (results, comparisons, stress tests)
+1. **ShadowModeOrchestrator** — wraps ExecutorOrchestrator, intercepts ExecutorActions based on deployment_mode config, logs signals to database in shadow mode or passes through to real execution in live mode
+
+2. **ShadowSignal (DB model)** — stores would-be trades with full context: timestamp, signal type, entry/stop/TP prices, market conditions (spread, volatility), simulated fill price with slippage, theoretical P&L calculated from subsequent price movement
+
+3. **ShadowExecutorSimulator** — simulates position fills using live market prices, applies conservative slippage model (0.05-0.1% major pairs, 0.5-2% altcoins), estimates LIMIT_MAKER fill probability from order book depth, tracks theoretical P&L for comparison
+
+4. **DeploymentValidator** — pre-deployment checklist system, validates risk controls active, position limits configured, drawdown monitor enabled, credentials valid for target environment, sufficient balance on exchange
+
+5. **ShadowReporter** — generates analysis comparing shadow mode signals to actual market moves, calculates win rate/Sharpe/drawdown from shadow data, identifies performance gaps vs backtest expectations, flags slippage and latency issues
+
+**Data flow:**
+Live Market Data → Controller (unchanged signal generation) → ExecutorActions queue → ShadowModeOrchestrator → [if shadow: log to DB + simulated executor] / [if live: real executor + connector]
+
+**Integration points:**
+- Modify StrategyV2Base to inject orchestrator wrapper based on deployment_mode config
+- Extend MarketsRecorder database with shadow_signals table
+- Add deployment_mode to PortfolioManager configuration with mode-specific overrides
 
 ### Critical Pitfalls
 
-Research across academic literature, industry best practices, and Hummingbot codebase review identified 10 critical failure modes:
+Research identified 10 critical pitfalls causing the 73% failure rate of automated trading accounts. Top 5 by impact:
 
-1. **Look-Ahead Bias in Indicator Calculation** — Future data leaks into signal generation (using `fillna(method='bfill')`, calculating indicators on entire dataset before iteration). Prevention: Calculate incrementally, audit pandas operations, use `merge_asof` with `direction="backward"` as in backtesting_engine_base.py. Warning sign: Win rate > 65% on directional strategies.
+1. **Unrealistic Fill Assumptions in Shadow Mode** — Shadow mode assumes perfect fills at exact prices without slippage, partial fills, or queue position. Real orders face 0.05-0.1% slippage on major pairs and may not fill at all for LIMIT_MAKER orders. Prevention: Add conservative slippage buffer to simulated fills, model LIMIT_MAKER fill probability based on order book depth and time-at-price, cap simulated order size to 5% of candle volume, log both ideal and realistic fill prices.
 
-2. **Overfitting Through Parameter Optimization** — Strategy tuned until backtest impressive but captures noise rather than patterns; 95% of backtested strategies fail live due to this. Prevention: Walk-forward validation with WFE > 50%, require < 15% out-of-sample degradation, keep strategies simple with logical justification per rule. Warning sign: Sharp performance cliff when moving one tick outside optimal parameters.
+2. **Credential Confusion Between Testnet and Mainnet** — API keys mixed between environments due to similar variable names, copy-paste errors, or both credential sets in same .env file. Trades intended for testnet execute on mainnet with real money. Prevention: Use explicit prefixes (TESTNET_ and MAINNET_), validate API key domain on startup, add environment assertion to verify connector name matches expected environment, never store both credential sets in same file, require explicit --live flag for mainnet.
 
-3. **Unrealistic Fill Assumptions with OHLCV Data** — Backtest assumes instant fills at candle close; in reality limit orders may not fill, slippage occurs, large orders move market. Prevention: Add 0.05-0.1% slippage buffer, assume stop loss execution at (stop_price × 1.01) for longs, use maker fees only when orders truly rest. Warning sign: Frequent stop-loss exits at exact stop price.
+3. **Missing or Misconfigured Kill Switch** — Bot continues trading after critical failure, accumulating losses at scale. Kill switch checks run inside main loop which may hang. Prevention: Implement layered kill switch (per-order check, per-minute check, external watchdog), add multiple trigger conditions (drawdown 25%, position count limit, order rate limit, consecutive loss limit), create external health check endpoint, test kill switch before live deployment.
 
-4. **Survivorship Bias in Asset Selection** — Testing only on LINK, ADA, DOT, XRP, DOGE (all major survivors) excludes failed tokens and delistings. Prevention: Include stress assets that experienced severe drawdown, test against delisted assets (LUNA, FTT), simulate asset going to zero. Warning sign: No trades closed at max stop loss (2%).
+4. **Testnet-to-Mainnet Behavioral Differences** — Strategy performs well on testnet but fails on mainnet due to thin liquidity, different matching engine behavior, absent MEV/front-running, and different fee structures. Prevention: Treat testnet as "connectivity and logic validation" not "strategy validation," use shadow mode on mainnet for realistic performance assessment, document known differences, run shadow mode 2+ weeks before deploying capital.
 
-5. **Funding Rate Data Quality Issues** — Timestamp misalignment between spot and perpetual, funding intervals differ (Binance 8h, some DEXs 1h), clamping functions vary by exchange. Prevention: Validate timestamp alignment before running funding rate backtests, account for funding interval mismatch exposure. Warning sign: Funding arbitrage showing > 30% annual returns with no losing trades.
+5. **Signal Logging Without Execution Context** — Shadow mode logs "BUY at $100" but misses order book state, latency, market regime (ADX, volatility). Cannot compare shadow vs live performance later. Prevention: Log full context (timestamp with ms precision, signal, price, bid/ask spread, order book depth top 5-10 levels, ATR, ADX regime, active strategy, theoretical and realistic fill prices), use identical log format for shadow and live modes.
+
+**Additional critical pitfalls:**
+- Clock drift and timestamp desynchronization (NTP sync required, Binance enforces 1000ms tolerance)
+- Silent reconnection failures (WebSocket dies without close frame, need heartbeat monitoring)
+- Position sizing mismatch during capital transition (derive from balance, not config; start at 10-25% target)
+- API permission over-provisioning (never enable withdrawals, unique key per app, IP whitelist)
+- Emotional override of automated decisions (define intervention protocol, only intervene for infrastructure failure not market "feeling")
 
 ## Implications for Roadmap
 
-Based on research findings, dependencies, and pitfall prevention, the recommended phase structure balances quick validation wins with robust stress testing:
+Based on research, shadow mode and live deployment should be structured as three sequential phases with explicit validation gates between them. The existing architecture supports this with minimal changes—the work is primarily configuration, wrappers, and process discipline rather than new features.
 
-### Phase 1: Core Comparison Infrastructure
-**Rationale:** Must establish foundation for strategy comparison before optimization or stress testing. Historical data management and basic comparison enable the milestone goal "validate all v1.0 strategies" with minimal dependencies.
-
-**Delivers:**
-- Historical data caching (Parquet) to prevent API refetching and enable offline backtesting
-- Strategy comparison framework comparing directional (RegimeFlexV1), grid (GridTradingV1), and funding rate (FundingRateV1) on identical data
-- Basic performance reporting with equity curves, drawdown charts, and key metrics table
-- Grid executor simulator to support GridTradingV1 backtesting
-
-**Addresses features:**
-- Historical Data Management (table stakes)
-- Strategy Comparison Dashboard (table stakes)
-- Performance Visualization (table stakes)
-- Multi-Asset Backtesting (table stakes, enhance existing PortfolioBacktester)
-
-**Avoids pitfalls:**
-- Look-ahead bias (build data isolation from start)
-- Unrealistic fill assumptions (add slippage model to simulators)
-- Funding rate data quality (validate timestamp alignment)
-- Transaction cost underestimation (dynamic cost model)
-
-**Stack used:** pyarrow (caching), plotly (visualization), existing BacktestingEngineBase
-
-### Phase 2: Walk-Forward Optimization
-**Rationale:** After basic comparison works, extend existing WalkForwardValidator from validation to actual parameter search. This distinguishes strategies with similar metrics and prevents overfitting through proper IS/OOS protocol.
+### Phase 1: Shadow Mode Infrastructure
+**Rationale:** Build realistic signal validation before risking capital. Research shows 30-50% performance degradation from paper to live is preventable with proper shadow mode modeling. Must implement slippage buffers and fill probability before testnet validation to avoid false confidence.
 
 **Delivers:**
-- Parameter optimization using existing WalkForwardValidator with 70/15/15 split enforcement
-- Walk-Forward Efficiency (WFE) calculation requiring > 50%
-- Overfitting detection (out-of-sample degradation < 15%)
-- Sensitivity analysis using existing ParameterSensitivityAnalyzer with robustness scoring
+- ShadowModeOrchestrator wrapper with mode-aware behavior
+- ShadowSignal database model with comprehensive logging schema
+- Slippage model (0.05-0.1% major pairs, 0.5-2% altcoins)
+- LIMIT_MAKER fill probability estimation
+- Signal logging with full execution context
 
-**Addresses features:**
-- Walk-Forward Parameter Optimization (competitive advantage)
-- Parameter Sensitivity Analysis (already built, enhance reporting)
+**Addresses (from FEATURES.md):**
+- Signal logging without execution (table stakes)
+- Trade decision audit trail (table stakes)
+- Live data connectivity (already exists, verified)
 
-**Avoids pitfalls:**
-- Overfitting through parameter optimization (core prevention mechanism)
-- Walk-forward meta-overfitting (lock configuration before testing)
-- Insufficient sample size (require minimum 100 trades)
+**Avoids (from PITFALLS.md):**
+- Unrealistic fill assumptions (Pitfall #1)
+- Signal logging without execution context (Pitfall #10)
+- Clock drift (Pitfall #4, add timestamp validation)
 
-**Stack used:** joblib (parallel parameter grid search), quantstats (reporting)
+**Implementation tasks:**
+- Create ShadowModeOrchestrator class wrapping ExecutorOrchestrator
+- Define shadow_signals table schema with SQLAlchemy model
+- Implement conservative slippage estimation based on pair volatility
+- Add order book depth tracking to estimate LIMIT_MAKER fill probability
+- Log comprehensive signal context (spread, depth, ATR, ADX, regime)
 
-### Phase 3: Stress Testing & Scenarios
-**Rationale:** Once strategies validated on historical data, test robustness against extreme conditions. Crash scenarios and volatility simulation reveal failure modes before live deployment.
-
-**Delivers:**
-- Crash scenario simulation (30% drop in 4 hours, validated against Black Monday, COVID crash patterns)
-- High/low volatility scenarios (2x/0.5x ATR multiplication)
-- Grid range breakout simulation (price exits range by 2x, 3x, 5x)
-- Correlation breakdown analysis during stress events
-- Survivorship bias testing with synthetic "failed" assets
-
-**Addresses features:**
-- Crash Scenario Simulation (competitive advantage)
-- Monte Carlo Stress Testing (competitive advantage, partial implementation)
-- Correlation Breakdown Analysis (competitive advantage)
-
-**Avoids pitfalls:**
-- Survivorship bias (include delisted assets, stress scenarios)
-- Grid trading range selection bias (test breakout scenarios)
-
-**Stack used:** numpy/scipy (scenario generation), plotly (stress visualization)
-
-### Phase 4: Comprehensive Reporting & Monte Carlo
-**Rationale:** Final phase integrates all components into unified reporting with Monte Carlo validation. Confidence intervals and regime-aware analysis provide production-ready validation.
+### Phase 2: Shadow Execution & Reporting
+**Rationale:** Depends on Phase 1 signal logging infrastructure. Need to track theoretical P&L from logged signals to validate strategy on live market conditions. Research shows shadow mode must run 2+ weeks on mainnet data to identify testnet vs mainnet behavioral differences.
 
 **Delivers:**
-- Unified report generator with strategy comparison, optimization results, stress test outcomes
-- Monte Carlo simulation (1000+ randomized scenarios: trade reshuffling, parameter jitter, skip random trades)
-- Confidence interval calculation on key metrics
-- Regime-aware performance breakdown (trending vs ranging vs transition)
-- HTML tear sheets using quantstats
-- Backtest-to-live comparison framework (foundation for v1.2)
+- ShadowExecutorSimulator for theoretical position tracking
+- Shadow P&L calculation from subsequent price movement
+- ShadowReporter with performance comparison
+- Integration with StrategyV2Base for mode-aware initialization
 
-**Addresses features:**
-- Monte Carlo Stress Testing (complete implementation)
-- Regime-Aware Comparison (competitive advantage)
-- Basic Reporting (table stakes, enhanced)
-- Live vs Backtest Comparison (framework only, full implementation v1.2)
+**Addresses (from FEATURES.md):**
+- Performance metrics tracking (table stakes)
+- Shadow P&L tracking (table stakes)
+- Regime switch logging (differentiator)
+- Slippage pre-analysis (differentiator)
 
-**Avoids pitfalls:**
-- Backtest-to-live performance gap denial (build comparison framework)
-- UX pitfalls (show confidence intervals, regime labels, risk-adjusted metrics)
+**Avoids (from PITFALLS.md):**
+- Testnet-to-mainnet behavioral differences (Pitfall #6, validate on mainnet data)
 
-**Stack used:** quantstats (tear sheets), plotly (interactive reports), numpy/scipy (Monte Carlo)
+**Uses (from STACK.md):**
+- SQLAlchemy for shadow_signals persistence
+- Existing BacktestingEngineBase patterns for P&L calculation
+- pandas-ta for indicator context in logs
+
+**Implementation tasks:**
+- Create ShadowExecutorSimulator for position lifecycle tracking
+- Calculate theoretical P&L comparing entry to subsequent price moves
+- Build ShadowReporter to generate comparison analytics
+- Wire deployment_mode config into StrategyV2Base initialization
+- Run shadow mode for 2+ weeks, generate validation report
+
+### Phase 3: Live Deployment Validation
+**Rationale:** Depends on Phase 2 shadow mode validation passing performance thresholds (>50% win rate, Sharpe >1.0, max drawdown <20%). Research shows credential confusion and missing kill switches are the top causes of catastrophic loss. Must verify risk controls and credential isolation before mainnet.
+
+**Delivers:**
+- DeploymentValidator with pre-deployment checklist
+- Environment validation (connector name matches expected domain)
+- Credential isolation verification (testnet vs mainnet)
+- Kill switch testing and external monitoring
+- Gradual capital scaling framework (10-25% first week)
+
+**Addresses (from FEATURES.md):**
+- Credential swap mechanism (table stakes)
+- Balance verification (table stakes)
+- Position limit enforcement (existing, verify active)
+- Emergency stop capability (existing, test before live)
+
+**Avoids (from PITFALLS.md):**
+- Credential confusion (Pitfall #2, explicit prefixes and validation)
+- Missing/misconfigured kill switch (Pitfall #3, layered triggers + external watchdog)
+- Position sizing mismatch (Pitfall #7, derive from balance + gradual scaling)
+- API permission over-provisioning (Pitfall #8, audit permissions)
+- Emotional override (Pitfall #9, document intervention protocol)
+
+**Implementation tasks:**
+- Create DeploymentValidator with automated checks
+- Add startup validation: connector name matches deployment_mode
+- Implement credential environment verification (API domain check)
+- Test kill switch triggers (drawdown 25%, position count, order rate)
+- Document intervention protocol (only for infrastructure failure, not market moves)
+- Start with 10-25% of target capital for first week
+- Add external health check endpoint for monitoring
 
 ### Phase Ordering Rationale
 
-- **Phase 1 before 2**: Cannot optimize parameters until basic comparison framework exists to run backtests
-- **Phase 2 before 3**: Stress testing optimized parameters is more valuable than stressing arbitrary parameters
-- **Phase 3 before 4**: Monte Carlo and reporting need stress test infrastructure to include crash scenarios
-- **Architecture pattern**: Build adapters (Phase 1) → Use adapters in optimization (Phase 2) → Stress adapters (Phase 3) → Report everything (Phase 4)
-- **Pitfall prevention**: Data quality and fill realism (Phase 1) → Overfitting prevention (Phase 2) → Survivorship/scenario bias (Phase 3) → Confidence and UX (Phase 4)
+**Sequential dependencies:** Shadow mode infrastructure (Phase 1) must exist before shadow execution/reporting (Phase 2) can track theoretical P&L. Shadow validation report (Phase 2) must show passing thresholds before live deployment (Phase 3) is appropriate. Cannot safely skip any phase.
+
+**Architecture-driven grouping:** Phase 1 focuses on data layer (signal logging with context), Phase 2 focuses on business logic (P&L simulation and comparison), Phase 3 focuses on deployment safety (validation and risk controls). This matches Hummingbot's layered architecture: models → strategy logic → orchestration.
+
+**Pitfall-informed order:** Research shows unrealistic fill assumptions (Phase 1) cause false confidence that leads to premature live deployment. Must fix simulation realism before generating performance reports. Credential confusion and kill switch failures (Phase 3) only matter at live deployment, so address last.
+
+**Validation gates between phases:**
+- Phase 1 → Phase 2: Signal logging schema complete, slippage model implemented, logs include full context
+- Phase 2 → Phase 3: Shadow mode run 2+ weeks, win rate >50%, Sharpe >1.0, max drawdown <20%, performance within 10% of backtest expectations
+- Phase 3 → Production: DeploymentValidator passes all checks, kill switch tested, intervention protocol documented, mainnet credentials validated
 
 ### Research Flags
 
-**Phases needing deeper research during planning:**
-- **Phase 1**: Grid executor simulator mechanics — Need to research how grid levels fill, inventory tracking, rebalancing triggers
-- **Phase 3**: Crash scenario data sources — Need to identify historical crash periods with reliable data, synthetic generation techniques
+Phases with standard patterns (skip research-phase):
+- **Phase 1:** Wrapper pattern well-documented in PaperTradeExchange, database schema extension follows existing MarketsRecorder pattern
+- **Phase 2:** P&L calculation logic exists in BacktestingEngineBase, reporting follows ValidationReportGenerator pattern from v1.1
+- **Phase 3:** Credential management follows Hummingbot's existing testnet vs mainnet connector pattern, kill switch exists and needs verification
 
-**Phases with standard patterns (skip research-phase):**
-- **Phase 2**: Walk-forward optimization — Well-documented academic protocol (de Prado), existing WalkForwardValidator provides pattern
-- **Phase 4**: Monte Carlo simulation — Standard techniques (permutation, bootstrapping), scipy/numpy documentation sufficient
+No phases require deeper research. All patterns exist in codebase or are straightforward extensions of existing infrastructure.
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | All recommended libraries (joblib, pyarrow, plotly, quantstats) are industry-standard with verified compatibility with Python ≥3.10.12 and existing pandas/numpy stack. Version verification complete. |
-| Features | HIGH | Feature prioritization validated against QuantConnect, VectorBT Pro competitor analysis. Table stakes vs differentiators clearly separated based on industry expectations. MVP scope well-defined. |
-| Architecture | HIGH | Existing Hummingbot v1.0 components (BacktestingEngineBase, WalkForwardValidator, ParameterSensitivityAnalyzer) reviewed in detail. Extension points identified. Adapter/Strategy/Builder patterns are well-established. |
-| Pitfalls | HIGH | 10 critical pitfalls identified from academic literature (de Prado, Bailey), industry best practices (QuantInsti, QuantConnect), and Hummingbot codebase review. Prevention mechanisms mapped to phases. |
+| Stack | HIGH | Examined Hummingbot codebase directly, zero new dependencies confirmed |
+| Features | HIGH | Validated against industry best practices, Hummingbot capabilities verified |
+| Architecture | HIGH | Analyzed existing StrategyV2Base, ExecutorOrchestrator, connector patterns |
+| Pitfalls | HIGH | Cross-referenced industry post-mortems, academic research, Hummingbot docs |
 
 **Overall confidence:** HIGH
 
+All research based on Hummingbot source code examination, official documentation, and industry best practices from verified sources (Alpaca, academic papers on triple barrier labeling, exchange security guidelines). No speculation or single-source findings.
+
 ### Gaps to Address
 
-While research confidence is high, several areas require validation during implementation:
+**During Phase 1 implementation:**
+- Exact formula for LIMIT_MAKER fill probability estimation — depends on order book depth and time-at-price, may need empirical calibration during shadow mode validation
+- Optimal slippage buffer for different volatility regimes — start with 0.05-0.1% major pairs, 0.5-2% altcoins, adjust based on shadow vs testnet comparison
 
-- **Grid executor fill logic**: Current PositionExecutorSimulator and DCAExecutorSimulator exist, but grid trading has different mechanics (multiple levels, inventory rebalancing). Need to validate whether existing simulator base is sufficient or if grid-specific logic requires new patterns.
+**During Phase 2 validation:**
+- Minimum shadow mode duration before live deployment — research suggests 2+ weeks, but may extend to 4 weeks if market regime doesn't vary enough to validate both trending and ranging behavior
 
-- **Funding rate interval handling**: Research identified that funding intervals differ across exchanges (Binance 8h, some DEXs 1h), but actual implementation details for FundingRateV1 need verification during Phase 1. Strategy may have embedded assumptions about 8h intervals.
+**During Phase 3 deployment:**
+- Optimal capital scaling schedule — research suggests 10-25% first week, but specific ramp rate (weekly vs daily increments) depends on shadow mode confidence levels and observed slippage
 
-- **Slippage model calibration**: Recommended conservative slippage buffer (0.05-0.1% beyond spread, stop loss at 1.01x/0.99x) is theoretical. Should validate against paper trading results from v1.0 deployment if available, or calibrate during Phase 1 using known execution patterns.
-
-- **QuantStats integration edge cases**: While quantstats is well-maintained and widely used, integration with Hummingbot's BacktestResult format needs validation. May require custom adapter to convert BacktestingEngineBase output to quantstats-expected returns series.
-
-- **Parquet schema evolution**: If candle data schema changes (e.g., adding volume profile, bid/ask), Parquet files need migration strategy. Design schema in Phase 1 to accommodate likely future additions.
+**None of these gaps block implementation.** All have reasonable defaults from research that can be refined during execution based on empirical data.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-
-**Hummingbot Codebase (Verified):**
-- `/hummingbot/strategy_v2/backtesting/backtesting_engine_base.py` — Core backtesting simulation
-- `/hummingbot/strategy_v2/backtesting/backtesting_data_provider.py` — Historical data fetching
-- `/hummingbot/strategy_v2/backtesting/executors_simulator/position_executor_simulator.py` — Position simulation
-- `/controllers/directional_trading/validation/walk_forward.py` — 70/15/15 validation splits
-- `/controllers/directional_trading/validation/sensitivity.py` — Parameter robustness analysis
-- `/controllers/portfolio_management/portfolio_backtest.py` — Multi-symbol aggregation (stub)
-
-**Stack Verification:**
-- [joblib 1.5.3 PyPI](https://pypi.org/project/joblib/) — Version verification, parallel processing patterns
-- [joblib Documentation](https://joblib.readthedocs.io/en/stable/parallel.html) — Usage patterns, loky backend
-- [pyarrow 23.0.1 Documentation](https://arrow.apache.org/docs/python/parquet.html) — Parquet integration, pandas compatibility
-- [plotly 6.5.2 PyPI](https://pypi.org/project/plotly/) — Version verification, interactive charts
-- [quantstats 0.0.81 PyPI](https://pypi.org/project/quantstats/) — Version verification, 70+ metrics
-
-**Academic Research:**
-- [RegimeNAS: Regime-Aware Differentiable Architecture Search](https://arxiv.org/html/2508.11338v1) — 80.3% MAE reduction with regime detection, 63.4% increase when disabled
-- [Algorithmic crypto trading using triple barrier labeling](https://link.springer.com/article/10.1186/s40854-025-00866-w) — Triple barrier method validation
-- [Interpretable Walk-Forward Validation Framework](https://arxiv.org/html/2512.12924v1) — Walk-forward protocol
+- Hummingbot codebase analysis:
+  - `/hummingbot/strategy/strategy_v2_base.py` — Core strategy orchestration
+  - `/hummingbot/strategy_v2/executors/executor_orchestrator.py` — Executor management pattern
+  - `/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx` — Paper trading implementation pattern
+  - `/hummingbot/connector/derivative/binance_perpetual/binance_perpetual_constants.py` — Testnet vs mainnet URLs
+  - `/hummingbot/connector/markets_recorder.py` — Database persistence pattern
+  - `/hummingbot/remote_iface/mqtt.py` — MQTT remote interface
+  - `/hummingbot/core/utils/kill_switch.py` — Kill switch implementation
+- Hummingbot official documentation:
+  - [Paper Trade Mode](https://docs.hummingbot.io/features/paper-trade/) — Fill assumptions and limitations
+  - [Binance Perpetual Connector](https://hummingbot.org/exchanges/binance/) — Testnet vs mainnet differences
 
 ### Secondary (MEDIUM confidence)
+- Industry deployment best practices:
+  - [Alpaca - Paper Trading vs Live Trading](https://alpaca.markets/learn/paper-trading-vs-live-trading-a-data-backed-guide-on-when-to-start-trading-real-money) — 30-50% performance degradation statistics
+  - [Testnet to Mainnet: Developer Checklist](https://future.forem.com/ribhavmodi/testnet-to-mainnet-the-checklist-every-developer-needs-before-deploying-real-money-1ipl) — Credential isolation and validation gates
+  - [OpenZeppelin: Preparing for Mainnet](https://docs.openzeppelin.com/learn/preparing-for-mainnet) — Pre-deployment checklist pattern
+- Trading system pitfalls:
+  - [Coin Bureau - Crypto Trading Bot Mistakes](https://coinbureau.com/guides/crypto-trading-bot-mistakes-to-avoid/) — 73% failure rate within 6 months
+  - [LuxAlgo - Lessons from Algo Trading Failures](https://www.luxalgo.com/blog/lessons-from-algo-trading-failures/) — Common failure patterns
+  - [ForTraders - Why Most Trading Bots Lose Money](https://www.fortraders.com/blog/trading-bots-lose-money) — Unrealistic backtesting assumptions
+- Security best practices:
+  - [Kraken - API Key Security](https://support.kraken.com/articles/api-key-security) — Minimum permissions principle
+  - [DarkBot - API Key Security in Automated Trading](https://darkbot.io/blog/what-is-api-key-security-in-automated-crypto-trading) — Credential isolation patterns
+- Infrastructure requirements:
+  - [Safran - Clock Synchronization in Trading Systems](https://safran-navigation-timing.com/timekeeping-and-synchronization-in-trading-systems/) — NTP requirements, timestamp validation
+  - [Freqtrade - Clock Sync Issue #9404](https://github.com/freqtrade/freqtrade/issues/9404) — Real-world timestamp failure case
 
-**Industry Best Practices:**
-- [QuantInsti: Walk-Forward Optimization](https://blog.quantinsti.com/walk-forward-optimization-introduction/) — 70/15/15 split validation
-- [Interactive Brokers: Walk Forward Analysis](https://www.interactivebrokers.com/campus/ibkr-quant-news/the-future-of-backtesting-a-deep-dive-into-walk-forward-analysis/) — WFE > 50% requirement
-- [Build Alpha: Robustness Testing Guide](https://www.buildalpha.com/robustness-testing-guide/) — Parameter sensitivity analysis
-- [StrategyQuant: 5 Monte Carlo Methods](https://strategyquant.com/blog/new-robustness-tests-on-the-strategyquant-codebase-5-monte-carlo-methods-to-bulletproof-your-trading-strategies/) — MC suite recommendations
-
-**Feature Expectations:**
-- [FX Replay: Top Backtesting Features 2026](https://www.fxreplay.com/learn/top-backtesting-features-every-trader-should-look-for-in-2026) — Table stakes identification
-- [QuantConnect: Backtest Analysis](https://www.quantconnect.com/docs/v2/research-environment/meta-analysis/backtest-analysis) — Competitor feature analysis
-- [QuantConnect: Report Generation](https://www.quantconnect.com/docs/v2/cloud-platform/backtesting/report) — Professional reporting standards
-
-**Pitfalls & Warnings:**
-- [Quantified Strategies - Survivorship Bias](https://www.quantifiedstrategies.com/survivorship-bias-in-backtesting/) — 95% failure rate of backtested strategies
-- [QuantNomad - Why Live Trading is Worse](https://quantnomad.com/why-your-live-trading-is-so-much-worse-than-your-backtests/) — Backtest-to-live gap
-- [Unger Academy - Walk Forward Analysis Mistakes](https://ungeracademy.com/posts/how-to-use-walk-forward-analysis-you-may-be-doing-it-wrong) — Meta-overfitting prevention
-
-### Tertiary (LOW confidence)
-
-**Crypto-Specific Insights:**
-- [Amberdata: Funding Rate Arbitrage Guide](https://blog.amberdata.io/the-ultimate-guide-to-funding-rate-arbitrage-amberdata) — Funding interval handling
-- [DCA vs Grid Trading Bots](https://www.nadcab.com/blog/dca-bot-vs-grid-bot-comparison) — Strategy comparison patterns
-- [Grid Trading vs DCA](https://tradelink.pro/blog/grid-trading-vs-dca/) — Performance expectations
+### Tertiary (background context)
+- Academic research:
+  - [Algorithmic crypto trading using triple barrier labeling](https://link.springer.com/article/10.1186/s40854-025-00866-w) — Triple barrier exit method validation
+  - [RegimeNAS: Regime-Aware Architecture Search](https://arxiv.org/html/2508.11338v1) — Regime detection architecture patterns
 
 ---
-*Research completed: 2026-03-12*
+*Research completed: 2026-03-16*
 *Ready for roadmap: yes*

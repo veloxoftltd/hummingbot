@@ -1,269 +1,239 @@
-# Stack Research: Comprehensive Backtesting Pipeline
+# Stack Research: Shadow Mode & Live Deployment (v1.2)
 
-**Domain:** Trading Strategy Backtesting Infrastructure
-**Researched:** 2026-03-12
+**Domain:** Trading system shadow mode and live deployment
+**Researched:** 2026-03-16
 **Confidence:** HIGH
 
 ## Executive Summary
 
-This research identifies stack additions needed for v1.1 Comprehensive Backtesting. The existing Hummingbot codebase already includes solid foundations (pandas, numpy, pandas-ta, SQLAlchemy, BacktestingEngineBase). The focus is on NEW capabilities: parallel execution for speed, Parquet storage for historical data, Plotly for visualization, and QuantStats for reporting.
+Shadow mode and live deployment on Binance require **ZERO new library dependencies**. Hummingbot's existing infrastructure already provides:
+- Paper trade exchange for spot markets (built-in)
+- Binance Perpetual testnet connector (built-in, just swap domain)
+- MQTT notifier system (built-in)
+- Event logging (built-in)
 
-**Key Finding:** Most needed libraries integrate cleanly with the existing conda environment. No architectural changes required - these are additive capabilities.
+The work is **configuration and wrapper code**, not new dependencies.
 
-## Existing Stack (DO NOT ADD)
+---
 
-These are already in `setup/environment.yml` - verified present:
+## v1.2 Stack Additions
 
-| Technology | Version | Already Used For |
-|------------|---------|------------------|
-| pandas | >=2.3.2 | DataFrames, candle data |
-| numpy | >=2.2.6 | Numerical operations |
-| pandas-ta | >=0.4.71b | RSI, MACD, BB, ADX indicators |
-| scipy | >=1.11.1 | Statistical functions |
-| SQLAlchemy | >=1.4.49 | Database persistence |
-| tqdm | >=4.67.1 | Progress bars |
-| aiohttp | >=3.8.5 | Async HTTP |
-| pydantic | >=2 | Config validation |
+### NONE REQUIRED for Core Functionality
 
-**Also already built in v1.0:**
-- `BacktestingEngineBase` - core backtesting simulation
-- `BacktestingDataProvider` - historical data fetching
-- `WalkForwardValidator` - 70/15/15 validation splits
-- `ParameterSensitivityAnalyzer` - grid search robustness
-- `PortfolioBacktester` - multi-symbol aggregation
+The existing stack fully supports shadow mode and live deployment:
 
-## Recommended Stack Additions
+| Existing Technology | Version | Purpose | Status |
+|---------------------|---------|---------|--------|
+| Hummingbot | current | Paper trade, connectors, event system | Already installed |
+| pandas-ta | >=0.4.71b | Technical indicators | Already installed |
+| SQLAlchemy | >=1.4.49 | Trade logging to SQLite | Already installed |
+| commlib-py | 0.11.5 | MQTT notifications | Already installed |
 
-### 1. Parallel Execution: joblib
+### Optional Enhancement: Telegram Notifications
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| joblib | >=1.5.3 | Parallel backtest execution | Industry standard for embarrassingly parallel loops. Works with existing numpy/pandas. Loky backend bypasses GIL for 6-10x speedups on CPU-bound tasks. Already used by scikit-learn. |
+| Library | Version | Purpose | When to Use |
+|---------|---------|---------|-------------|
+| python-telegram-bot | 21.x | Telegram alerts | If MQTT not sufficient for alerting |
 
-**Why joblib over alternatives:**
-- **Over multiprocessing:** Higher-level API, automatic memory mapping for large arrays, better error handling
-- **Over Dask:** Simpler for single-machine parallelization (our use case). Dask adds overhead for <10k tasks. Joblib can use Dask backend later if needed.
-- **Over Ray:** Overkill for local backtesting. Ray is for distributed computing.
+**Rationale:** Hummingbot has NotifierBase but no built-in Telegram notifier. If real-time mobile alerts are needed, add this. Otherwise, MQTT logging is sufficient for monitoring.
 
-**Integration points:**
-- `ParameterSensitivityAnalyzer.analyze_all()` - parallelize grid search across parameters
-- `WalkForwardValidator.validate()` - parallelize across rolling windows
-- `PortfolioBacktester.run_combined_backtest()` - parallelize across symbols
-
-**Usage pattern:**
-```python
-from joblib import Parallel, delayed
-
-# Parallelize parameter grid search
-results = Parallel(n_jobs=-1, backend='loky')(
-    delayed(run_single_backtest)(config, param_value)
-    for param_value in param_grid
-)
-```
-
-### 2. Historical Data Storage: pyarrow
-
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| pyarrow | >=23.0.1 | Parquet file format for candle data | 4x smaller than CSV, faster than HDF5 with parallelization, native pandas integration, column-oriented (perfect for OHLCV queries), industry standard for analytics. |
-
-**Why Parquet over alternatives:**
-- **Over CSV:** 4x smaller, preserves types, much faster reads
-- **Over HDF5:** Better parallelization, smaller files with compression, no lock issues
-- **Over SQLite:** Better for analytical queries, columnar access patterns
-
-**Integration points:**
-- `BacktestingDataProvider` - cache downloaded candles locally
-- New `HistoricalDataCache` class - store/retrieve by symbol/interval/date range
-
-**Usage pattern:**
-```python
-import pyarrow.parquet as pq
-
-# Save candles
-df.to_parquet(f"data/candles/{symbol}_{interval}.parquet", compression='snappy')
-
-# Load with column selection (efficient for OHLCV)
-df = pd.read_parquet(path, columns=['timestamp', 'close', 'volume'])
-```
-
-### 3. Visualization: plotly
-
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| plotly | >=6.5.2 | Interactive backtest charts | Interactive HTML output, better than Matplotlib for dashboards, excellent for equity curves/drawdowns. Works in notebooks and standalone HTML. Handles large datasets well. |
-
-**Why Plotly over alternatives:**
-- **Over Matplotlib:** Interactive (zoom, hover), modern web-based, better for presentations
-- **Over Bokeh:** More intuitive API, better documentation, wider adoption in finance
-- **Over Dash:** Plotly is the core library; Dash is a web app framework (overkill for reports)
-
-**Integration points:**
-- New `BacktestReporter` class - generate equity curves, drawdown charts, trade distribution
-- Monte Carlo visualization - confidence intervals, distribution plots
-
-**Usage pattern:**
-```python
-import plotly.graph_objects as go
-
-fig = go.Figure()
-fig.add_trace(go.Scatter(x=df['timestamp'], y=df['cumulative_pnl'], name='Equity'))
-fig.write_html('backtest_report.html')
-```
-
-### 4. Performance Reporting: quantstats
-
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| quantstats | >=0.0.81 | Portfolio analytics and tear sheets | 70+ built-in metrics, HTML reports, integrated Monte Carlo, standard in quant finance. Saves significant development time vs building custom metrics. |
-
-**Why QuantStats:**
-- Provides Sharpe, Sortino, Calmar, max drawdown, monthly returns, all in one call
-- HTML tear sheet generation with single function
-- Built-in Monte Carlo simulation for robustness
-- Well-maintained (last release Jan 2026)
-
-**Integration points:**
-- `PortfolioBacktester.run_combined_backtest()` - generate tear sheets
-- New `PerformanceReport` class - standardized reporting
-
-**Usage pattern:**
-```python
-import quantstats as qs
-
-# Generate full HTML report
-qs.reports.html(returns, benchmark=None, output='backtest_tearsheet.html')
-
-# Get specific metrics
-sharpe = qs.stats.sharpe(returns)
-max_dd = qs.stats.max_drawdown(returns)
-```
-
-## Installation
-
+**Installation (only if needed):**
 ```bash
-# Add to conda environment (setup/environment.yml)
-# Under pip: section:
-
-pip:
-  - joblib>=1.5.3
-  - pyarrow>=23.0.1
-  - plotly>=6.5.2
-  - quantstats>=0.0.81
+pip install python-telegram-bot==21.0
 ```
 
-Or install directly:
-```bash
-pip install joblib>=1.5.3 pyarrow>=23.0.1 plotly>=6.5.2 quantstats>=0.0.81
+## What's Already Built-In
+
+### Shadow Mode Components
+
+**Paper Trade Exchange:** `/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx`
+- Simulates order execution on live order book data
+- No real orders placed
+- Built-in balance tracking
+- Works with spot markets
+
+**Limitation for Perpetuals:** The built-in `PaperTradeExchange` is for **spot** only. For perpetual shadow mode, you need a **thin wrapper** approach:
+
+```python
+# Shadow mode for perpetuals = controller that logs signals but doesn't execute
+class ShadowModeController:
+    def determine_executor_actions(self):
+        actions = self._generate_signal_actions()  # Normal signal logic
+        self._log_shadow_trade(actions)  # Log what WOULD happen
+        return []  # Return empty to prevent execution
 ```
+
+**Event Logger:** `/hummingbot/core/event/event_logger.pyx`
+- Captures all order events
+- Stores in memory with deque (recent 50 + all fills)
+- Can persist to database via SQLAlchemy
+
+### Live Deployment Components
+
+**Binance Perpetual Testnet:**
+```python
+# Constants in binance_perpetual_constants.py
+DOMAIN = "binance_perpetual"           # Production
+TESTNET_DOMAIN = "binance_perpetual_testnet"  # Testnet
+
+PERPETUAL_BASE_URL = "https://fapi.binance.com/fapi/"     # Production
+TESTNET_BASE_URL = "https://testnet.binancefuture.com/fapi/"  # Testnet
+```
+
+**Switching testnet to mainnet:** Change connector name from `binance_perpetual_testnet` to `binance_perpetual` and update API credentials.
+
+**MQTT Remote Interface:** `/hummingbot/remote_iface/mqtt.py`
+- Real-time log streaming
+- Remote commands (start/stop/status)
+- Event notifications
+- Status updates
+
+**Kill Switch:** `/hummingbot/core/utils/kill_switch.py`
+- `ActiveKillSwitch` stops trading at configured P&L threshold
+- Already integrated with TradingCore
+
+**NotifierBase:** `/hummingbot/notifier/notifier_base.py`
+- Async message queue
+- Extensible for custom notification backends
+- Used by MQTT system
+
+## Integration Points
+
+### Shadow Mode Implementation
+
+**Approach 1: Controller-Level Shadow (Recommended)**
+
+Modify the existing controller to log signals without executing:
+
+```python
+class ShadowConfig(DirectionalTradingControllerConfigBase):
+    shadow_mode: bool = Field(default=False, description="Log signals without execution")
+
+class DirectionalController(DirectionalTradingControllerBase):
+    def determine_executor_actions(self) -> List[ExecutorAction]:
+        actions = self._calculate_actions()
+
+        if self.config.shadow_mode:
+            self._log_shadow_signals(actions)
+            return []  # No execution
+
+        return actions
+```
+
+**Approach 2: Exchange-Level Shadow**
+
+Use paper trade connector with live data feed:
+- Already exists for spot: `binance_paper_trade`
+- For perpetuals: wrap `BinancePerpetualDerivative` with execution disabled
+
+### Live Deployment Checklist
+
+**Configuration changes only:**
+
+1. **Connector switch:** `binance_perpetual_testnet` -> `binance_perpetual`
+2. **API credentials:** Update in `conf/connectors/binance_perpetual.yml`
+3. **Position mode:** Verify HEDGE vs ONEWAY matches account setting
+4. **Kill switch:** Enable with appropriate threshold
+5. **Allocation limits:** Verify $5k total, $500 per symbol
+
+**No code changes required for basic live deployment.**
 
 ## What NOT to Add
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| Dask | Overkill for single-machine. Adds 30% runtime overhead for DataFrame conversion. | joblib (can switch to Dask backend later) |
-| VectorBT | Different paradigm (vectorized). Incompatible with Hummingbot's event-based BacktestingEngineBase. | Existing BacktestingEngineBase |
-| Backtrader | Aging, Python 3.10+ compatibility issues, maintenance stalled. | Existing BacktestingEngineBase |
-| PyFolio | Requires Jupyter, less maintained than QuantStats. | quantstats |
-| Bokeh directly | Plotly has better API, QuantStats already handles Bokeh internally. | plotly |
-| fastparquet | pyarrow is faster and more feature-complete. | pyarrow |
-
-## Alternatives Considered
-
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| joblib | Dask | If scaling to cluster (>100 CPU cores) or out-of-memory data |
-| pyarrow/Parquet | DuckDB | If need SQL queries on historical data |
-| plotly | Matplotlib | If static images required (papers, publications) |
-| quantstats | Custom metrics | If need specialized metrics not in QuantStats |
+| ccxt | Redundant - Hummingbot has native Binance connector | `BinancePerpetualDerivative` |
+| pandas (additional) | Already included | Use existing |
+| asyncpg/PostgreSQL | Overkill for single-bot deployment | SQLite (existing) |
+| redis | Overkill for single-instance | In-memory + SQLite (existing) |
+| fastapi | Not needed - Hummingbot has MQTT remote interface | MQTT |
+| Custom logging framework | Hummingbot has logging built-in | `hummingbot.logger` |
 
 ## Version Compatibility
 
-| Package | Compatible With | Notes |
-|---------|-----------------|-------|
-| joblib 1.5.3 | Python 3.9+ | Uses loky 3.5.3, cloudpickle 3.1.1 |
-| pyarrow 23.0.1 | Python 3.10-3.14 | Native pandas 3.0.1 support |
-| plotly 6.5.2 | Python 3.8+ | Uses plotly.js 3.4.0 |
-| quantstats 0.0.81 | Python 3.10+ | Requires pandas, numpy, scipy (all present) |
+| Component | Tested With | Notes |
+|-----------|-------------|-------|
+| Python | 3.10.12+ | Required for Hummingbot |
+| Binance API | v1/v2 | Perpetual endpoints supported |
+| MQTT | commlib-py 0.11.5 | Specific version required |
 
-All packages compatible with project's Python >=3.10.12.
+## Architecture Notes
 
-## Stress Testing Stack
+### Shadow Mode Data Flow
 
-For Monte Carlo and stress testing, the existing scipy + numpy stack is sufficient:
+```
+Live Market Data (Binance)
+        |
+        v
+Candles/Order Book Data Provider
+        |
+        v
+SignalConfluence Controller (existing v1.0)
+        |
+        v
+[SHADOW MODE CHECK]
+        |
+        +-> If shadow: Log to SQLite + MQTT notification
+        |
+        +-> If live: Create ExecutorAction -> Executor -> Real Trade
+```
+
+### Live Deployment Data Flow
+
+```
+[Same as testnet, different endpoint]
+
+binance_perpetual_testnet  ->  binance_perpetual
+        |                             |
+        v                             v
+testnet.binancefuture.com      fapi.binance.com
+```
+
+## Shadow Mode Signal Logging Schema
+
+Extend existing SQLAlchemy models:
 
 ```python
-import numpy as np
-from scipy import stats
+# Suggested schema - no new library needed
+class ShadowSignal(Base):
+    __tablename__ = "shadow_signals"
 
-# Monte Carlo simulation using existing stack
-def monte_carlo_simulation(returns: pd.Series, n_simulations: int = 1000) -> np.ndarray:
-    """Shuffle returns to stress test strategy robustness."""
-    simulated_drawdowns = []
-    for _ in range(n_simulations):
-        shuffled = np.random.permutation(returns.values)
-        cumulative = np.cumsum(shuffled)
-        peak = np.maximum.accumulate(cumulative)
-        drawdown = np.min(cumulative - peak)
-        simulated_drawdowns.append(drawdown)
-    return np.array(simulated_drawdowns)
-```
-
-No additional libraries needed - scipy and numpy handle:
-- Random permutations (bootstrap)
-- Statistical distributions (normal, t, etc.)
-- Confidence intervals
-- VaR/CVaR calculations
-
-## Integration Architecture
-
-```
-Existing Hummingbot Stack
-       |
-       v
-+-------------------------------+
-|  NEW: Historical Data Cache   |  <- pyarrow/Parquet
-|  (data/candles/*.parquet)     |
-+-------------------------------+
-       |
-       v
-+-------------------------------+
-|  BacktestingDataProvider      |  <- Reads Parquet cache
-|  (existing, enhanced)         |
-+-------------------------------+
-       |
-       v
-+-------------------------------+
-|  BacktestingEngineBase        |  <- Existing, unchanged
-+-------------------------------+
-       |
-       v
-+-------------------------------+
-|  NEW: Parallel Executor       |  <- joblib
-|  (WalkForward, Sensitivity)   |
-+-------------------------------+
-       |
-       v
-+-------------------------------+
-|  NEW: BacktestReporter        |  <- quantstats + plotly
-|  (tear sheets, charts)        |
-+-------------------------------+
-       |
-       v
-       HTML Reports + Parquet Results
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=datetime.utcnow)
+    symbol = Column(String(20))
+    signal = Column(Integer)  # 1=long, -1=short, 0=neutral
+    indicator_rsi = Column(Integer)
+    indicator_macd = Column(Integer)
+    indicator_bb = Column(Integer)
+    hypothetical_entry_price = Column(Float)
+    hypothetical_position_size = Column(Float)
+    regime = Column(String(10))  # "trending" or "ranging"
 ```
 
 ## Sources
 
-- [joblib 1.5.3 PyPI](https://pypi.org/project/joblib/) - Version verification
-- [joblib Documentation](https://joblib.readthedocs.io/en/stable/parallel.html) - Usage patterns
-- [pyarrow 23.0.1 Documentation](https://arrow.apache.org/docs/python/parquet.html) - Parquet integration
-- [plotly 6.5.2 PyPI](https://pypi.org/project/plotly/) - Version verification
-- [quantstats 0.0.81 PyPI](https://pypi.org/project/quantstats/) - Version verification
-- [Speed Comparison - CSV, Feather, Pickle, HDF5, and Parquet](https://kimmonzon.com/csv-feather-pickle-hdf5-and-parquet/) - Storage format comparison
-- [The Best Python Libraries for Parallel Processing](https://www.infoworld.com/article/2257768/the-best-python-libraries-for-parallel-processing.html) - Parallel library comparison
-- [Python Roadmap 2026 for Traders](https://www.marketcalls.in/python/python-roadmap-2026-a-strategic-guide-for-traders-and-investors.html) - 2026 ecosystem overview
+- Hummingbot codebase analysis (HIGH confidence)
+- `/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx` - Paper trade implementation
+- `/hummingbot/connector/derivative/binance_perpetual/binance_perpetual_constants.py` - Testnet/mainnet URLs
+- `/hummingbot/client/config/client_config_map.py` - Paper trade config (lines 196-228)
+- `/hummingbot/notifier/notifier_base.py` - Notification system
+- `/hummingbot/remote_iface/mqtt.py` - MQTT remote interface
 
 ---
-*Stack research for: v1.1 Comprehensive Backtesting*
-*Researched: 2026-03-12*
+
+## v1.1 Stack (Previously Researched - DO NOT RE-ADD)
+
+The following was researched and added for v1.1 backtesting:
+
+| Technology | Version | Purpose | Status |
+|------------|---------|---------|--------|
+| joblib | >=1.5.3 | Parallel execution | Added in v1.1 |
+| pyarrow | >=23.0.1 | Parquet storage | Added in v1.1 |
+| plotly | >=6.5.2 | Visualization | Added in v1.1 |
+| quantstats | >=0.0.81 | Performance metrics | Added in v1.1 |
+
+---
+
+*Stack research for: v1.2 Shadow Mode & Live Deployment*
+*Key finding: Zero new dependencies needed - configuration and wrapper code only*
+*Researched: 2026-03-16*

@@ -17,6 +17,487 @@ Modern profitable architectures combine:
 
 ---
 
+## v1.2 Shadow Mode & Live Deployment Architecture
+
+**Updated:** 2026-03-16
+**Focus:** Integration of shadow mode (paper trading on live data) and live deployment with existing Hummingbot V2 framework
+**Confidence:** HIGH (based on Hummingbot codebase analysis)
+
+### Existing Architecture Overview
+
+```
++------------------------------------------------------------------+
+|                     StrategyV2Base                                |
+|  (Main orchestrator - manages controllers, executors, actions)    |
++------------------+------------------------+----------------------+
+                   |                        |
+                   v                        v
++------------------+-------+    +-----------+----------------------+
+|  MarketDataProvider      |    |  ExecutorOrchestrator            |
+|  - Candle feeds          |    |  - Creates/stops executors       |
+|  - Price data            |    |  - Performance tracking          |
+|  - Order books           |    |  - Position management           |
++----------+---------------+    +-------------+--------------------+
+           |                                  |
+           v                                  v
++----------+---------------+    +-------------+--------------------+
+| Controllers              |    | Executors                        |
+| - DirectionalTrading     |    | - PositionExecutor               |
+| - MarketMaking           |    | - GridExecutor                   |
+| - PortfolioManager       |    | - DCAExecutor                    |
+| - RegimeFlexV1           |    | - TWAPExecutor                   |
++----------+---------------+    +-------------+--------------------+
+           |                                  |
+           v                                  v
++----------+---------------+    +-------------+--------------------+
+| actions_queue            |    | Connectors                       |
+| (ExecutorActions)        |    | - binance_perpetual (live)       |
+|                          |    | - PaperTradeExchange (simulated) |
++--------------------------+    +----------------------------------+
+                                              |
+                                              v
+                                +-------------+--------------------+
+                                | MarketsRecorder                  |
+                                | - SQLite database                |
+                                | - Order/trade logging            |
+                                | - Executor persistence           |
+                                +----------------------------------+
+```
+
+### Component Responsibilities (Current State)
+
+| Component | Responsibility | Current Implementation |
+|-----------|----------------|------------------------|
+| StrategyV2Base | Orchestrates all strategy components | `hummingbot/strategy/strategy_v2_base.py` |
+| MarketDataProvider | Provides market data to controllers | `hummingbot/data_feed/market_data_provider.py` |
+| ExecutorOrchestrator | Manages executor lifecycle | `hummingbot/strategy_v2/executors/executor_orchestrator.py` |
+| ControllerBase | Strategy logic and signal generation | `hummingbot/strategy_v2/controllers/controller_base.py` |
+| ExecutorBase | Order execution and position management | `hummingbot/strategy_v2/executors/executor_base.py` |
+| ConnectorBase | Exchange API interactions | `hummingbot/connector/connector_base.pyx` |
+| PaperTradeExchange | Simulated order execution | `hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx` |
+| MarketsRecorder | Database persistence | `hummingbot/connector/markets_recorder.py` |
+
+### Shadow Mode Architecture
+
+#### What Shadow Mode Needs
+
+Shadow mode runs the complete signal generation pipeline on live market data but does NOT execute real orders. Instead, it:
+1. Logs all would-be trades with timestamps and prices
+2. Simulates fills at market prices
+3. Tracks theoretical P&L
+4. Validates signals against live market conditions
+
+#### Integration Pattern: ExecutorOrchestrator Wrapper
+
+The cleanest integration point is wrapping `ExecutorOrchestrator.create_executor()`:
+
+```
++------------------------------------------------------------------+
+|                   ShadowModeOrchestrator                          |
+|  (Wraps ExecutorOrchestrator)                                     |
++------------------------------------------------------------------+
+|  mode: "shadow" | "live"                                          |
+|                                                                   |
+|  if mode == "shadow":                                             |
+|    - Intercept CreateExecutorAction                               |
+|    - Log signal details to shadow_signals table                   |
+|    - Create simulated executor (no real orders)                   |
+|    - Track theoretical P&L using live prices                      |
+|  else:                                                            |
+|    - Pass through to real ExecutorOrchestrator                    |
++------------------------------------------------------------------+
+```
+
+#### New Components Required for Shadow Mode
+
+| Component | Purpose | Location |
+|-----------|---------|----------|
+| ShadowModeOrchestrator | Wraps ExecutorOrchestrator, intercepts actions | `controllers/portfolio_management/shadow_orchestrator.py` |
+| ShadowSignal (DB model) | Stores would-be trades | `hummingbot/model/shadow_signal.py` |
+| ShadowExecutorSimulator | Simulates fills without real orders | `hummingbot/strategy_v2/executors/shadow_executor.py` |
+| ShadowReporter | Generates shadow mode reports | `controllers/portfolio_management/shadow_report.py` |
+
+#### Data Flow: Shadow Mode
+
+```
+Live Market Data
+       |
+       v
++------+------+
+| Controller  |  (unchanged - generates signals)
++------+------+
+       |
+       v
+ExecutorActions (CreateExecutorAction)
+       |
+       v
++------+------+
+| ShadowMode  |  --> if mode == "shadow"
+| Orchestrator|         |
++------+------+         v
+       |         +------+------+
+       |         | Log signal  |
+       |         | to database |
+       |         +------+------+
+       |                |
+       v                v
++------+------+  +------+------+
+| Real       |  | Shadow      |
+| Executor   |  | Executor    |
+| (live mode)|  | (simulated) |
++-------------+  +-------------+
+```
+
+#### Shadow Mode Database Schema
+
+```sql
+-- New table for shadow signals
+CREATE TABLE shadow_signals (
+    id TEXT PRIMARY KEY,
+    timestamp INTEGER NOT NULL,
+    controller_id TEXT NOT NULL,
+    connector_name TEXT NOT NULL,
+    trading_pair TEXT NOT NULL,
+    signal_type TEXT NOT NULL,  -- 'LONG', 'SHORT', 'CLOSE'
+
+    -- Signal details
+    entry_price DECIMAL,
+    stop_loss DECIMAL,
+    take_profit DECIMAL,
+    position_size DECIMAL,
+
+    -- Market conditions at signal time
+    market_price DECIMAL NOT NULL,
+    spread DECIMAL,
+    volatility DECIMAL,
+
+    -- Theoretical execution
+    simulated_fill_price DECIMAL,
+    simulated_fill_time INTEGER,
+    slippage_estimate DECIMAL,
+
+    -- Theoretical outcome (updated on close)
+    theoretical_pnl DECIMAL,
+    theoretical_pnl_pct DECIMAL,
+    close_reason TEXT,
+    close_timestamp INTEGER,
+
+    -- Metadata
+    strategy_config TEXT,  -- JSON snapshot of config at signal time
+
+    FOREIGN KEY (controller_id) REFERENCES controllers(id)
+);
+
+CREATE INDEX idx_shadow_timestamp ON shadow_signals(timestamp);
+CREATE INDEX idx_shadow_controller ON shadow_signals(controller_id);
+```
+
+### Live Deployment Architecture
+
+#### What Changes for Live Deployment
+
+Live deployment requires:
+1. Swap testnet credentials for mainnet
+2. Verify all risk controls are active
+3. Enable real order execution
+4. Enhanced monitoring and alerting
+
+#### Deployment Mode Configuration
+
+```yaml
+# conf/controllers/portfolio_manager.yml
+deployment_mode: "live"  # "testnet" | "shadow" | "live"
+
+# Mode-specific overrides
+modes:
+  testnet:
+    connector_name: "binance_perpetual_testnet"
+    per_symbol_limit_quote: 500
+    total_portfolio_limit: 5000
+
+  shadow:
+    connector_name: "binance_perpetual"  # Real prices, no execution
+    log_signals: true
+    simulate_fills: true
+
+  live:
+    connector_name: "binance_perpetual"
+    per_symbol_limit_quote: 500  # Start conservative
+    total_portfolio_limit: 5000
+    require_drawdown_monitor: true
+    require_position_limits: true
+```
+
+#### Connector Swap Pattern
+
+```python
+# In StrategyV2Base or deployment script
+
+def get_connector_for_mode(mode: str, base_connector: str) -> str:
+    """Return appropriate connector based on deployment mode."""
+    if mode == "testnet":
+        return f"{base_connector}_testnet"
+    elif mode == "shadow":
+        # Shadow mode uses real connector for prices
+        # but ShadowModeOrchestrator blocks execution
+        return base_connector
+    else:  # live
+        return base_connector
+```
+
+#### Pre-Deployment Checklist System
+
+```
++------------------------------------------------------------------+
+|                   DeploymentValidator                             |
++------------------------------------------------------------------+
+|  validate_for_live() -> ValidationResult                          |
+|    - check_risk_controls_active()                                 |
+|    - check_position_limits_configured()                           |
+|    - check_drawdown_monitor_enabled()                             |
+|    - check_credentials_valid()                                    |
+|    - check_balance_sufficient()                                   |
+|    - check_shadow_mode_results() (if available)                   |
++------------------------------------------------------------------+
+```
+
+### Integration Points
+
+#### Existing Files to Modify
+
+| File | Modification | Risk |
+|------|--------------|------|
+| `hummingbot/strategy/strategy_v2_base.py` | Add deployment_mode config, inject orchestrator | LOW - additive change |
+| `hummingbot/connector/markets_recorder.py` | Add shadow_signals table support | LOW - new table |
+| `controllers/portfolio_management/portfolio_manager.py` | Add mode-aware initialization | LOW - config-driven |
+
+#### New Files to Create
+
+| File | Purpose |
+|------|---------|
+| `controllers/portfolio_management/shadow_orchestrator.py` | Shadow mode execution wrapper |
+| `controllers/portfolio_management/shadow_report.py` | Shadow mode analysis reports |
+| `controllers/portfolio_management/deployment_validator.py` | Pre-deployment checks |
+| `hummingbot/model/shadow_signal.py` | SQLAlchemy model for shadow signals |
+| `conf/controllers/deployment_modes.yml` | Mode-specific configuration |
+
+#### Internal Boundaries
+
+| Boundary | Communication | Notes |
+|----------|---------------|-------|
+| Controller -> ShadowOrchestrator | ExecutorActions via queue | Same interface as ExecutorOrchestrator |
+| ShadowOrchestrator -> Database | SQLAlchemy Session | Uses existing MarketsRecorder pattern |
+| ShadowOrchestrator -> SimulatedExecutor | Direct method calls | Lightweight simulation |
+| DeploymentValidator -> Config | YAML file reads | Pre-startup validation |
+
+### Architectural Patterns for v1.2
+
+#### Pattern 1: Orchestrator Wrapper (Shadow Mode)
+
+**What:** Wrap ExecutorOrchestrator with mode-aware behavior
+**When to use:** Adding new execution modes without changing core logic
+**Trade-offs:**
+- Pro: Core executor code unchanged
+- Pro: Easy to disable/enable shadow mode
+- Con: Additional abstraction layer
+
+**Example:**
+```python
+class ShadowModeOrchestrator:
+    def __init__(self,
+                 real_orchestrator: ExecutorOrchestrator,
+                 mode: str,
+                 signal_recorder: ShadowSignalRecorder):
+        self._real_orchestrator = real_orchestrator
+        self._mode = mode
+        self._signal_recorder = signal_recorder
+
+    def execute_action(self, action: ExecutorAction):
+        if self._mode == "shadow" and isinstance(action, CreateExecutorAction):
+            # Log signal, don't execute
+            self._signal_recorder.record(action)
+            # Create simulated executor for tracking
+            self._create_shadow_executor(action)
+        else:
+            self._real_orchestrator.execute_action(action)
+```
+
+#### Pattern 2: Configuration-Driven Deployment
+
+**What:** Single codebase, mode selected via configuration
+**When to use:** Multiple deployment environments (testnet, shadow, live)
+**Trade-offs:**
+- Pro: One code path, different behaviors
+- Pro: Easy environment switching
+- Con: Must test all modes
+
+**Example:**
+```python
+class PortfolioManagerConfig:
+    deployment_mode: Literal["testnet", "shadow", "live"] = "testnet"
+
+    def get_effective_connector(self) -> str:
+        if self.deployment_mode == "testnet":
+            return f"{self.connector_name}_testnet"
+        return self.connector_name
+```
+
+#### Pattern 3: Pre-Deployment Validation
+
+**What:** Mandatory checks before live trading starts
+**When to use:** Live deployment with real capital
+**Trade-offs:**
+- Pro: Catches configuration errors
+- Pro: Documents requirements
+- Con: Adds startup latency
+
+**Example:**
+```python
+class DeploymentValidator:
+    def validate_for_live(self, config: PortfolioManagerConfig) -> ValidationResult:
+        errors = []
+        warnings = []
+
+        if not config.drawdown_halt_threshold:
+            errors.append("Drawdown monitor must be configured for live")
+
+        if config.per_symbol_limit_quote > Decimal("1000"):
+            warnings.append("Consider smaller limits for initial live deployment")
+
+        return ValidationResult(
+            can_deploy=len(errors) == 0,
+            errors=errors,
+            warnings=warnings
+        )
+```
+
+### Data Flow for v1.2
+
+#### Signal Generation to Execution
+
+```
+[MarketDataProvider]
+        |
+        | candles, prices, order books
+        v
+[Controller.update_processed_data()]
+        |
+        | analyze signals (RSI, MACD, BB confluence)
+        v
+[Controller.determine_executor_actions()]
+        |
+        | List[ExecutorAction]
+        v
+[actions_queue]
+        |
+        v
+[StrategyV2Base.listen_to_executor_actions()]
+        |
+        v
+[ShadowModeOrchestrator] (NEW)
+        |
+        +---> [mode == "shadow"]
+        |           |
+        |           v
+        |     [ShadowSignalRecorder.record()]
+        |           |
+        |           v
+        |     [ShadowExecutor (simulated)]
+        |
+        +---> [mode != "shadow"]
+                    |
+                    v
+              [ExecutorOrchestrator.execute_action()]
+                    |
+                    v
+              [Real Executor -> Connector -> Exchange]
+```
+
+#### Shadow Mode Report Generation
+
+```
+[shadow_signals table]
+        |
+        v
+[ShadowReporter.generate_report()]
+        |
+        +---> Signal statistics (count, win rate, avg P&L)
+        +---> Comparison with backtest expectations
+        +---> Slippage analysis (expected vs would-be)
+        +---> Timing analysis (signal to theoretical fill)
+        v
+[Markdown/HTML report]
+```
+
+### Scaling Considerations for v1.2
+
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| Single symbol | Current architecture sufficient |
+| 5 symbols (current) | Current architecture sufficient |
+| 20+ symbols | Consider async signal processing |
+| 100+ symbols | Would need horizontal scaling (out of scope) |
+
+#### Scaling Priorities
+
+1. **First bottleneck:** Database writes during high signal frequency
+   - Mitigation: Batch writes, async logging
+
+2. **Second bottleneck:** Market data latency with many symbols
+   - Mitigation: Already handled by MarketDataProvider's parallel candle feeds
+
+### Anti-Patterns for Shadow Mode & Live Deployment
+
+#### Anti-Pattern 1: Direct Connector Swapping
+
+**What people do:** Manually edit connector name in config for live deployment
+**Why it's wrong:** Easy to forget, no validation, accidents happen
+**Do this instead:** Use deployment_mode config with validation
+
+#### Anti-Pattern 2: Disabling Risk Controls for Testing
+
+**What people do:** Turn off drawdown limits to test edge cases
+**Why it's wrong:** May accidentally deploy without protection
+**Do this instead:** Use separate test configs, validate before live deployment
+
+#### Anti-Pattern 3: Shadow Mode Without Market Price Comparison
+
+**What people do:** Log signals without recording actual market conditions
+**Why it's wrong:** Can't validate signal quality or detect slippage
+**Do this instead:** Always capture market price, spread, volume at signal time
+
+### Build Order Recommendation for v1.2
+
+Based on dependencies, build in this order:
+
+#### Phase 1: Shadow Mode Foundation
+1. **ShadowSignal model** - Database schema for shadow signals
+2. **ShadowSignalRecorder** - Records signals to database
+3. **ShadowModeOrchestrator** - Wraps ExecutorOrchestrator
+
+#### Phase 2: Shadow Execution (Depends on Phase 1)
+4. **ShadowExecutorSimulator** - Simulates fills using live prices
+5. **Integration with StrategyV2Base** - Wire up shadow orchestrator
+
+#### Phase 3: Shadow Reporting (Depends on Phase 1, 2)
+6. **ShadowReporter** - Generate analysis reports
+7. **Comparison with backtest** - Expected vs actual signal metrics
+
+#### Phase 4: Live Deployment (Depends on Phase 1-3)
+8. **DeploymentValidator** - Pre-deployment checks
+9. **Mode-aware configuration** - YAML-based mode switching
+10. **Deployment script/documentation** - Testnet -> Shadow -> Live flow
+
+### External Services for v1.2
+
+| Service | Integration Pattern | Notes |
+|---------|---------------------|-------|
+| Binance Perpetual | ExchangePyBase connector | Existing, well-tested |
+| Binance Testnet | Same connector, different API endpoint | URL swap in config |
+| SQLite | SQLAlchemy ORM | Existing MarketsRecorder pattern |
+
+---
+
 ## v1.1 Comprehensive Backtesting Architecture
 
 **Updated:** 2026-03-12
@@ -767,6 +1248,16 @@ Quarter Kelly = 8.1%
 
 ## Sources
 
+### Shadow Mode & Live Deployment (v1.2)
+- Examined source files:
+  - `/hummingbot/strategy/strategy_v2_base.py` - Core strategy orchestration
+  - `/hummingbot/strategy_v2/executors/executor_orchestrator.py` - Executor management
+  - `/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx` - Paper trading pattern
+  - `/hummingbot/connector/markets_recorder.py` - Database persistence pattern
+  - `/controllers/portfolio_management/portfolio_manager.py` - Multi-strategy coordination
+  - `/hummingbot/data_feed/market_data_provider.py` - Market data access
+  - `/docker-compose.yml` - Deployment configuration
+
 ### Backtesting Integration (v1.1)
 - Examined source files:
   - `/hummingbot/strategy_v2/backtesting/backtesting_engine_base.py`
@@ -815,6 +1306,7 @@ Quarter Kelly = 8.1%
 - [Understanding Walk Forward Optimization](https://runbot.io/understanding-walk-forward-optimization-a-key-technique-for-reducing-overfitting-in-backtests/)
 
 ---
-*Architecture research for: Profitable Crypto Trading Strategies + Comprehensive Backtesting Pipeline*
+*Architecture research for: Profitable Crypto Trading Strategies + Comprehensive Backtesting Pipeline + Shadow Mode & Live Deployment*
 *Initial research: 2026-03-11*
 *Updated with v1.1 backtesting architecture: 2026-03-12*
+*Updated with v1.2 shadow mode & live deployment: 2026-03-16*

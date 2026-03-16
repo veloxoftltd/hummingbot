@@ -1,281 +1,358 @@
-# Feature Research: Comprehensive Backtesting Pipeline
+# Feature Research: Shadow Mode & Live Deployment (v1.2)
 
-**Domain:** Trading strategy backtesting for crypto perpetuals
-**Researched:** 2026-03-12
-**Confidence:** HIGH (verified against industry standards and existing codebase)
+**Domain:** Trading bot validation and production deployment
+**Researched:** 2026-03-16
+**Confidence:** HIGH
 
 ## Executive Summary
 
-This research focuses specifically on the v1.1 Comprehensive Backtesting milestone. The goal is to build a complete backtesting pipeline that validates v1.0 strategies, compares performance across strategy types, and stress tests the portfolio before live deployment.
+This research covers the v1.2 milestone features: shadow mode (signal logging without execution) and live deployment. The existing v1.0/v1.1 infrastructure provides a solid foundation with paper trading capabilities, signal generation, and testnet deployment already working. The gap is in creating a **signal-only mode** that logs trade decisions without executing, and establishing a **safe promotion path** from testnet to mainnet.
 
-**Key Finding:** The existing infrastructure (BacktestingEngineBase, WalkForwardValidator, ParameterSensitivityAnalyzer, PortfolioBacktester) provides the foundation. The gap is in unified comparison, Monte Carlo validation, stress testing, and reporting.
+**Key Finding:** Hummingbot already has `PaperTradeExchange` infrastructure and separate testnet/mainnet connectors. Shadow mode requires intercepting signals before execution and logging decisions. Live deployment is primarily a configuration swap with pre-deployment verification.
 
-## Existing Infrastructure (v1.0 - Already Built)
-
-Before defining new features, here is what already exists:
+## Existing Infrastructure (Already Built)
 
 | Component | Location | Capability |
 |-----------|----------|------------|
-| BacktestingEngineBase | `hummingbot/strategy_v2/backtesting/` | Single-strategy OHLCV backtesting with executor simulation |
-| WalkForwardValidator | `controllers/directional_trading/validation/walk_forward.py` | Rolling window IS/OOS validation, 70/15/15 splits |
-| ParameterSensitivityAnalyzer | `controllers/directional_trading/validation/sensitivity.py` | Grid search, robustness scoring, adjacent-profitable detection |
-| PortfolioBacktester | `controllers/portfolio_management/portfolio_backtest.py` | Multi-symbol aggregation, combined Sharpe, regime distribution |
-| Metrics | Built into BacktestingEngineBase | Sharpe, drawdown, profit factor, accuracy, win/loss counts |
+| `PaperTradeExchange` | `connector/exchange/paper_trade/` | Full paper trading with simulated fills |
+| `SignalConfluence` | `controllers/directional_trading/signal_confluence.py` | 2-of-3 signal generation (RSI+MACD+BB) |
+| `MultiTimeframeFilter` | `controllers/directional_trading/multi_tf_filter.py` | Position size multiplier (5m+1h+4h) |
+| `DrawdownMonitor` | `controllers/directional_trading/risk_utils/` | Trading halt state machine (20% threshold) |
+| `PortfolioManager` | `controllers/portfolio_management/portfolio_manager.py` | Multi-strategy coordination |
+| `binance_perpetual_testnet` | `connector/derivative/binance_perpetual/` | Separate testnet API domain |
+| `conf_client.yml` | `conf/conf_client.yml` | Paper trade config with balances |
+| `portfolio_manager.yml` | `conf/controllers/portfolio_manager.yml` | Current testnet deployment config |
 
-**Gap Analysis:** The existing infrastructure handles individual strategy validation well. The v1.1 milestone needs: strategy comparison, stress testing, Monte Carlo validation, enhanced reporting, and integration of all components into a unified pipeline.
+**Gap Analysis:** The infrastructure handles paper trading (simulated execution) and testnet trading (real execution on test funds). The v1.2 milestone needs: signal-only logging (no simulated fills), structured decision audit trail, shadow P&L calculation, and mainnet credential swap.
 
 ## Feature Landscape
 
 ### Table Stakes (Users Expect These)
 
-Features users assume exist in any serious backtesting system. Missing these = product feels incomplete.
+Features users assume exist when deploying trading bots to production. Missing these = operational risk.
 
-| Feature | Why Expected | Complexity | Dependencies | Notes |
-|---------|--------------|------------|--------------|-------|
-| Strategy Comparison Dashboard | Traders need side-by-side performance metrics to choose strategies | MEDIUM | Existing BacktestingEngineBase | Compare directional vs grid vs funding rate on same data |
-| Multi-Asset Backtesting | Portfolio trades 5 symbols, need combined results | LOW | Existing PortfolioBacktester | Enhance existing stub implementation |
-| Performance Visualization | Equity curves and drawdown charts are universal | MEDIUM | pandas, matplotlib | Industry expects visual proof, not just numbers |
-| Historical Data Management | Reliable data fetching and caching for consistent results | MEDIUM | Existing candles feed | Data quality is prerequisite per industry consensus |
-| Transaction Cost Modeling | Already have 0.06% trade cost, but need slippage modeling | LOW | Existing trade_cost param | Current flat cost is minimum viable; slippage is expected |
-| Trade-by-Trade Analysis | Inspect individual trades, entry/exit reasoning | LOW | Existing executors_info | Already captured, needs better presentation |
-| Basic Reporting | PDF/HTML summary of backtest results | MEDIUM | jinja2, weasyprint | QuantConnect standard; traders share results |
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Signal logging without execution | Standard validation step before risking capital | LOW | Intercept signals, log decision, skip execution |
+| Live data connectivity | Real market prices required for accurate validation | LOW | Already working via testnet; same data feeds |
+| Trade decision audit trail | Regulatory and debugging necessity | LOW | Log timestamp, signal details, indicators, decision rationale |
+| Performance metrics tracking | Compare shadow vs actual; validate strategy | LOW | Sharpe, win rate, drawdown - already have calculation code |
+| Credential swap mechanism | Standard testnet-to-mainnet workflow | LOW | Hummingbot supports `binance_perpetual` vs `binance_perpetual_testnet` |
+| Balance verification | Confirm sufficient funds before live | LOW | Exchange API calls; already in connector |
+| Position limit enforcement | Risk management requirement | LOW | Already have $500/symbol and $5000 total limits |
+| Emergency stop capability | Kill switch for live trading | LOW | Hummingbot has `kill_switch_mode` in conf_client.yml |
 
 ### Differentiators (Competitive Advantage)
 
-Features that set this backtesting pipeline apart. These validate the claim that strategies are production-ready.
+Features that improve validation confidence and deployment safety beyond basics.
 
-| Feature | Value Proposition | Complexity | Dependencies | Notes |
-|---------|-------------------|------------|--------------|-------|
-| Monte Carlo Stress Testing | Validates strategy survives randomized scenarios, not just historical sequence | HIGH | numpy, scipy | 65% of institutional traders use MC; differentiator for retail |
-| Regime-Aware Comparison | Compare strategies within trending vs ranging periods separately | MEDIUM | Existing ADX regime detection | Unique to multi-strategy portfolio; validates regime switching |
-| Walk-Forward Parameter Optimization | Not just validation but actual optimization with IS/OOS protocol | HIGH | Existing WalkForwardValidator | Extend validation to optimization loop |
-| Crash Scenario Simulation | Test against Black Monday, COVID crash, specific historical events | MEDIUM | Historical data | Stress test beyond normal market conditions |
-| Correlation Breakdown Analysis | Detect when portfolio diversification fails under stress | MEDIUM | numpy | Risk parity breaks during stress; need to quantify |
-| Live vs Backtest Comparison | Track live execution against backtest predictions | MEDIUM | Existing testnet deployment | v1.2 deferred, but pipeline foundation needed |
-| Probability of Backtest Overfitting (PBO) | Statistical measure of overfitting risk per Bailey (2014) | HIGH | scipy | Academic gold standard; differentiates from naive backtesting |
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Side-by-side shadow comparison | Run shadow alongside testnet, compare trade decisions | MEDIUM | Validates signal generation matches execution |
+| Slippage pre-analysis | Estimate live slippage from testnet fills | LOW | Already have slippage_tracker.py |
+| Automatic shadow-to-live promotion | Graduate after N consecutive profitable days | MEDIUM | Reduces human error in deployment decisions |
+| Live market latency monitoring | Track order book update delays | LOW | Important for timing-sensitive strategies |
+| Multi-exchange shadow mode | Test on backup exchange simultaneously | MEDIUM | Fallback for exchange outages |
+| Funding rate opportunity logging | Track missed funding arb in shadow mode | LOW | Validates FundingRateV1 controller timing |
+| Regime switch logging | Track ADX transitions during shadow | LOW | Validates PortfolioManager regime detection |
+| Position sizing validation | Compare recommended vs actual position sizes | LOW | Validates Kelly sizer behavior |
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
-Features that seem good but create problems. Explicitly NOT building these.
+Features that seem good but create problems in shadow/live deployment.
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| Tick-Level Simulation | "More precision is better" | Massive data requirements, marginal accuracy gain for 5m+ timeframes, HFT not in scope per PROJECT.md | OHLCV with slippage buffer (0.05-0.1%) sufficient for 5m+ strategies |
-| Full Order Book Replay | "Realistic market impact" | Not in scope (1-minute minimum timeframe per constraints), data not available for historical periods | Logarithmic slippage model based on order size |
-| Automated Strategy Generation | "Find optimal strategy automatically" | Creates severe overfitting; 90%+ of auto-generated strategies fail live per academic research | Manual hypothesis-driven strategy development with validation |
-| Real-Time Optimization | "Continuously update parameters" | Leads to curve fitting, high compute cost, psychological whiplash | Weekly/monthly manual review cycles |
-| Complex Slippage Models | "Model every microstructure effect" | Diminishing returns, parameter explosion | Simple volume-relative slippage: min(order_size / avg_volume * 0.001, 0.005) |
-| Multiple Timeframe Backtesting Resolutions | "Test 1s, 1m, 5m, 1h all at once" | Complexity explosion, inconsistent fills, memory issues | Fixed 1m backtesting resolution (current), 5m entry timeframe |
+| Automatic live deployment | Convenience | No human review of shadow results | Manual promotion with checklist |
+| Real-time paper trading P&L | Gamification | Creates false confidence; paper != live | Focus on signal accuracy metrics |
+| Shadow on multiple accounts | Parallel testing | Rate limit exhaustion; complexity | Sequential testing |
+| Live trading without testnet | Speed to market | Skips validation; invites losses | Mandatory testnet phase |
+| Partial live deployment | Cautious approach | Split monitoring burden; inconsistent data | All-or-nothing per symbol |
+| Auto-scaling position sizes | Aggressive growth | Drawdown amplification | Manual position size updates |
+| Secret credential auto-load | Convenience | Security risk; accidental mainnet | Explicit confirmation required |
 
 ## Feature Dependencies
 
 ```
-[Strategy Comparison Dashboard]
-    |-- requires --> [Multi-Asset Backtesting]
-    |                    |-- requires --> [Historical Data Management]
-    |-- requires --> [Performance Visualization]
-    |-- requires --> [Basic Reporting]
+[Shadow Mode Core]
+    |--requires--> [Live data feed] (existing)
+    |--requires--> [Signal generation] (existing: SignalConfluence, MultiTimeframeFilter)
+    |--requires--> [Signal logging infrastructure] (new)
 
-[Monte Carlo Stress Testing]
-    |-- requires --> [Historical Data Management]
-    |-- enhances --> [Walk-Forward Parameter Optimization]
+[Signal Logging]
+    |--requires--> [Trade decision model] (new: signal + indicators + timestamp)
+    |--enhances--> [Performance tracking] (existing: backtest metrics)
 
-[Regime-Aware Comparison]
-    |-- requires --> [Strategy Comparison Dashboard]
-    |-- requires --> [Existing ADX regime detection]
+[Live Deployment]
+    |--requires--> [Shadow Mode validation] (P/L and signal accuracy thresholds)
+    |--requires--> [Credential swap] (testnet -> mainnet API keys)
+    |--requires--> [Balance verification] (check mainnet funds)
+    |--requires--> [Position limits] (existing: $500/symbol, $5000 total)
 
-[Walk-Forward Parameter Optimization]
-    |-- requires --> [Existing WalkForwardValidator]
-    |-- requires --> [Existing ParameterSensitivityAnalyzer]
-
-[Crash Scenario Simulation]
-    |-- requires --> [Historical Data Management]
-    |-- requires --> [Monte Carlo Stress Testing] (shared infrastructure)
-
-[Probability of Backtest Overfitting]
-    |-- requires --> [Monte Carlo Stress Testing]
-    |-- enhances --> [Walk-Forward Parameter Optimization]
-
-[Correlation Breakdown Analysis]
-    |-- requires --> [Multi-Asset Backtesting]
-    |-- enhances --> [Crash Scenario Simulation]
-
-[Live vs Backtest Comparison]
-    |-- conflicts-with --> [v1.1 scope] (deferred to v1.2)
-    |-- requires --> [Strategy Comparison Dashboard]
+[Emergency Stop]
+    |--conflicts--> [Auto-recovery] (halted state should stay halted)
+    |--enhances--> [Live Deployment] (safety requirement)
 ```
 
 ### Dependency Notes
 
-- **Strategy Comparison requires Multi-Asset + Visualization:** Cannot compare strategies without running them and showing results
-- **Monte Carlo requires Data Management:** MC simulations resample historical data; quality matters
-- **PBO requires Monte Carlo:** PBO is calculated via combinatorial cross-validation, which is a form of MC
-- **Crash Simulation shares infrastructure with Monte Carlo:** Both need scenario generation and aggregation
+- **Shadow Mode requires Signal Generation:** Already have SignalConfluence and MultiTimeframeFilter from v1.0
+- **Live Deployment requires Shadow Validation:** Must pass performance thresholds before mainnet
+- **Emergency Stop conflicts with Auto-Recovery:** Once halted, require manual intervention to resume
+- **Credential Swap is independent:** Just configuration change; no code dependency
 
-## MVP Definition for v1.1
+## MVP Definition
 
-### Launch With (Core Pipeline)
+### Launch With (v1.2 Shadow Mode)
 
-Minimum viable backtesting pipeline that validates all v1.0 strategies.
+Minimum viable shadow mode to validate strategy on live market data.
 
-- [x] **Historical Data Management** - Reliable fetching/caching for 90+ days, 5 symbols, 1m resolution
-- [x] **Strategy Comparison Dashboard** - Run directional, grid, funding rate on same period, table output
-- [x] **Performance Visualization** - Equity curves, drawdown charts, per-strategy and combined
-- [x] **Basic Reporting** - Text/markdown summary with key metrics, exportable
+- [x] Live data feed connection (existing via testnet infrastructure)
+- [ ] Signal-only mode (generate signals, log decisions, no execution)
+- [ ] Trade decision logging (JSON format: timestamp, symbol, signal, indicators, decision)
+- [ ] Performance metrics calculation (compare shadow signals to actual market moves)
+- [ ] Shadow P&L tracking (what P&L would have been if signals were executed)
 
-Rationale: These enable the milestone goal "validate all v1.0 strategies" and "compare directional vs grid vs funding rate performance."
+### Launch With (v1.2 Live Deployment)
 
-### Add After Core (Enhanced Validation)
+Minimum viable live deployment to trade with real capital.
 
-Features to add once basic comparison works.
+- [ ] Credential swap mechanism (testnet -> mainnet API keys)
+- [ ] Pre-deployment balance check (verify sufficient USDT on mainnet)
+- [ ] Position limit enforcement (already exists: $500/symbol, $5000 total)
+- [ ] Kill switch activation (enable emergency stop capability)
+- [ ] Manual deployment confirmation (explicit user action required)
 
-- [ ] **Monte Carlo Stress Testing** - After core pipeline validates, add robustness layer
-- [ ] **Crash Scenario Simulation** - Pull historical crash periods, run strategies through them
-- [ ] **Walk-Forward Parameter Optimization** - Extend existing validation to actual param search
+### Add After Validation (v1.3+)
 
-Trigger: Add when basic comparison reveals need to distinguish between strategies with similar metrics.
+Features to add once core shadow/live is working.
 
-### Future Consideration (v1.2+)
+- [ ] Side-by-side comparison dashboard (trigger: running both modes concurrently)
+- [ ] Automatic shadow-to-live promotion (trigger: 7 consecutive profitable days)
+- [ ] Multi-exchange fallback (trigger: exchange reliability concerns)
+- [ ] Live latency monitoring (trigger: timing issues in production)
 
-Features to defer until v1.1 complete and testnet validation begins.
+### Future Consideration (v2+)
 
-- [ ] **Live vs Backtest Comparison** - Requires testnet run (v1.2 scope)
-- [ ] **Probability of Backtest Overfitting** - Academic metric, nice-to-have after core validation
-- [ ] **Correlation Breakdown Analysis** - Important for portfolio risk, but secondary to strategy validation
+Features to defer until system proves profitable in production.
 
-Rationale: These require live data or are refinements on already-validated strategies.
+- [ ] Auto-scaling positions (defer: requires proven profitability first)
+- [ ] Additional exchange connectors (defer: Binance sufficient for initial deployment)
+- [ ] Real-time alerting (defer: manual monitoring acceptable at $5k scale)
 
 ## Feature Prioritization Matrix
 
-| Feature | User Value | Implementation Cost | Priority | Phase |
-|---------|------------|---------------------|----------|-------|
-| Historical Data Management | HIGH | MEDIUM | P1 | Core |
-| Strategy Comparison Dashboard | HIGH | MEDIUM | P1 | Core |
-| Performance Visualization | HIGH | MEDIUM | P1 | Core |
-| Basic Reporting | MEDIUM | LOW | P1 | Core |
-| Multi-Asset Backtesting | HIGH | LOW | P1 | Core (enhance existing) |
-| Trade-by-Trade Analysis | MEDIUM | LOW | P2 | Core |
-| Monte Carlo Stress Testing | HIGH | HIGH | P2 | Enhanced |
-| Crash Scenario Simulation | HIGH | MEDIUM | P2 | Enhanced |
-| Walk-Forward Optimization | MEDIUM | HIGH | P2 | Enhanced |
-| Regime-Aware Comparison | MEDIUM | MEDIUM | P2 | Enhanced |
-| Transaction Cost (slippage) | MEDIUM | LOW | P3 | Enhanced |
-| PBO Calculation | LOW | HIGH | P3 | Future |
-| Correlation Breakdown | LOW | MEDIUM | P3 | Future |
-| Live vs Backtest Comparison | HIGH | MEDIUM | P3 | v1.2 |
+| Feature | User Value | Implementation Cost | Priority |
+|---------|------------|---------------------|----------|
+| Signal-only mode | HIGH | LOW | P1 |
+| Trade decision logging | HIGH | LOW | P1 |
+| Shadow P&L tracking | HIGH | LOW | P1 |
+| Credential swap | HIGH | LOW | P1 |
+| Balance verification | HIGH | LOW | P1 |
+| Kill switch | HIGH | LOW | P1 |
+| Performance comparison | MEDIUM | LOW | P2 |
+| Regime switch logging | MEDIUM | LOW | P2 |
+| Slippage pre-analysis | MEDIUM | LOW | P2 |
+| Side-by-side comparison | MEDIUM | MEDIUM | P3 |
+| Auto-promotion | LOW | MEDIUM | P3 |
+| Multi-exchange shadow | LOW | MEDIUM | P3 |
 
 **Priority key:**
-- P1: Must have for v1.1 milestone completion
-- P2: Should have, add after core pipeline works
-- P3: Nice to have, defer to future milestones
+- P1: Must have for v1.2 launch (shadow mode and live deployment)
+- P2: Should have, add in v1.2 if time permits
+- P3: Nice to have, defer to v1.3+
 
-## Competitor Feature Analysis
+## Shadow Mode Detailed Requirements
 
-| Feature | Hummingbot (Current) | VectorBT Pro | QuantConnect | Our v1.1 Approach |
-|---------|---------------------|--------------|--------------|-------------------|
-| Basic Backtesting | Yes | Yes | Yes | Already built |
-| Walk-Forward | Yes (validation only) | Yes (with optimization) | Yes | Extend to optimization |
-| Monte Carlo | No | Yes (full suite) | Limited | Build core MC suite |
-| Visualization | Basic | Excellent | Good | Build equity/drawdown charts |
-| Strategy Comparison | No | Yes | Yes | Build comparison dashboard |
-| Reporting | No | Yes | Yes (PDF) | Build markdown/text reports |
-| Live Comparison | No | No | Yes | Defer to v1.2 |
-| Crash Testing | No | Manual | No | Build scenario library |
+### Signal Logging Schema
 
-**Key Gap:** Hummingbot has individual strategy backtesting but lacks unified comparison and stress testing. This is the primary v1.1 value-add.
-
-## Technical Implementation Notes
-
-### Data Requirements
-
-Per research: "Data quality is not an optimization hurdle; it is a prerequisite."
-
-- **Historical depth:** 90 days minimum per WalkForwardValidator requirements
-- **Resolution:** 1m candles (current), fetched from Binance perpetual
-- **Symbols:** LINK, ADA, DOT, XRP, DOGE (5 from v1.0 deployment)
-- **Storage:** SQLite or parquet files in `data/` directory
-- **Caching:** Avoid re-fetching for repeated backtests
-
-### Slippage Modeling
-
-Per research: "Slippage will be based on several factors including latency and market volatility."
-
-Recommended model for v1.1:
 ```python
-slippage_pct = min(order_size / avg_daily_volume * 0.001, 0.005)  # Cap at 0.5%
-effective_fill = price * (1 + slippage_pct * trade_direction)
+class TradeDecision(BaseModel):
+    """Schema for logged trade decisions in shadow mode."""
+    timestamp: datetime
+    symbol: str
+    signal: int  # 1 = long, -1 = short, 0 = no signal
+    confidence: float  # MTF filter multiplier
+
+    # Indicator values for debugging
+    rsi_value: float
+    macd_value: float
+    bbp_value: float
+    adx_value: float
+
+    # Regime context
+    regime: str  # "trending" or "ranging"
+    active_strategy: str  # "directional", "grid", "funding"
+
+    # Position sizing
+    kelly_fraction: float
+    recommended_size_quote: Decimal
+
+    # Risk barriers
+    stop_loss_price: Decimal
+    take_profit_price: Decimal
+    trailing_delta: Decimal
+
+    # Market context
+    entry_price: Decimal
+    bid_price: Decimal
+    ask_price: Decimal
+    spread_bps: float
+
+    # Would-be execution
+    would_enter: bool
+    would_exit: bool
+    exit_reason: Optional[str]  # "stop_loss", "take_profit", "trailing", "signal_change"
 ```
 
-This is conservative for Binance perpetuals with high liquidity.
+### Performance Comparison Metrics
 
-### Monte Carlo Implementation
+| Metric | Shadow Mode | Live Mode | Action If Different |
+|--------|-------------|-----------|---------------------|
+| Signal count | Log | Actual trades | Should match |
+| Win rate | Calculated | Actual | Within 5% tolerance |
+| Average R:R | Calculated | Actual | Within 10% tolerance |
+| Max drawdown | Calculated | Actual | Shadow should be close |
+| Sharpe ratio | Calculated | Actual | Shadow should be higher (no slippage) |
+| Slippage | 0 (assumed) | Measured | Track for adjustment |
 
-Per research: "Monte Carlo simulation runs 1,000+ randomized scenarios."
+### Shadow Mode Implementation Approach
 
-Minimum viable MC suite for v1.1:
-1. **Trade Reshuffling** - Reorder historical trades, recalculate equity curve
-2. **Parameter Jitter** - Add +/- 10% noise to key parameters, rerun
-3. **Skip Random Trades** - Randomly skip 5-10% of trades, assess degradation
+Based on Hummingbot's architecture, shadow mode can be implemented by:
 
-Full suite (if time permits):
-4. Synthetic data generation via permutation
-5. Confidence intervals on key metrics
+1. **ShadowModeController** - Wraps existing controllers (RegimeFlexV1, GridTradingV1, etc.)
+2. Receives signals from wrapped controller
+3. Logs decisions to SQLAlchemy/JSON
+4. Calculates would-be P&L based on subsequent price movements
+5. Never calls connector.buy() or connector.sell()
 
-### Visualization Stack
+```python
+class ShadowModeController:
+    """Wrapper that logs signals without executing trades."""
 
-Per research: "The equity curve shows the running PnL curve... very important because it shows drawdowns."
+    def __init__(self, wrapped_controller, db_session):
+        self.wrapped = wrapped_controller
+        self.db = db_session
+        self.open_shadow_positions = {}  # symbol -> entry_price
 
-Recommended stack:
-- **matplotlib** for static charts (equity curve, drawdown)
-- **plotly** (optional) for interactive exploration
-- **Output formats:** PNG for reports, interactive HTML optional
+    def on_signal(self, signal: TradeDecision):
+        """Log signal and update shadow positions."""
+        self.db.add(signal)
+
+        if signal.would_enter:
+            self.open_shadow_positions[signal.symbol] = signal.entry_price
+
+        if signal.would_exit:
+            entry = self.open_shadow_positions.pop(signal.symbol, None)
+            if entry:
+                pnl = (signal.entry_price - entry) * signal.signal
+                self.db.add(ShadowPnL(symbol=signal.symbol, pnl=pnl))
+```
+
+## Live Deployment Checklist
+
+### Pre-Deployment Verification
+
+1. **Shadow Performance Validation**
+   - [ ] 2+ weeks of shadow data collected
+   - [ ] Win rate > 50% in shadow mode
+   - [ ] Sharpe ratio > 1.0 calculated
+   - [ ] Max drawdown < 20% in shadow
+   - [ ] Signal frequency > 10/week/symbol
+
+2. **Mainnet Account Setup**
+   - [ ] Binance Perpetual mainnet account created
+   - [ ] API key generated with trading permissions
+   - [ ] IP whitelist configured (if applicable)
+   - [ ] 2FA enabled on account
+   - [ ] Initial deposit of $5,000+ USDT
+
+3. **Configuration Swap**
+   - [ ] Backup testnet configuration
+   - [ ] Update connector from `binance_perpetual_testnet` to `binance_perpetual`
+   - [ ] Verify new API credentials work (balance check)
+   - [ ] Confirm position limits unchanged ($500/symbol, $5000 total)
+
+4. **Risk Controls**
+   - [ ] Kill switch enabled
+   - [ ] Drawdown halt threshold set (20%)
+   - [ ] Per-symbol limits enforced
+   - [ ] Emergency contact procedures documented
+
+5. **Monitoring Setup**
+   - [ ] Log file rotation configured
+   - [ ] Database backup scheduled
+   - [ ] Health check endpoint (if applicable)
+   - [ ] Human monitoring schedule established
+
+### Deployment Sequence
+
+1. Start in shadow mode on mainnet (signals only, no execution)
+2. Run for 24 hours, verify signal generation matches testnet
+3. Enable live execution with minimum position sizes
+4. Monitor first 10 trades manually
+5. Gradually increase to full position sizes over 3-5 days
+
+### Credential Swap Details
+
+Hummingbot uses separate connector configurations for testnet vs mainnet:
+
+```yaml
+# Testnet (current - conf/connectors/binance_perpetual_testnet.yml)
+connector: binance_perpetual_testnet
+binance_perpetual_testnet_api_key: <testnet_key>
+binance_perpetual_testnet_api_secret: <testnet_secret>
+
+# Mainnet (new - conf/connectors/binance_perpetual.yml)
+connector: binance_perpetual
+binance_perpetual_api_key: <mainnet_key>
+binance_perpetual_api_secret: <mainnet_secret>
+```
+
+API endpoints automatically switch:
+- Testnet: `https://testnet.binancefuture.com/fapi/`
+- Mainnet: `https://fapi.binance.com/fapi/`
+
+### Kill Switch Configuration
+
+Already exists in `conf/conf_client.yml`:
+
+```yaml
+kill_switch_mode: {}
+```
+
+For v1.2, configure as:
+```yaml
+kill_switch_mode:
+  kill_switch_enabled: true
+  kill_switch_rate: -0.20  # Halt at 20% loss
+```
 
 ## Risk Assessment
 
 | Risk | Likelihood | Impact | Mitigation |
 |------|------------|--------|------------|
-| Data quality issues | MEDIUM | HIGH | Implement data validation, checksum historical fetches |
-| Overfitting in optimization | HIGH | HIGH | Use WFO with purging, calculate PBO, flag suspicious results |
-| Slow backtest performance | MEDIUM | MEDIUM | Use vectorized operations, cache intermediate results |
-| Strategy comparison misleading | MEDIUM | HIGH | Ensure same data period, same capital, same cost model |
-| Monte Carlo complexity explosion | MEDIUM | MEDIUM | Start with 100 iterations, scale to 1000 if fast enough |
+| Shadow P&L not matching live | MEDIUM | HIGH | Account for slippage in shadow calculations |
+| Credential confusion (testnet vs mainnet) | MEDIUM | CRITICAL | Explicit naming, confirmation prompts |
+| Position limits bypassed | LOW | HIGH | Enforce in code, not just config |
+| Emergency stop not triggered | LOW | CRITICAL | Test kill switch before going live |
+| Data feed latency hiding losses | MEDIUM | MEDIUM | Monitor feed health separately |
+| Rate limit exhaustion | LOW | MEDIUM | Already have 100% allocation, monitor usage |
 
 ## Sources
 
-**Industry Best Practices:**
-- [FX Replay: Top Backtesting Features 2026](https://www.fxreplay.com/learn/top-backtesting-features-every-trader-should-look-for-in-2026)
-- [QuantVPS: How to Backtest Trading Strategies](https://www.quantvps.com/blog/backtesting-trading-strategies)
-- [Build Alpha: Robustness Testing Guide](https://www.buildalpha.com/robustness-testing-guide/)
+### Hummingbot Infrastructure
+- Paper trade exchange: `/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx`
+- Testnet vs mainnet: `/hummingbot/connector/derivative/binance_perpetual/binance_perpetual_constants.py`
+- Configuration: `/conf/conf_client.yml` (paper_trade section)
 
-**Monte Carlo & Stress Testing:**
-- [StrategyQuant: 5 Monte Carlo Methods](https://strategyquant.com/blog/new-robustness-tests-on-the-strategyquant-codebase-5-monte-carlo-methods-to-bulletproof-your-trading-strategies/)
-- [BacktestBase: Monte Carlo Stress Testing](https://www.backtestbase.com/education/monte-carlo-stress-testing)
-- [LuxAlgo: Stress Testing Your Algo](https://www.luxalgo.com/blog/stress-testing-your-algo-preparing-for-the-worst/)
-
-**Walk-Forward & Overfitting:**
-- [QuantInsti: Walk-Forward Optimization](https://blog.quantinsti.com/walk-forward-optimization-introduction/)
-- [Interactive Brokers: Walk Forward Analysis](https://www.interactivebrokers.com/campus/ibkr-quant-news/the-future-of-backtesting-a-deep-dive-into-walk-forward-analysis/)
-- [arxiv: Interpretable Walk-Forward Validation Framework](https://arxiv.org/html/2512.12924v1)
-
-**Slippage & Realistic Simulation:**
-- [LuxAlgo: Slippage and Liquidity Explained](https://www.luxalgo.com/blog/backtesting-limitations-slippage-and-liquidity-explained/)
-- [QuantConnect: Slippage Models](https://www.quantconnect.com/docs/v2/writing-algorithms/reality-modeling/slippage/key-concepts)
-- [QuantStart: Successful Backtesting Part II](https://www.quantstart.com/articles/Successful-Backtesting-of-Algorithmic-Trading-Strategies-Part-II/)
-
-**Reporting & Visualization:**
-- [QuantConnect: Backtest Analysis](https://www.quantconnect.com/docs/v2/research-environment/meta-analysis/backtest-analysis)
-- [QuantConnect: Report Generation](https://www.quantconnect.com/docs/v2/cloud-platform/backtesting/report)
-- [Medium: Equity Curve and Drawdown](https://theiqt.medium.com/performance-metrics-the-equity-curve-and-drawdown-part-2-of-4-69a42e98175f)
-
-**Crypto-Specific:**
-- [Amberdata: Funding Rate Arbitrage Guide](https://blog.amberdata.io/the-ultimate-guide-to-funding-rate-arbitrage-amberdata)
-- [Loris Tools: Funding Rate Backtester](https://loris.tools/backtester)
-- [DolphinDB: Crypto Strategy Backtesting](https://docs.dolphindb.com/en/Tutorials/strategy_backtesting_in_cryptocurrency_markets.html)
-
-**Framework Comparison:**
-- [AutoTradeLab: Backtrader vs NautilusTrader vs VectorBT vs Zipline](https://autotradelab.com/blog/backtrader-vs-nautilusttrader-vs-vectorbt-vs-zipline-reloaded)
-- [Python.Financial: The Python Backtesting Landscape 2026](https://python.financial/)
+### Industry Best Practices
+- [Best Paper Trading Platforms For Algo Traders In 2026](https://blog.pickmytrade.io/best-paper-trading-platforms-algo-traders-2026/)
+- [Testnet to Mainnet: The Checklist Every Developer Needs](https://future.forem.com/ribhavmodi/testnet-to-mainnet-the-checklist-every-developer-needs-before-deploying-real-money-1ipl)
+- [Step-by-Step Crypto Trading Bot Development Guide (2026)](https://appinventiv.com/blog/crypto-trading-bot-development/)
+- [I Spent 6 Months Building Trading Bots - What Actually Works](https://medium.com/@barronqasem/i-built-trading-bots-that-made-money-while-i-slept-heres-how-you-can-too-6a466ea0d184)
+- [OpenZeppelin: Preparing for Mainnet](https://docs.openzeppelin.com/learn/preparing-for-mainnet)
 
 ---
-*Feature research for: Comprehensive Backtesting Pipeline*
-*Researched: 2026-03-12*
+*Feature research for: Shadow Mode & Live Deployment (v1.2)*
+*Researched: 2026-03-16*
