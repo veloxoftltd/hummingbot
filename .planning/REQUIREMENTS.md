@@ -26,8 +26,8 @@ Requirements for comprehensive backtesting milestone. Each maps to roadmap phase
 
 - [x] **STRESS-01**: User can simulate 30% crash scenarios on strategies
 - [x] **STRESS-02**: User can simulate 2x/0.5x volatility conditions
-- [ ] **STRESS-03**: User can run Monte Carlo with 1000+ randomized scenarios
-- [ ] **STRESS-04**: System shows confidence intervals on performance metrics
+- [x] **STRESS-03**: User can run Monte Carlo with 1000+ randomized scenarios
+- [x] **STRESS-04**: System shows confidence intervals on performance metrics
 - [ ] **STRESS-05**: Grid strategy tested for range breakout scenarios
 
 ### Reporting
@@ -71,8 +71,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | WFO-04 | Phase 7 | Complete |
 | STRESS-01 | Phase 8 | Complete |
 | STRESS-02 | Phase 8 | Complete |
-| STRESS-03 | Phase 8 | Pending |
-| STRESS-04 | Phase 8 | Pending |
+| STRESS-03 | Phase 8 | Complete |
+| STRESS-04 | Phase 8 | Complete |
 | STRESS-05 | Phase 8 | Pending |
 | REPORT-01 | Phase 9 | Pending |
 | REPORT-02 | Phase 9 | Pending |

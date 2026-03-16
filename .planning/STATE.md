@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Comprehensive Backtesting
 status: executing
-stopped_at: Completed 08-01-PLAN.md
+stopped_at: Completed 08-02-PLAN.md
 last_updated: "2026-03-16T08:35:00.000Z"
-last_activity: 2026-03-16 - Completed plan 08-01 (Stress Tester)
+last_activity: 2026-03-16 - Completed plan 08-02 (Monte Carlo Simulation)
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 10
-  completed_plans: 8
-  percent: 80
+  completed_plans: 9
+  percent: 90
 ---
 
 # Project State
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 Milestone: v1.1 Comprehensive Backtesting
 Phase: 8 of 9 (Stress Testing)
-Plan: 1 of 3 in current phase (Complete)
+Plan: 2 of 3 in current phase (Complete)
 Status: In Progress
-Last activity: 2026-03-16 - Completed plan 08-01 (Stress Tester)
+Last activity: 2026-03-16 - Completed plan 08-02 (Monte Carlo Simulation)
 
-Progress: [============================--] 88% (8 of 9 plans complete)
+Progress: [=============================--] 90% (9 of 10 plans complete)
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Progress: [============================--] 88% (8 of 9 plans complete)
 | 7 (07-02) | 1 | 4 min | 4 min |
 | 7 (07-03) | 1 | 4 min | 4 min |
 | 8 (08-01) | 1 | 5 min | 5 min |
+| 8 (08-02) | 1 | 6 min | 6 min |
 
 *Updated after each plan completion*
 
@@ -92,6 +93,10 @@ Recent decisions affecting current work:
 - 08-01: Volume doubles during crash for realistic market dynamics
 - 08-01: Volatility scaling preserves close price exactly, scales range around it
 - 08-01: Open clamped to [low, high] range to ensure OHLC constraints
+- 08-02: SeedSequence with [worker_id, root_seed] for reproducible parallel RNG
+- 08-02: Serial fallback for n_workers=1 (testing/debugging)
+- 08-02: Percentile equity curves stored at all timestamps (not sampled)
+- 08-02: Max drawdown percentiles inverted: p5=best case, p95=worst case
 
 ### Pending Todos
 
@@ -104,8 +109,8 @@ None active.
 ## Session Continuity
 
 Last session: 2026-03-16T08:35:00.000Z
-Stopped at: Completed 08-01-PLAN.md
-Resume file: .planning/phases/08-stress-testing/08-01-SUMMARY.md
+Stopped at: Completed 08-02-PLAN.md
+Resume file: .planning/phases/08-stress-testing/08-02-SUMMARY.md
 
 ---
-*Phase 8 in progress. Run `/gsd:execute-phase 08 02` for Plan 02*
+*Phase 8 in progress. Run `/gsd:execute-phase 08 03` for Plan 03*
