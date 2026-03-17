@@ -111,7 +111,7 @@ Plans:
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
-| 12. Live Deployment | v1.2 | 2/2 | Complete | 2026-03-17 |
+| 12. Live Deployment | v1.2 | Complete    | 2026-03-17 | 2026-03-17 |
 
 ---
 *Roadmap created: 2026-03-13*
