@@ -1,11 +1,34 @@
 # Requirements: Profitable Crypto Trading Bots
 
-**Defined:** 2026-03-16
+**Defined:** 2026-03-17
 **Core Value:** Bots must execute profitable trades
 
-## v1.2 Requirements
+## v1.3 Requirements
 
-Requirements for testnet validation, shadow mode, and live deployment.
+Requirements for Strategy Optimization & Testnet Validation. Each maps to roadmap phases.
+
+### Timeframe Optimization
+
+- [ ] **TF-01**: User can run timeframe optimization for each trading pair (5m, 15m, 1h)
+- [ ] **TF-02**: System selects optimal timeframe per pair based on Sharpe ratio with WFE >50%
+- [ ] **TF-03**: BTC-USDT included only if profitable on optimal timeframe (Sharpe >1, PF >1.5)
+- [ ] **TF-04**: Optimization results documented with backtest evidence per pair
+
+### Strategy Comparison
+
+- [ ] **COMP-01**: User can compare directional vs grid vs funding rate strategies
+- [ ] **COMP-02**: Comparison uses ROIC (Return on Invested Capital) for capital utilization
+- [ ] **COMP-03**: Time-in-market normalization for fair cross-strategy comparison
+- [ ] **COMP-04**: Strategy comparison report generated with per-strategy recommendations
+
+### Testnet Deployment
+
+- [ ] **DEPLOY-01**: Optimized configuration deployed to Binance testnet
+- [ ] **DEPLOY-02**: Execution quality tracking (fill rate, slippage vs model)
+- [ ] **DEPLOY-03**: Daily automated reports generated with key metrics
+- [ ] **DEPLOY-04**: Continuous operation with drift detection alerts
+
+## v1.2 Requirements (Complete)
 
 ### Shadow Mode
 
@@ -20,13 +43,26 @@ Requirements for testnet validation, shadow mode, and live deployment.
 
 ### Live Deployment
 
-- [x] **DEPLOY-01**: Credentials can be swapped from testnet to mainnet
-- [x] **DEPLOY-02**: Pre-deployment check verifies sufficient mainnet balance
-- [x] **DEPLOY-03**: Kill switch halts trading at 20% drawdown on mainnet
+- [x] **v1.2-DEPLOY-01**: Credentials can be swapped from testnet to mainnet
+- [x] **v1.2-DEPLOY-02**: Pre-deployment check verifies sufficient mainnet balance
+- [x] **v1.2-DEPLOY-03**: Kill switch halts trading at 20% drawdown on mainnet
 
 ## Future Requirements
 
-Deferred to v1.3+ milestones.
+Deferred to future release. Tracked but not in current roadmap.
+
+### Advanced Optimization
+
+- **ADV-01**: Parameter stability validation (reject fluctuation >30%)
+- **ADV-02**: Majority-vote validation across multiple WFO windows
+- **ADV-03**: Confidence-weighted timeframe selection
+- **ADV-04**: PyPortfolioOpt integration for automatic capital allocation
+
+### Production Monitoring
+
+- **MON-01**: Prometheus metrics export
+- **MON-02**: Grafana dashboard integration
+- **MON-03**: Real-time alerting system
 
 ### Strategy Evolution
 
@@ -34,23 +70,18 @@ Deferred to v1.3+ milestones.
 - **EVOLVE-02**: Periodic re-optimization runs using recent performance data
 - **EVOLVE-03**: Strategy degradation detection triggers alerts
 
-### Complex Strategy Support
-
-- **COMPLEX-01**: Backtesting supports multi-indicator patterns beyond RSI+MACD+BB
-- **COMPLEX-02**: Machine learning signals can be integrated into confluence
-- **COMPLEX-03**: Strategy complexity does not degrade backtest performance
-
 ## Out of Scope
 
-Explicitly excluded from v1.2.
+Explicitly excluded. Documented to prevent scope creep.
 
 | Feature | Reason |
 |---------|--------|
-| Automatic shadow-to-live promotion | Requires human review of results |
-| Multi-exchange shadow mode | Complexity without proportional value |
-| Real-time paper trading P&L display | Creates false confidence; paper != live |
-| Auto-scaling position sizes | Requires proven profitability first |
-| Side-by-side comparison dashboard | Nice to have, defer to v1.3 |
+| Mainnet deployment | Testnet validation focus for v1.3; mainnet deferred |
+| Automated strategy switching | Leads to curve-fitting per research |
+| Continuous re-optimization | Leads to overfitting; lock WFO parameters |
+| Tick-level simulation | OHLCV sufficient, tick data creates overfitting risk |
+| WFO parameter tuning | Meta-overfitting risk; keep 63/14/13 split locked |
+| Machine learning signals | Complexity without proportional value for v1 |
 
 ## Traceability
 
@@ -58,21 +89,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SHADOW-01 | Phase 10 | Complete (10-02) |
-| SHADOW-02 | Phase 10 | Complete (10-01, 10-02) |
-| SHADOW-03 | Phase 11 | Complete (11-01) |
-| TEST-01 | Phase 11 | Complete (11-02) |
-| TEST-02 | Phase 11 | Complete (11-02) |
-| DEPLOY-01 | Phase 12 | Complete (12-01) |
-| DEPLOY-02 | Phase 12 | Complete (12-01) |
-| DEPLOY-03 | Phase 12 | Complete (12-01) |
+| TF-01 | Phase 13 | Pending |
+| TF-02 | Phase 13 | Pending |
+| TF-03 | Phase 13 | Pending |
+| TF-04 | Phase 13 | Pending |
+| COMP-01 | Phase 14 | Pending |
+| COMP-02 | Phase 14 | Pending |
+| COMP-03 | Phase 14 | Pending |
+| COMP-04 | Phase 14 | Pending |
+| DEPLOY-01 | Phase 15 | Pending |
+| DEPLOY-02 | Phase 15 | Pending |
+| DEPLOY-03 | Phase 15 | Pending |
+| DEPLOY-04 | Phase 15 | Pending |
 
 **Coverage:**
-- v1.2 requirements: 8 total
-- Mapped to phases: 8
-- Complete: 8
-- Pending: 0
+- v1.3 requirements: 12 total
+- Mapped to phases: 12
+- Unmapped: 0 ✓
 
 ---
-*Requirements defined: 2026-03-16*
-*Last updated: 2026-03-17 after Phase 12 Plan 01 completion*
+*Requirements defined: 2026-03-17*
+*Last updated: 2026-03-17 after v1.3 definition*
