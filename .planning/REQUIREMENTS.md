@@ -15,8 +15,8 @@ Requirements for testnet validation, shadow mode, and live deployment.
 
 ### Testnet Validation
 
-- [ ] **TEST-01**: System runs 2-week testnet validation with metrics tracking
-- [ ] **TEST-02**: Validation results show Sharpe >1.0, win rate >50%, drawdown <20%
+- [x] **TEST-01**: System runs 2-week testnet validation with metrics tracking
+- [x] **TEST-02**: Validation results show Sharpe >1.0, win rate >50%, drawdown <20%
 
 ### Live Deployment
 
@@ -61,8 +61,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SHADOW-01 | Phase 10 | Complete (10-02) |
 | SHADOW-02 | Phase 10 | Complete (10-01, 10-02) |
 | SHADOW-03 | Phase 11 | Complete (11-01) |
-| TEST-01 | Phase 11 | Pending |
-| TEST-02 | Phase 11 | Pending |
+| TEST-01 | Phase 11 | Complete (11-02) |
+| TEST-02 | Phase 11 | Complete (11-02) |
 | DEPLOY-01 | Phase 12 | Pending |
 | DEPLOY-02 | Phase 12 | Pending |
 | DEPLOY-03 | Phase 12 | Pending |
@@ -70,8 +70,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 **Coverage:**
 - v1.2 requirements: 8 total
 - Mapped to phases: 8
-- Unmapped: 0
+- Complete: 5
+- Pending: 3
 
 ---
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-17 after Phase 11 Plan 01 completion*
+*Last updated: 2026-03-17 after Phase 11 completion*

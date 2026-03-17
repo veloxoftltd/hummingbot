@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Testnet Validation & Live Deployment
 status: executing
-stopped_at: Completed 11-01-PLAN.md
-last_updated: "2026-03-17T09:32:00.000Z"
-last_activity: 2026-03-17 — Completed Phase 11 Plan 01 (Shadow P&L Calculator)
+stopped_at: Completed 11-02-PLAN.md
+last_updated: "2026-03-17T09:50:00.000Z"
+last_activity: 2026-03-17 — Completed Phase 11 Plan 02 (Validation Framework)
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
-  percent: 90
+  completed_plans: 5
+  percent: 100
 ---
 
 # Project State
@@ -21,17 +21,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Bots must execute profitable trades
-**Current focus:** Phase 11 - Shadow Validation
+**Current focus:** Phase 11 - Shadow Validation (Complete)
 
 ## Current Position
 
 Milestone: v1.2 Testnet Validation & Live Deployment
-Phase: 11 of 12 (Shadow Validation)
-Plan: 1 of 2 in current phase
-Status: Executing
-Last activity: 2026-03-17 — Completed Phase 11 Plan 01 (Shadow P&L Calculator)
+Phase: 11 of 12 (Shadow Validation) - COMPLETE
+Plan: 2 of 2 in current phase (Complete)
+Status: Phase Complete
+Last activity: 2026-03-17 — Completed Phase 11 Plan 02 (Validation Framework)
 
-Progress: [##########..] 90% (47/51 plans across v1.0-v1.2)
+Progress: [############] 100% (48/51 plans across v1.0-v1.2)
 
 ## Performance Metrics
 
@@ -55,6 +55,9 @@ Progress: [##########..] 90% (47/51 plans across v1.0-v1.2)
 Key decisions archived in PROJECT.md.
 Recent decisions affecting current work:
 
+- [v1.2 P11-02]: Warning thresholds at 80% of targets (Sharpe 1.25, win rate 62.5%, drawdown 16%)
+- [v1.2 P11-02]: INSUFFICIENT_DATA status takes priority over FAIL when trade_count < 50
+- [v1.2 P11-02]: Backtest degradation > 15% flagged with warning in comparison table
 - [v1.2 P11-01]: Trailing stop only checks on subsequent candles (not same candle as activation)
 - [v1.2 P11-01]: SL takes priority over TP when both hit same candle (conservative assumption)
 - [v1.2 P11-01]: Funding cost sign: positive = paid by longs, negative = received by longs
@@ -78,9 +81,9 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-17T09:32:00.000Z
-Stopped at: Completed 11-01-PLAN.md
-Resume: Run /gsd:execute-phase 11 (continue Phase 11 Plan 02)
+Last session: 2026-03-17T09:50:00.000Z
+Stopped at: Completed 11-02-PLAN.md (Phase 11 complete)
+Resume: Run /gsd:execute-phase 12 (Phase 12 - Live Deployment)
 
 ---
-*v1.2 Phase 11 Plan 01 completed 2026-03-17*
+*v1.2 Phase 11 completed 2026-03-17*
