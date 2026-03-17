@@ -740,5 +740,224 @@ class TestEmptyCandles(unittest.TestCase):
         self.assertEqual(result.holding_period_minutes, 0)
 
 
+# =============================================================================
+# Task 2: Funding Rate Tests
+# =============================================================================
+
+class TestFundingRateDataclass(unittest.TestCase):
+    """Test FundingRate dataclass."""
+
+    def test_funding_rate_creation(self):
+        """FundingRate holds symbol, rate, time, and mark price."""
+        from controllers.portfolio_management.funding_rate_fetcher import FundingRate
+
+        fr = FundingRate(
+            symbol="LINKUSDT",
+            funding_rate=0.0001,  # 0.01%
+            funding_time=1710590400000,
+            mark_price=15.50
+        )
+        self.assertEqual(fr.symbol, "LINKUSDT")
+        self.assertEqual(fr.funding_rate, 0.0001)
+        self.assertEqual(fr.funding_time, 1710590400000)
+        self.assertEqual(fr.mark_price, 15.50)
+
+    def test_funding_rate_negative_value(self):
+        """FundingRate can hold negative rates (shorts pay)."""
+        from controllers.portfolio_management.funding_rate_fetcher import FundingRate
+
+        fr = FundingRate(
+            symbol="BTCUSDT",
+            funding_rate=-0.0005,  # -0.05% (shorts pay)
+            funding_time=1710590400000,
+            mark_price=65000.0
+        )
+        self.assertEqual(fr.funding_rate, -0.0005)
+
+
+class TestFundingCostCalculation(unittest.TestCase):
+    """Test funding cost calculation in P&L."""
+
+    def setUp(self):
+        self.calculator = ShadowPnLCalculator(time_limit_minutes=None)
+        self.base_signal = {
+            "id": "funding-test-1",
+            "timestamp": 1710590400000,  # Signal entry
+            "signal_type": "long",
+            "estimated_fill_price": 100.0,
+            "stop_loss_price": 80.0,
+            "take_profit_price": 150.0,
+            "fill_probability": 1.0,
+            "position_size_quote": 10000.0,  # $10,000 position
+            "atr_value": 2.0,
+        }
+        # Candles that keep position open for a while
+        self.candles = pd.DataFrame({
+            "timestamp": [
+                1710590400000 + i * 60000 for i in range(1, 601)  # 10 hours of candles
+            ],
+            "open": [100.0] * 600,
+            "high": [102.0] * 600,
+            "low": [98.0] * 600,
+            "close": [101.0] * 600,
+        })
+
+    def test_long_pays_positive_funding_rate(self):
+        """Long position pays when funding rate is positive (cost)."""
+        from controllers.portfolio_management.funding_rate_fetcher import FundingRate
+
+        # Funding rate at 4 hours (within holding period)
+        funding_rates = [
+            FundingRate(
+                symbol="TESTUSDT",
+                funding_rate=0.0001,  # 0.01%
+                funding_time=1710590400000 + 4 * 3600 * 1000,  # +4 hours
+                mark_price=100.0
+            )
+        ]
+
+        result = self.calculator.calculate_signal_pnl(
+            signal=self.base_signal,
+            exit_candles=self.candles,
+            funding_rates=funding_rates
+        )
+
+        # funding_cost = position_size * rate = 10000 * 0.0001 = 1.0
+        self.assertAlmostEqual(result.funding_cost, 1.0, delta=0.001)
+
+    def test_short_receives_positive_funding_rate(self):
+        """Short position receives when funding rate is positive (credit)."""
+        from controllers.portfolio_management.funding_rate_fetcher import FundingRate
+
+        # Short signal needs SL above entry and TP below entry
+        signal = {
+            **self.base_signal,
+            "signal_type": "short",
+            "stop_loss_price": 120.0,  # SL above entry for short
+            "take_profit_price": 50.0,  # TP below entry for short
+        }
+        funding_rates = [
+            FundingRate(
+                symbol="TESTUSDT",
+                funding_rate=0.0001,  # 0.01%
+                funding_time=1710590400000 + 4 * 3600 * 1000,
+                mark_price=100.0
+            )
+        ]
+
+        result = self.calculator.calculate_signal_pnl(
+            signal=signal,
+            exit_candles=self.candles,
+            funding_rates=funding_rates
+        )
+
+        # Short with positive rate = RECEIVES (negative cost)
+        self.assertAlmostEqual(result.funding_cost, -1.0, delta=0.001)
+
+    def test_multiple_funding_rates_accumulate(self):
+        """Multiple funding rates within holding period are accumulated."""
+        from controllers.portfolio_management.funding_rate_fetcher import FundingRate
+
+        # Two funding events during hold
+        funding_rates = [
+            FundingRate(
+                symbol="TESTUSDT",
+                funding_rate=0.0001,
+                funding_time=1710590400000 + 2 * 3600 * 1000,  # +2 hours
+                mark_price=100.0
+            ),
+            FundingRate(
+                symbol="TESTUSDT",
+                funding_rate=0.0002,  # 0.02%
+                funding_time=1710590400000 + 5 * 3600 * 1000,  # +5 hours
+                mark_price=100.0
+            ),
+        ]
+
+        result = self.calculator.calculate_signal_pnl(
+            signal=self.base_signal,
+            exit_candles=self.candles,
+            funding_rates=funding_rates
+        )
+
+        # total funding_cost = 10000 * (0.0001 + 0.0002) = 3.0
+        self.assertAlmostEqual(result.funding_cost, 3.0, delta=0.001)
+
+    def test_funding_rate_outside_holding_period_not_applied(self):
+        """Funding rates outside the holding period are ignored."""
+        from controllers.portfolio_management.funding_rate_fetcher import FundingRate
+
+        # Signal at t=0, candles for 10 hours, but funding rate at 20 hours
+        funding_rates = [
+            FundingRate(
+                symbol="TESTUSDT",
+                funding_rate=0.0001,
+                funding_time=1710590400000 + 20 * 3600 * 1000,  # +20 hours (after exit)
+                mark_price=100.0
+            )
+        ]
+
+        result = self.calculator.calculate_signal_pnl(
+            signal=self.base_signal,
+            exit_candles=self.candles,
+            funding_rates=funding_rates
+        )
+
+        # Funding rate is after exit, so not applied
+        self.assertEqual(result.funding_cost, 0.0)
+
+    def test_funding_cost_reduces_weighted_pnl(self):
+        """Funding cost is deducted from weighted P&L."""
+        from controllers.portfolio_management.funding_rate_fetcher import FundingRate
+
+        # Position that exits at TP with funding cost
+        signal = {
+            "id": "funding-pnl-test",
+            "timestamp": 1710590400000,
+            "signal_type": "long",
+            "estimated_fill_price": 100.0,
+            "stop_loss_price": 90.0,
+            "take_profit_price": 110.0,
+            "fill_probability": 1.0,
+            "position_size_quote": 10000.0,
+            "atr_value": 2.0,
+        }
+        # Candles that hit TP after 1 funding period
+        candles = pd.DataFrame({
+            "timestamp": [
+                1710590400000 + i * 60000 for i in range(1, 481)  # 8 hours
+            ],
+            "open": [100.0 + i * 0.02 for i in range(480)],
+            "high": [100.5 + i * 0.02 for i in range(480)],  # Eventually hits 110
+            "low": [99.5 + i * 0.02 for i in range(480)],
+            "close": [100.2 + i * 0.02 for i in range(480)],
+        })
+        # Set last candle high to hit TP
+        candles.loc[candles.index[-1], "high"] = 112.0
+
+        funding_rates = [
+            FundingRate(
+                symbol="TESTUSDT",
+                funding_rate=0.0001,  # 0.01%
+                funding_time=1710590400000 + 4 * 3600 * 1000,
+                mark_price=100.0
+            )
+        ]
+
+        result = self.calculator.calculate_signal_pnl(
+            signal=signal,
+            exit_candles=candles,
+            funding_rates=funding_rates
+        )
+
+        # raw_pnl = (110 - 100) / 100 * 10000 = 1000
+        # entry_fee = 2, exit_fee = 4, funding_cost = 1
+        # weighted_pnl = (1000 - 2 - 4 - 1) * 1.0 = 993
+        self.assertAlmostEqual(result.raw_pnl, 1000.0, delta=0.1)
+        self.assertAlmostEqual(result.funding_cost, 1.0, delta=0.001)
+        expected_weighted = 1000.0 - 2.0 - 4.0 - 1.0
+        self.assertAlmostEqual(result.weighted_pnl, expected_weighted, delta=0.1)
+
+
 if __name__ == "__main__":
     unittest.main()
