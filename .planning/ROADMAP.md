@@ -41,7 +41,7 @@ See: `.planning/milestones/v1.1-ROADMAP.md` for full details.
 
 **Milestone Goal:** Validate system on testnet, add shadow mode for live market validation, deploy with real capital ($5k).
 
-- [ ] **Phase 10: Shadow Mode Infrastructure** - Signal logging without execution, trade decision audit trail
+- [x] **Phase 10: Shadow Mode Infrastructure** - Signal logging without execution, trade decision audit trail (completed 2026-03-17)
 - [ ] **Phase 11: Shadow Validation** - Shadow P&L tracking, 2-week testnet validation with metrics
 - [ ] **Phase 12: Live Deployment** - Credential swap, balance checks, kill switch verification
 
@@ -60,8 +60,8 @@ See: `.planning/milestones/v1.1-ROADMAP.md` for full details.
 
 Plans:
 - [x] 10-01-PLAN.md — ShadowSignal ORM model and slippage/fill probability calculations (completed 2026-03-17)
-- [ ] 10-02-PLAN.md — ShadowModeOrchestrator wrapper, ShadowSignalRecorder, deployment_mode config
-- [ ] 10-03-PLAN.md — CLI 'shadow status' command integration
+- [x] 10-02-PLAN.md — ShadowModeOrchestrator wrapper, ShadowSignalRecorder, deployment_mode config (completed 2026-03-17)
+- [x] 10-03-PLAN.md — CLI 'shadow status' command integration (completed 2026-03-17)
 
 ### Phase 11: Shadow Validation
 **Goal**: Shadow mode tracks theoretical P&L and validates strategy performance
@@ -108,10 +108,10 @@ Plans:
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
-| 10. Shadow Mode Infrastructure | 2/3 | In Progress|  | - |
+| 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 0/TBD | Not started | - |
 | 12. Live Deployment | v1.2 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after Phase 10 Plan 01 execution*
+*Last updated: 2026-03-17 after Phase 10 Plan 02 execution*

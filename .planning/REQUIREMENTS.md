@@ -58,8 +58,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SHADOW-01 | Phase 10 | Complete |
-| SHADOW-02 | Phase 10 | Complete (10-01) |
+| SHADOW-01 | Phase 10 | Complete (10-02) |
+| SHADOW-02 | Phase 10 | Complete (10-01, 10-02) |
 | SHADOW-03 | Phase 11 | Pending |
 | TEST-01 | Phase 11 | Pending |
 | TEST-02 | Phase 11 | Pending |
@@ -74,4 +74,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-17 after Phase 10 Plan 01 completion*
+*Last updated: 2026-03-17 after Phase 10 Plan 02 completion*
