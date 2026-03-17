@@ -1,239 +1,204 @@
-# Stack Research: Shadow Mode & Live Deployment (v1.2)
+# Stack Research: v1.3 Strategy Optimization & Testnet Validation
 
-**Domain:** Trading system shadow mode and live deployment
-**Researched:** 2026-03-16
+**Domain:** Crypto trading strategy optimization and continuous monitoring
+**Researched:** 2026-03-17
 **Confidence:** HIGH
 
-## Executive Summary
+## Context: Existing Stack (DO NOT ADD)
 
-Shadow mode and live deployment on Binance require **ZERO new library dependencies**. Hummingbot's existing infrastructure already provides:
-- Paper trade exchange for spot markets (built-in)
-- Binance Perpetual testnet connector (built-in, just swap domain)
-- MQTT notifier system (built-in)
-- Event logging (built-in)
+The following are already validated and in use. This research focuses ONLY on additions needed for v1.3 features.
 
-The work is **configuration and wrapper code**, not new dependencies.
+**Already in place:**
+- Python 3.10+, pandas-ta, SQLAlchemy, Hummingbot framework
+- Optuna TPE for walk-forward optimization (`WalkForwardOptimizer`)
+- Quantstats for tearsheet reports
+- Parquet caching via `BacktestingDataProvider`
+- `StrategyComparator` with `NormalizedBacktestResult` for cross-strategy comparison
+- `ShadowPnLCalculator` with triple-barrier exit simulation
+- `PersistentDrawdownMonitor` with file-based halt state
+- `BacktestingEngineBase` with `GridExecutorSimulator`, `PositionExecutorSimulator`
 
----
+## v1.3 Feature Requirements
 
-## v1.2 Stack Additions
+| Feature | What's Needed | Stack Impact |
+|---------|---------------|--------------|
+| Per-pair optimal timeframe selection | Sharpe-based ranking across 5m/15m/1h | **No new deps** - extend existing `WalkForwardOptimizer` |
+| Strategy comparison (directional vs grid vs funding) | Already implemented in `StrategyComparator` | **No new deps** - use existing |
+| Multi-strategy portfolio allocation | Optimal capital allocation across strategies | **Consider: PyPortfolioOpt** |
+| Continuous testnet monitoring | Health checks, metrics, alerts | **Consider: prometheus_client** |
 
-### NONE REQUIRED for Core Functionality
+## Recommended Stack Additions
 
-The existing stack fully supports shadow mode and live deployment:
+### For Multi-Strategy Portfolio Allocation (OPTIONAL)
 
-| Existing Technology | Version | Purpose | Status |
-|---------------------|---------|---------|--------|
-| Hummingbot | current | Paper trade, connectors, event system | Already installed |
-| pandas-ta | >=0.4.71b | Technical indicators | Already installed |
-| SQLAlchemy | >=1.4.49 | Trade logging to SQLite | Already installed |
-| commlib-py | 0.11.5 | MQTT notifications | Already installed |
+| Library | Version | Purpose | Why Recommended |
+|---------|---------|---------|-----------------|
+| PyPortfolioOpt | 1.5.5+ | Mean-variance optimization, HRP, Black-Litterman | Extends Optuna's per-strategy optimization to portfolio-level allocation. Modular design integrates with existing infrastructure. |
 
-### Optional Enhancement: Telegram Notifications
+**Rationale:** While Optuna optimizes individual strategy parameters, PyPortfolioOpt handles capital allocation across multiple strategies using risk-adjusted metrics. It supports:
+- Hierarchical Risk Parity (HRP) for uncorrelated strategy portfolios
+- Max Sharpe allocation for correlated strategies
+- Discrete allocation to convert percentages to actionable positions
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| python-telegram-bot | 21.x | Telegram alerts | If MQTT not sufficient for alerting |
+**Integration point:** After `StrategyComparator.compare()` returns `NormalizedBacktestResult` list, use equity curves to compute covariance matrix and optimize allocation weights.
 
-**Rationale:** Hummingbot has NotifierBase but no built-in Telegram notifier. If real-time mobile alerts are needed, add this. Otherwise, MQTT logging is sufficient for monitoring.
+**Alternative considered:** Manual equal-weight allocation (simpler but suboptimal for risk management).
 
-**Installation (only if needed):**
-```bash
-pip install python-telegram-bot==21.0
-```
+**When to add:** Only if portfolio has 3+ strategies with different risk profiles. For 1-2 strategies, equal weighting is sufficient.
 
-## What's Already Built-In
+### For Continuous Testnet Monitoring (OPTIONAL)
 
-### Shadow Mode Components
+| Library | Version | Purpose | Why Recommended |
+|---------|---------|---------|-----------------|
+| prometheus_client | 0.24.1 | Metrics exposition for Grafana/Prometheus | Industry standard for trading bot monitoring. Freqtrade uses same stack. |
 
-**Paper Trade Exchange:** `/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx`
-- Simulates order execution on live order book data
-- No real orders placed
-- Built-in balance tracking
-- Works with spot markets
+**Rationale:** Current `PersistentDrawdownMonitor` handles halt logic but lacks continuous metrics exposition. Prometheus enables:
+- Real-time P&L tracking
+- Trade frequency monitoring
+- Latency percentiles (p50, p95, p99)
+- Custom alerts via Grafana
 
-**Limitation for Perpetuals:** The built-in `PaperTradeExchange` is for **spot** only. For perpetual shadow mode, you need a **thin wrapper** approach:
-
+**Integration point:** Expose `/metrics` endpoint from Hummingbot process. Key metrics:
 ```python
-# Shadow mode for perpetuals = controller that logs signals but doesn't execute
-class ShadowModeController:
-    def determine_executor_actions(self):
-        actions = self._generate_signal_actions()  # Normal signal logic
-        self._log_shadow_trade(actions)  # Log what WOULD happen
-        return []  # Return empty to prevent execution
+from prometheus_client import Counter, Gauge, Histogram
+
+trades_total = Counter('hbot_trades_total', 'Total trades', ['strategy', 'symbol', 'side'])
+pnl_quote = Gauge('hbot_pnl_quote', 'Current P&L in quote', ['strategy'])
+order_latency = Histogram('hbot_order_latency_seconds', 'Order execution latency')
+drawdown_pct = Gauge('hbot_drawdown_pct', 'Current drawdown percentage')
 ```
 
-**Event Logger:** `/hummingbot/core/event/event_logger.pyx`
-- Captures all order events
-- Stores in memory with deque (recent 50 + all fills)
-- Can persist to database via SQLAlchemy
+**Alternative considered:** File-based logging (already exists) - but lacks real-time dashboards.
 
-### Live Deployment Components
-
-**Binance Perpetual Testnet:**
-```python
-# Constants in binance_perpetual_constants.py
-DOMAIN = "binance_perpetual"           # Production
-TESTNET_DOMAIN = "binance_perpetual_testnet"  # Testnet
-
-PERPETUAL_BASE_URL = "https://fapi.binance.com/fapi/"     # Production
-TESTNET_BASE_URL = "https://testnet.binancefuture.com/fapi/"  # Testnet
-```
-
-**Switching testnet to mainnet:** Change connector name from `binance_perpetual_testnet` to `binance_perpetual` and update API credentials.
-
-**MQTT Remote Interface:** `/hummingbot/remote_iface/mqtt.py`
-- Real-time log streaming
-- Remote commands (start/stop/status)
-- Event notifications
-- Status updates
-
-**Kill Switch:** `/hummingbot/core/utils/kill_switch.py`
-- `ActiveKillSwitch` stops trading at configured P&L threshold
-- Already integrated with TradingCore
-
-**NotifierBase:** `/hummingbot/notifier/notifier_base.py`
-- Async message queue
-- Extensible for custom notification backends
-- Used by MQTT system
-
-## Integration Points
-
-### Shadow Mode Implementation
-
-**Approach 1: Controller-Level Shadow (Recommended)**
-
-Modify the existing controller to log signals without executing:
-
-```python
-class ShadowConfig(DirectionalTradingControllerConfigBase):
-    shadow_mode: bool = Field(default=False, description="Log signals without execution")
-
-class DirectionalController(DirectionalTradingControllerBase):
-    def determine_executor_actions(self) -> List[ExecutorAction]:
-        actions = self._calculate_actions()
-
-        if self.config.shadow_mode:
-            self._log_shadow_signals(actions)
-            return []  # No execution
-
-        return actions
-```
-
-**Approach 2: Exchange-Level Shadow**
-
-Use paper trade connector with live data feed:
-- Already exists for spot: `binance_paper_trade`
-- For perpetuals: wrap `BinancePerpetualDerivative` with execution disabled
-
-### Live Deployment Checklist
-
-**Configuration changes only:**
-
-1. **Connector switch:** `binance_perpetual_testnet` -> `binance_perpetual`
-2. **API credentials:** Update in `conf/connectors/binance_perpetual.yml`
-3. **Position mode:** Verify HEDGE vs ONEWAY matches account setting
-4. **Kill switch:** Enable with appropriate threshold
-5. **Allocation limits:** Verify $5k total, $500 per symbol
-
-**No code changes required for basic live deployment.**
+**When to add:** Only for production testnet monitoring. Development/backtesting does not need this overhead.
 
 ## What NOT to Add
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| ccxt | Redundant - Hummingbot has native Binance connector | `BinancePerpetualDerivative` |
-| pandas (additional) | Already included | Use existing |
-| asyncpg/PostgreSQL | Overkill for single-bot deployment | SQLite (existing) |
-| redis | Overkill for single-instance | In-memory + SQLite (existing) |
-| fastapi | Not needed - Hummingbot has MQTT remote interface | MQTT |
-| Custom logging framework | Hummingbot has logging built-in | `hummingbot.logger` |
+| VectorBT | Duplicates existing backtesting infrastructure; steep learning curve for team | Existing `BacktestingEngineBase` |
+| bt (portfolio framework) | Designed for portfolio rebalancing, not strategy switching; overkill for regime-based allocation | Existing `StrategyComparator` + manual allocation |
+| Backtrader | Event-driven like Hummingbot already is; no benefit | Existing Hummingbot V2 framework |
+| QuantConnect LEAN | Cloud-focused, separate ecosystem | Existing local infrastructure |
+| New Optuna version | Current version sufficient; upgrade path unclear | Keep existing Optuna |
+
+## Per-Pair Timeframe Optimization: No New Dependencies
+
+The existing stack fully supports this feature:
+
+```python
+# Pseudo-code using existing infrastructure
+from controllers.directional_trading.validation.optimizer import WalkForwardOptimizer
+
+async def find_optimal_timeframe(symbol: str, configs_by_tf: dict) -> str:
+    """Find timeframe with best Sharpe for a given symbol."""
+    results = {}
+    for timeframe, config in configs_by_tf.items():
+        # Use existing WalkForwardOptimizer
+        optimizer = WalkForwardOptimizer(storage_path=":memory:")
+        result = await optimizer.optimize(
+            base_config=config,
+            param_ranges={},  # No param search, just validate
+            regime="trending",
+            data_end=end_timestamp,
+        )
+        # Sharpe comes from backtest metrics
+        results[timeframe] = result.best_oos_pf  # or calculate Sharpe
+
+    return max(results, key=results.get)
+```
+
+**Key insight:** Timeframe selection is parameter optimization where the "parameter" is the candle interval. The existing `WalkForwardOptimizer` handles this without modification.
+
+## Strategy Comparison: No New Dependencies
+
+Already implemented in `controllers/portfolio_management/comparison_report.py`:
+
+```python
+from controllers.portfolio_management.comparison_report import (
+    StrategyComparator,
+    NormalizedBacktestResult,
+    generate_comparison_report,
+)
+
+comparator = StrategyComparator(start=start_ts, end=end_ts)
+results: List[NormalizedBacktestResult] = await comparator.compare([
+    regime_flex_config,
+    grid_config,
+    funding_rate_config,
+])
+generate_comparison_report(results, Path("./comparison.html"))
+```
+
+The `NormalizedBacktestResult` dataclass provides standardized metrics across all strategy types:
+- `net_pnl_quote`, `net_pnl_pct`
+- `sharpe_ratio`, `max_drawdown_pct`
+- `win_rate`, `profit_factor`
+- `trending_pnl_pct`, `ranging_pnl_pct` (regime breakdown)
+
+## Installation (If Adding Optional Dependencies)
+
+```bash
+# Multi-strategy portfolio allocation (optional)
+pip install pyportfolioopt>=1.5.5
+
+# Continuous testnet monitoring (optional)
+pip install prometheus_client>=0.24.0
+```
 
 ## Version Compatibility
 
-| Component | Tested With | Notes |
-|-----------|-------------|-------|
-| Python | 3.10.12+ | Required for Hummingbot |
-| Binance API | v1/v2 | Perpetual endpoints supported |
-| MQTT | commlib-py 0.11.5 | Specific version required |
+| Package | Compatible With | Notes |
+|---------|-----------------|-------|
+| PyPortfolioOpt 1.5.5+ | pandas 2.x, numpy 2.x | Already in setup.py |
+| prometheus_client 0.24.x | Python 3.9+ | No conflicts with existing stack |
+| Optuna (existing) | SQLite storage | Already integrated |
 
-## Architecture Notes
+## Stack Decision Summary
 
-### Shadow Mode Data Flow
+| v1.3 Feature | New Dependencies | Rationale |
+|--------------|------------------|-----------|
+| Per-pair timeframe optimization | **None** | Extend existing `WalkForwardOptimizer` |
+| Strategy comparison | **None** | Already implemented in `StrategyComparator` |
+| Multi-strategy allocation | **PyPortfolioOpt (optional)** | Only if 3+ strategies; otherwise equal-weight |
+| Testnet monitoring | **prometheus_client (optional)** | Only for production deployment; dev can use logs |
 
-```
-Live Market Data (Binance)
-        |
-        v
-Candles/Order Book Data Provider
-        |
-        v
-SignalConfluence Controller (existing v1.0)
-        |
-        v
-[SHADOW MODE CHECK]
-        |
-        +-> If shadow: Log to SQLite + MQTT notification
-        |
-        +-> If live: Create ExecutorAction -> Executor -> Real Trade
-```
-
-### Live Deployment Data Flow
-
-```
-[Same as testnet, different endpoint]
-
-binance_perpetual_testnet  ->  binance_perpetual
-        |                             |
-        v                             v
-testnet.binancefuture.com      fapi.binance.com
-```
-
-## Shadow Mode Signal Logging Schema
-
-Extend existing SQLAlchemy models:
-
-```python
-# Suggested schema - no new library needed
-class ShadowSignal(Base):
-    __tablename__ = "shadow_signals"
-
-    id = Column(Integer, primary_key=True)
-    timestamp = Column(DateTime, default=datetime.utcnow)
-    symbol = Column(String(20))
-    signal = Column(Integer)  # 1=long, -1=short, 0=neutral
-    indicator_rsi = Column(Integer)
-    indicator_macd = Column(Integer)
-    indicator_bb = Column(Integer)
-    hypothetical_entry_price = Column(Float)
-    hypothetical_position_size = Column(Float)
-    regime = Column(String(10))  # "trending" or "ranging"
-```
+**Recommendation:** Implement v1.3 with NO new dependencies first. Add PyPortfolioOpt and prometheus_client only when the simpler approach proves insufficient.
 
 ## Sources
 
-- Hummingbot codebase analysis (HIGH confidence)
-- `/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx` - Paper trade implementation
-- `/hummingbot/connector/derivative/binance_perpetual/binance_perpetual_constants.py` - Testnet/mainnet URLs
-- `/hummingbot/client/config/client_config_map.py` - Paper trade config (lines 196-228)
-- `/hummingbot/notifier/notifier_base.py` - Notification system
-- `/hummingbot/remote_iface/mqtt.py` - MQTT remote interface
+- [Optuna 4.8.0 documentation](https://optuna.readthedocs.io/) - Verified current version
+- [PyPortfolioOpt GitHub](https://github.com/PyPortfolio/PyPortfolioOpt) - Portfolio optimization patterns
+- [prometheus_client PyPI](https://pypi.org/project/prometheus-client/) - Version 0.24.1 (Jan 2026)
+- [VectorBT comparison](https://medium.com/@trading.dude/battle-tested-backtesters-comparing-vectorbt-zipline-and-backtrader-for-financial-strategy-dee33d33a9e0) - Why not to add
+- [Freqtrade Grafana dashboard](https://github.com/thraizz/freqtrade-dashboard) - Prometheus pattern for trading bots
+- [Multi-timeframe backtesting patterns](https://kernc.github.io/backtesting.py/doc/examples/Multiple%20Time%20Frames.html) - Standard approach
+- Existing codebase: `controllers/directional_trading/validation/optimizer.py`, `controllers/portfolio_management/comparison_report.py`
 
 ---
 
-## v1.1 Stack (Previously Researched - DO NOT RE-ADD)
+## Historical Stack Research
 
-The following was researched and added for v1.1 backtesting:
+### v1.2 Stack (2026-03-16)
 
-| Technology | Version | Purpose | Status |
-|------------|---------|---------|--------|
-| joblib | >=1.5.3 | Parallel execution | Added in v1.1 |
-| pyarrow | >=23.0.1 | Parquet storage | Added in v1.1 |
-| plotly | >=6.5.2 | Visualization | Added in v1.1 |
-| quantstats | >=0.0.81 | Performance metrics | Added in v1.1 |
+**Finding:** Zero new dependencies needed for shadow mode and live deployment.
+
+| Existing Technology | Purpose | Status |
+|---------------------|---------|--------|
+| Hummingbot | Paper trade, connectors, event system | Already installed |
+| SQLAlchemy | Trade logging to SQLite | Already installed |
+| commlib-py | MQTT notifications | Already installed |
+
+### v1.1 Stack (Previously Researched)
+
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| joblib | >=1.5.3 | Parallel execution |
+| pyarrow | >=23.0.1 | Parquet storage |
+| plotly | >=6.5.2 | Visualization |
+| quantstats | >=0.0.81 | Performance metrics |
 
 ---
-
-*Stack research for: v1.2 Shadow Mode & Live Deployment*
-*Key finding: Zero new dependencies needed - configuration and wrapper code only*
-*Researched: 2026-03-16*
+*Stack research for: v1.3 Strategy Optimization & Testnet Validation*
+*Key finding: Zero new dependencies required for core features; optional additions for monitoring and allocation*
+*Researched: 2026-03-17*

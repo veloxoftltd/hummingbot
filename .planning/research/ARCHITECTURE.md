@@ -17,6 +17,619 @@ Modern profitable architectures combine:
 
 ---
 
+## v1.3 Strategy Optimization & Testnet Validation Architecture
+
+**Updated:** 2026-03-17
+**Focus:** Per-pair timeframe optimization, cross-strategy comparison, continuous testnet monitoring
+**Confidence:** HIGH (based on existing codebase analysis)
+
+### v1.3 Integration Summary
+
+v1.3 adds three capabilities to the existing architecture: **per-pair timeframe optimization**, **cross-strategy backtesting comparison**, and **continuous testnet monitoring**. These features integrate naturally with existing components:
+
+1. **Per-pair timeframe selection** extends RegimeFlexV1ControllerConfig with a per-symbol timeframe override mechanism, using the existing WalkForwardOptimizer to find optimal timeframes per trading pair.
+
+2. **Cross-strategy comparison** leverages the existing StrategyComparator and NormalizedBacktestResult framework, extending it to support different strategy types (grid, funding rate) at different timeframes.
+
+3. **Continuous testnet monitoring** builds on ShadowModeOrchestrator and ValidationResult, adding a persistent runner that collects metrics and auto-generates reports.
+
+All new features are **additive** - no changes to core Hummingbot framework required.
+
+### Existing Architecture Overview (v1.2)
+
+```
++------------------------------------------------------------------+
+|                     StrategyV2Base                                |
+|  (Main orchestrator - manages controllers, executors, actions)    |
++------------------+------------------------+----------------------+
+                   |                        |
+                   v                        v
++------------------+-------+    +-----------+----------------------+
+|  MarketDataProvider      |    |  ShadowModeOrchestrator          |
+|  - Candle feeds          |    |  - Intercepts CreateExecutorAction|
+|  - Price data            |    |  - Logs signals in shadow mode    |
++----------+---------------+    +-------------+--------------------+
+           |                                  |
+           v                                  v
++----------+---------------+    +-------------+--------------------+
+| Controllers              |    | Executors                        |
+| - RegimeFlexV1           |    | - PositionExecutor               |
+| - GridTradingV1          |    | - GridExecutor                   |
+| - FundingRateV1          |    | - DCAExecutor                    |
++----------+---------------+    +-------------+--------------------+
+           |                                  |
+           v                                  v
++----------+---------------+    +-------------+--------------------+
+| Backtesting Layer        |    | Validation Layer                 |
+| - BacktestingEngineBase  |    | - WalkForwardValidator           |
+| - StrategyComparator     |    | - WalkForwardOptimizer           |
+| - NormalizedBacktestResult|   | - ValidationResult               |
++--------------------------+    +----------------------------------+
+```
+
+### Current Component Responsibilities (v1.2 State)
+
+| Component | Responsibility | File Location |
+|-----------|----------------|---------------|
+| RegimeFlexV1ControllerConfig | Strategy configuration with fixed interval | `controllers/directional_trading/regime_flex_v1.py` |
+| StrategyComparator | Runs multiple strategies on same data, normalizes results | `controllers/portfolio_management/comparison_report.py` |
+| WalkForwardOptimizer | Optuna TPE search with WFE validation | `controllers/directional_trading/validation/optimizer.py` |
+| WalkForwardValidator | Rolling window backtesting for robustness | `controllers/directional_trading/validation/walk_forward.py` |
+| ShadowModeOrchestrator | Intercepts execution for signal logging | `controllers/portfolio_management/shadow_mode_orchestrator.py` |
+| ValidationResult | PASS/FAIL validation with recommendations | `controllers/portfolio_management/validation_result.py` |
+
+### v1.3 New Component Overview
+
+```
+v1.3 New/Modified Components:
+
++----------------------------------+
+|  NEW: TimeframeOptimizer         |  <-- Find optimal TF per pair
+|  - optimize_timeframe()          |
+|  - Uses WalkForwardOptimizer     |
++----------------------------------+
+                 |
+                 v
++----------------------------------+
+|  MODIFIED: RegimeFlexV1Config    |  <-- Per-pair TF overrides
+|  - per_pair_timeframes: Dict     |
+|  - get_interval_for_pair()       |
++----------------------------------+
+                 |
++----------------------------------+
+|  EXTENDED: StrategyComparator    |  <-- Grid + FundingRate comparison
+|  - compare_at_timeframe()        |
+|  - Multi-strategy results        |
++----------------------------------+
+                 |
++----------------------------------+
+|  NEW: TestnetRunner              |  <-- Continuous monitoring
+|  - run_continuous()              |
+|  - MetricsCollector              |
+|  - AutoReporter                  |
++----------------------------------+
+```
+
+### Feature 1: Per-Pair Timeframe Optimization
+
+#### Integration Point: RegimeFlexV1ControllerConfig
+
+The existing `RegimeFlexV1ControllerConfig` has a single `interval` field. v1.3 adds per-pair override support.
+
+**Current Configuration:**
+```python
+class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
+    interval: str = Field(default="5m", description="Entry timeframe")
+    # ... all pairs use same interval
+```
+
+**v1.3 Configuration Extension:**
+```python
+class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
+    interval: str = Field(default="5m", description="Default entry timeframe")
+
+    per_pair_intervals: Dict[str, str] = Field(
+        default_factory=dict,
+        description="Per-pair timeframe overrides: {'LINK-USDT': '15m', 'ADA-USDT': '1h'}"
+    )
+
+    def get_effective_interval(self, trading_pair: str) -> str:
+        """Return timeframe for specific pair, with fallback to default."""
+        return self.per_pair_intervals.get(trading_pair, self.interval)
+```
+
+#### New Component: TimeframeOptimizer
+
+Uses existing `WalkForwardOptimizer` to find optimal timeframe per symbol.
+
+```
++----------------------------------+
+|  TimeframeOptimizer              |
++----------------------------------+
+|  Inputs:                         |
+|  - base_config: RegimeFlexV1Config|
+|  - trading_pairs: List[str]      |
+|  - candidate_timeframes: List[str]|
+|                                  |
+|  Process:                        |
+|  - For each (pair, timeframe):   |
+|    - Run WalkForwardValidator    |
+|    - Compute Sharpe ratio        |
+|    - Select best per pair        |
+|                                  |
+|  Output:                         |
+|  - Dict[pair, optimal_timeframe] |
++----------------------------------+
+```
+
+**Data Flow:**
+
+```
+Trading Pairs: [LINK-USDT, ADA-USDT, DOT-USDT, XRP-USDT, DOGE-USDT]
+Candidate Timeframes: [5m, 15m, 1h]
+
+                  For Each Pair
+                       |
+                       v
+          +------------------------+
+          | BacktestingEngineBase  |
+          |  - run_backtesting()   |
+          |  - at each timeframe   |
+          +------------------------+
+                       |
+                       v
+          +------------------------+
+          | WalkForwardValidator   |
+          |  - validate()          |
+          |  - compute degradation |
+          +------------------------+
+                       |
+                       v
+          +------------------------+
+          | Sharpe Comparison      |
+          |  - Select highest      |
+          |  - Record result       |
+          +------------------------+
+                       |
+                       v
+          +------------------------+
+          | TimeframeSelectionResult|
+          |  pair: str             |
+          |  optimal_timeframe: str|
+          |  sharpe_ratio: float   |
+          |  degradation_pct: float|
+          +------------------------+
+```
+
+#### Integration with Candles Config
+
+RegimeFlexV1Controller builds candles config in `__init__`. This needs to use `get_effective_interval()`:
+
+```python
+# In RegimeFlexV1Controller.__init__
+if len(self.config.candles_config) == 0:
+    effective_interval = self.config.get_effective_interval(config.trading_pair)
+    self.config.candles_config = [
+        CandlesConfig(
+            connector=config.candles_connector,
+            trading_pair=config.candles_trading_pair,
+            interval=effective_interval,  # Use per-pair interval
+            max_records=self.max_records
+        ),
+    ]
+```
+
+### Feature 2: Cross-Strategy Backtesting Comparison
+
+#### Integration Point: StrategyComparator
+
+The existing `StrategyComparator` already supports multiple strategy types via `_detect_strategy_type()`. v1.3 extends it to run grid and funding rate strategies at different timeframes.
+
+**Current Capabilities:**
+- Runs BacktestingEngineBase for each config
+- Normalizes results to NormalizedBacktestResult
+- Detects strategy type from config (directional, grid, funding_rate)
+- Generates HTML comparison reports
+
+**v1.3 Extensions:**
+
+```python
+class StrategyComparator:
+    async def compare_at_timeframes(
+        self,
+        configs: List[ControllerConfigBase],
+        timeframes: List[str],
+    ) -> Dict[str, List[NormalizedBacktestResult]]:
+        """Run comparison across multiple timeframes.
+
+        Returns:
+            Dict mapping timeframe to list of results per strategy
+        """
+        results = {}
+        for timeframe in timeframes:
+            tf_configs = [self._with_timeframe(c, timeframe) for c in configs]
+            results[timeframe] = await self.compare(tf_configs)
+        return results
+```
+
+#### GridTradingV1 Backtesting Integration
+
+GridTradingV1 already uses `GridExecutorSimulator` via BacktestingEngineBase. The integration is straightforward:
+
+```
+GridTradingV1Config
+       |
+       v
+BacktestingEngineBase.run_backtesting()
+       |
+       v
+GridExecutorSimulator.simulate()
+       |
+       v
+NormalizedBacktestResult
+```
+
+**Key Fields to Compare:**
+| Metric | Directional | Grid | Funding Rate |
+|--------|-------------|------|--------------|
+| net_pnl_pct | YES | YES | YES |
+| sharpe_ratio | YES | YES | YES |
+| max_drawdown_pct | YES | YES | YES |
+| total_trades | YES | YES (orders) | YES (funding cycles) |
+| win_rate | YES | YES (profitable grids) | YES (profitable arb) |
+
+#### FundingRateV1 Backtesting
+
+FundingRateV1 requires a custom simulator that models:
+1. Entry 30-60 minutes before funding
+2. Spot hedge execution
+3. Funding payment receipt
+4. Exit after funding
+
+**New Component:**
+```
++----------------------------------+
+|  FundingRateExecutorSimulator    |
++----------------------------------+
+|  simulate(df, config, trade_cost)|
+|                                  |
+|  Models:                         |
+|  - Funding rate schedule (8h)    |
+|  - Entry window detection        |
+|  - Hedge slippage                |
+|  - Funding payment calculation   |
+|  - Exit timing                   |
++----------------------------------+
+```
+
+This integrates with BacktestingEngineBase by extending the executor type dispatch:
+
+```python
+# In BacktestingEngineBase.simulate_executor()
+if isinstance(config, FundingRateExecutorConfig):
+    return self.funding_rate_simulator.simulate(df, config, trade_cost)
+```
+
+### Feature 3: Continuous Testnet Monitoring
+
+#### Integration Point: ShadowModeOrchestrator + ValidationResult
+
+v1.3 adds continuous monitoring by building on existing components.
+
+**Existing Flow (v1.2):**
+```
+Controller -> ShadowModeOrchestrator -> ShadowSignalRecorder -> Database
+                                                                    |
+                                                                    v
+                                                            ShadowPnLCalculator
+                                                                    |
+                                                                    v
+                                                            ValidationResult
+```
+
+**v1.3 Extended Flow:**
+```
+Controller -> ShadowModeOrchestrator -> ShadowSignalRecorder -> Database
+                                                                    |
+                                                                    v
+                                    +-------------------------------+
+                                    |  NEW: TestnetRunner            |
+                                    |  - Runs continuously          |
+                                    |  - Collects metrics hourly    |
+                                    |  - Generates daily reports    |
+                                    +-------------------------------+
+                                                |
+                                    +-----------+-----------+
+                                    |                       |
+                                    v                       v
+                        +-----------------+     +-----------------+
+                        | MetricsCollector|     | AutoReporter    |
+                        | - PnL tracking  |     | - Daily HTML    |
+                        | - Win rate      |     | - Alerts        |
+                        | - Drawdown      |     | - Recommendations|
+                        +-----------------+     +-----------------+
+```
+
+#### New Component: TestnetRunner
+
+```python
+@dataclass
+class TestnetRunnerConfig:
+    """Configuration for continuous testnet monitoring."""
+
+    controller_configs: List[ControllerConfigBase]
+    metrics_interval_seconds: int = 3600  # Hourly metrics collection
+    report_interval_seconds: int = 86400  # Daily reports
+    alert_thresholds: Dict[str, float] = field(default_factory=lambda: {
+        "max_drawdown": 0.15,  # Alert at 15% drawdown
+        "min_sharpe": 0.5,     # Alert if Sharpe drops below 0.5
+    })
+
+
+class TestnetRunner:
+    """Continuous testnet monitoring with auto-reporting."""
+
+    def __init__(
+        self,
+        config: TestnetRunnerConfig,
+        shadow_orchestrator: ShadowModeOrchestrator,
+        pnl_calculator: ShadowPnLCalculator,
+    ):
+        self.config = config
+        self.orchestrator = shadow_orchestrator
+        self.pnl_calculator = pnl_calculator
+        self.metrics_collector = MetricsCollector()
+        self.auto_reporter = AutoReporter()
+
+    async def run_continuous(self):
+        """Main loop for continuous monitoring."""
+        while True:
+            await self._collect_metrics()
+            await self._check_alerts()
+            await self._maybe_generate_report()
+            await asyncio.sleep(self.config.metrics_interval_seconds)
+```
+
+#### MetricsCollector Integration
+
+Leverages existing ValidationCheckpoint but aggregates over time:
+
+```python
+class MetricsCollector:
+    """Collects and aggregates testnet metrics over time."""
+
+    def collect_snapshot(self, signals: List[ShadowSignal]) -> MetricsSnapshot:
+        """Compute current metrics snapshot."""
+        # Uses existing ValidationCheckpoint logic
+        checkpoint = ValidationCheckpoint.from_signals(signals)
+        return MetricsSnapshot(
+            timestamp=int(time.time() * 1000),
+            sharpe_ratio=checkpoint.metrics.get("sharpe_ratio", 0.0),
+            win_rate=checkpoint.metrics.get("win_rate", 0.0),
+            max_drawdown=checkpoint.metrics.get("max_drawdown", 0.0),
+            trade_count=checkpoint.trade_count,
+            pnl_quote=checkpoint.metrics.get("total_pnl", 0.0),
+        )
+```
+
+#### AutoReporter Integration
+
+Extends existing report generation with scheduled execution:
+
+```python
+class AutoReporter:
+    """Auto-generates reports on schedule."""
+
+    def __init__(self, output_dir: Path):
+        self.output_dir = output_dir
+        self.last_report_time = 0
+
+    def generate_daily_report(
+        self,
+        metrics_history: List[MetricsSnapshot],
+        validation_result: ValidationResult,
+    ) -> Path:
+        """Generate daily HTML report using existing TearsheetReport patterns."""
+        # Builds on existing report generation from v1.1
+        report_path = self.output_dir / f"testnet_report_{date.today().isoformat()}.html"
+
+        # Use quantstats for metrics visualization
+        # Use existing validation_result.to_json() for structured data
+
+        return report_path
+```
+
+### New vs Modified Components (v1.3)
+
+#### New Files to Create
+
+| File | Purpose | Dependencies |
+|------|---------|--------------|
+| `controllers/directional_trading/validation/timeframe_optimizer.py` | Per-pair timeframe selection | WalkForwardValidator, BacktestingEngineBase |
+| `hummingbot/strategy_v2/backtesting/executors_simulator/funding_rate_simulator.py` | Funding rate backtesting | ExecutorSimulatorBase |
+| `controllers/portfolio_management/testnet_runner.py` | Continuous monitoring | ShadowModeOrchestrator, ValidationResult |
+| `controllers/portfolio_management/metrics_collector.py` | Metrics aggregation | ValidationCheckpoint |
+| `controllers/portfolio_management/auto_reporter.py` | Scheduled reports | TearsheetReport patterns |
+
+#### Files to Modify
+
+| File | Modification | Risk |
+|------|--------------|------|
+| `controllers/directional_trading/regime_flex_v1.py` | Add per_pair_intervals field, get_effective_interval() method | LOW - additive |
+| `controllers/portfolio_management/comparison_report.py` | Add compare_at_timeframes() method | LOW - additive |
+| `hummingbot/strategy_v2/backtesting/backtesting_engine_base.py` | Add funding_rate_simulator dispatch | LOW - additive |
+
+### Data Flow Changes (v1.3)
+
+#### Per-Pair Timeframe Selection Flow
+
+```
+1. User Request: "Optimize timeframes for all pairs"
+           |
+           v
+2. TimeframeOptimizer
+   - For each pair in [LINK-USDT, ADA-USDT, DOT-USDT, XRP-USDT, DOGE-USDT]:
+     - For each timeframe in [5m, 15m, 1h]:
+           |
+           v
+3. BacktestingEngineBase.run_backtesting()
+   - Returns: {executors, results, processed_data}
+           |
+           v
+4. WalkForwardValidator.validate()
+   - Returns: WalkForwardResult with degradation_pct
+           |
+           v
+5. Select Best Timeframe per Pair
+   - Criteria: Highest Sharpe with degradation < 15%
+           |
+           v
+6. Output: Dict[pair, optimal_timeframe]
+   {"LINK-USDT": "15m", "ADA-USDT": "1h", "DOT-USDT": "5m", ...}
+           |
+           v
+7. Update RegimeFlexV1Config.per_pair_intervals
+```
+
+#### Cross-Strategy Comparison Flow
+
+```
+1. User Request: "Compare strategies at different timeframes"
+           |
+           v
+2. StrategyComparator.compare_at_timeframes()
+   - configs: [RegimeFlexV1Config, GridTradingV1Config, FundingRateV1Config]
+   - timeframes: [5m, 15m, 1h]
+           |
+           v
+3. For each (config, timeframe):
+   - BacktestingEngineBase.run_backtesting()
+   - Dispatch to appropriate simulator:
+     - PositionExecutorSimulator (directional)
+     - GridExecutorSimulator (grid)
+     - FundingRateExecutorSimulator (funding rate) [NEW]
+           |
+           v
+4. Normalize all results to NormalizedBacktestResult
+           |
+           v
+5. Generate comparison report (HTML)
+   - Per-timeframe tables
+   - Regime breakdown
+   - Best strategy per timeframe recommendation
+```
+
+#### Continuous Testnet Monitoring Flow
+
+```
+1. TestnetRunner.run_continuous() starts
+           |
+           +---> Every metrics_interval (1 hour):
+           |           |
+           |           v
+           |     MetricsCollector.collect_snapshot()
+           |           |
+           |           v
+           |     Check alert_thresholds
+           |           |
+           |           v
+           |     Store metrics in memory/database
+           |
+           +---> Every report_interval (24 hours):
+                       |
+                       v
+                 AutoReporter.generate_daily_report()
+                       |
+                       v
+                 ValidationResult.from_checkpoint()
+                       |
+                       v
+                 HTML report saved to output_dir
+```
+
+### Build Order Recommendation (v1.3)
+
+Based on dependencies, build in this order:
+
+#### Phase 1: Per-Pair Timeframe (Foundation)
+1. **Modify RegimeFlexV1ControllerConfig** - Add per_pair_intervals field and get_effective_interval() method
+2. **TimeframeOptimizer** - Use existing WalkForwardValidator to find optimal timeframes
+3. **Integration test** - Verify per-pair intervals work in backtesting
+
+#### Phase 2: Cross-Strategy Comparison (Depends on Phase 1)
+4. **FundingRateExecutorSimulator** - Enable funding rate backtesting
+5. **StrategyComparator.compare_at_timeframes()** - Multi-timeframe comparison
+6. **Comparison report updates** - Add timeframe breakdown to HTML
+
+#### Phase 3: Continuous Testnet Monitoring (Depends on Phase 1, 2)
+7. **MetricsCollector** - Aggregate metrics over time
+8. **AutoReporter** - Scheduled report generation
+9. **TestnetRunner** - Continuous monitoring loop
+10. **CLI integration** - Command to start continuous monitoring
+
+### Anti-Patterns to Avoid (v1.3)
+
+#### Anti-Pattern 1: Hardcoding Timeframe Selection
+
+**What people do:** Hardcode "15m is best for LINK, 1h is best for ADA"
+
+**Why it's wrong:** Market conditions change; what worked historically may not work now
+
+**Do this instead:** Use walk-forward validation to objectively select timeframes, re-run periodically (monthly)
+
+#### Anti-Pattern 2: Comparing Incompatible Metrics
+
+**What people do:** Compare grid strategy "total orders" with directional "total trades"
+
+**Why it's wrong:** Different strategy types have different success criteria
+
+**Do this instead:** Normalize to common metrics (net_pnl_pct, sharpe_ratio, max_drawdown) before comparison
+
+#### Anti-Pattern 3: Continuous Runner Without Alerting
+
+**What people do:** Run testnet monitoring but only check reports manually
+
+**Why it's wrong:** Issues go unnoticed; defeats purpose of continuous monitoring
+
+**Do this instead:** Implement alert thresholds with notifications (log warnings at minimum)
+
+### Scaling Considerations (v1.3)
+
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| 5 pairs, 3 timeframes | Current design sufficient, sequential backtesting OK |
+| 20 pairs, 5 timeframes | Consider asyncio.gather for parallel backtesting |
+| Continuous monitoring | Background process with scheduled reports |
+
+#### Scaling Priorities
+
+1. **First bottleneck:** Timeframe optimization compute time
+   - Mitigation: Parallel backtesting with asyncio, limit timeframe candidates
+
+2. **Second bottleneck:** Metrics collection frequency vs database writes
+   - Mitigation: Batch writes, use in-memory aggregation, hourly persistence
+
+### Integration Points Summary (v1.3)
+
+#### Internal Boundaries
+
+| Boundary | Communication | Notes |
+|----------|---------------|-------|
+| TimeframeOptimizer -> WalkForwardValidator | Direct method calls | Same pattern as WalkForwardOptimizer |
+| StrategyComparator -> BacktestingEngineBase | Async backtest calls | Existing pattern |
+| TestnetRunner -> ShadowModeOrchestrator | Wraps orchestrator | v1.2 pattern |
+| MetricsCollector -> ValidationCheckpoint | Uses existing calculation | Reuses v1.2 logic |
+
+#### External Services
+
+| Service | Integration Pattern | Notes |
+|---------|---------------------|-------|
+| Binance Testnet | Existing connector | No changes needed |
+| SQLite | Existing MarketsRecorder | Add metrics_history table |
+| Filesystem | Report output | Use existing .planning/reports/ pattern |
+
+---
+
 ## v1.2 Shadow Mode & Live Deployment Architecture
 
 **Updated:** 2026-03-16
@@ -451,19 +1064,25 @@ class DeploymentValidator:
 #### Anti-Pattern 1: Direct Connector Swapping
 
 **What people do:** Manually edit connector name in config for live deployment
+
 **Why it's wrong:** Easy to forget, no validation, accidents happen
+
 **Do this instead:** Use deployment_mode config with validation
 
 #### Anti-Pattern 2: Disabling Risk Controls for Testing
 
 **What people do:** Turn off drawdown limits to test edge cases
+
 **Why it's wrong:** May accidentally deploy without protection
+
 **Do this instead:** Use separate test configs, validate before live deployment
 
 #### Anti-Pattern 3: Shadow Mode Without Market Price Comparison
 
 **What people do:** Log signals without recording actual market conditions
+
 **Why it's wrong:** Can't validate signal quality or detect slippage
+
 **Do this instead:** Always capture market price, spread, volume at signal time
 
 ### Build Order Recommendation for v1.2
@@ -1248,6 +1867,17 @@ Quarter Kelly = 8.1%
 
 ## Sources
 
+### v1.3 Strategy Optimization & Testnet Validation
+- Examined source files:
+  - `/controllers/directional_trading/regime_flex_v1.py` - Controller config pattern
+  - `/controllers/directional_trading/validation/walk_forward.py` - Validation pattern
+  - `/controllers/directional_trading/validation/optimizer.py` - Optuna integration
+  - `/controllers/portfolio_management/comparison_report.py` - Comparison framework
+  - `/controllers/portfolio_management/shadow_mode_orchestrator.py` - Shadow mode pattern
+  - `/controllers/portfolio_management/validation_result.py` - Validation output
+  - `/hummingbot/strategy_v2/backtesting/backtesting_engine_base.py` - Core backtesting
+  - `/hummingbot/strategy_v2/controllers/controller_base.py` - Config base classes
+
 ### Shadow Mode & Live Deployment (v1.2)
 - Examined source files:
   - `/hummingbot/strategy/strategy_v2_base.py` - Core strategy orchestration
@@ -1306,7 +1936,8 @@ Quarter Kelly = 8.1%
 - [Understanding Walk Forward Optimization](https://runbot.io/understanding-walk-forward-optimization-a-key-technique-for-reducing-overfitting-in-backtests/)
 
 ---
-*Architecture research for: Profitable Crypto Trading Strategies + Comprehensive Backtesting Pipeline + Shadow Mode & Live Deployment*
+*Architecture research for: Profitable Crypto Trading Strategies + Comprehensive Backtesting Pipeline + Shadow Mode & Live Deployment + Strategy Optimization & Testnet Validation*
 *Initial research: 2026-03-11*
 *Updated with v1.1 backtesting architecture: 2026-03-12*
 *Updated with v1.2 shadow mode & live deployment: 2026-03-16*
+*Updated with v1.3 strategy optimization & testnet validation: 2026-03-17*
