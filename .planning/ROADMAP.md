@@ -2,13 +2,14 @@
 
 ## Overview
 
-Automated crypto trading system with complete backtesting pipeline, shadow mode validation, and live deployment infrastructure. Three milestones shipped: v1.0 (trading core), v1.1 (backtesting), v1.2 (production deployment).
+Automated crypto trading system with complete backtesting pipeline, shadow mode validation, and live deployment infrastructure. Three milestones shipped: v1.0 (trading core), v1.1 (backtesting), v1.2 (production deployment). v1.3 extends with systematic optimization and continuous validation.
 
 ## Milestones
 
 - [x] **v1.0 Profitable Trading Bots** - Phases 1-5 (shipped 2026-03-12)
 - [x] **v1.1 Comprehensive Backtesting** - Phases 6-9 (shipped 2026-03-16)
 - [x] **v1.2 Testnet Validation & Live Deployment** - Phases 10-12 (shipped 2026-03-17)
+- [ ] **v1.3 Strategy Optimization & Testnet Validation** - Phases 13-15 (in progress)
 
 ## Phases
 
@@ -48,13 +49,69 @@ See: `.planning/milestones/v1.2-ROADMAP.md` for full details.
 
 </details>
 
+### v1.3 Strategy Optimization & Testnet Validation (In Progress)
+
+**Milestone Goal:** Optimize strategy parameters based on backtest findings and deploy to testnet for ongoing validation.
+
+- [ ] **Phase 13: Per-Pair Timeframe Optimization** - Find optimal 5m/15m/1h timeframe for each trading pair via walk-forward validation
+- [ ] **Phase 14: Cross-Strategy Comparison** - Compare directional vs grid vs funding rate with fair capital utilization normalization
+- [ ] **Phase 15: Testnet Deployment & Monitoring** - Deploy optimized config to testnet with continuous execution quality tracking
+
 ## Phase Details
 
-(Next milestone phases to be defined with `/gsd:new-milestone`)
+### Phase 13: Per-Pair Timeframe Optimization
+**Goal**: Each trading pair runs on its optimal timeframe, selected by backtest evidence with overfitting prevention
+**Depends on**: Phase 12 (v1.2 complete)
+**Requirements**: TF-01, TF-02, TF-03, TF-04
+**Success Criteria** (what must be TRUE):
+  1. User can run timeframe optimization for any trading pair (5m, 15m, 1h options)
+  2. System outputs optimal timeframe per pair with Sharpe ratio and WFE score
+  3. BTC-USDT is included or excluded based on profitability criteria (Sharpe >1, PF >1.5)
+  4. Optimization results are documented with backtest evidence for each pair
+  5. Parameters are validated for stability (no >30% fluctuation across windows)
+**Plans**: TBD
+
+Plans:
+- [ ] 13-01: TBD
+- [ ] 13-02: TBD
+- [ ] 13-03: TBD
+
+### Phase 14: Cross-Strategy Comparison
+**Goal**: Users can compare directional, grid, and funding rate strategies fairly with normalized metrics
+**Depends on**: Phase 13
+**Requirements**: COMP-01, COMP-02, COMP-03, COMP-04
+**Success Criteria** (what must be TRUE):
+  1. User can run comparison of directional vs grid vs funding rate strategies
+  2. Comparison uses ROIC (Return on Invested Capital) to account for capital utilization differences
+  3. Time-in-market normalization makes cross-strategy Sharpe ratios comparable
+  4. Strategy comparison report shows per-strategy recommendations by regime
+**Plans**: TBD
+
+Plans:
+- [ ] 14-01: TBD
+- [ ] 14-02: TBD
+- [ ] 14-03: TBD
+
+### Phase 15: Testnet Deployment & Monitoring
+**Goal**: Optimized configuration runs continuously on Binance testnet with execution quality tracking and drift detection
+**Depends on**: Phase 14
+**Requirements**: DEPLOY-01, DEPLOY-02, DEPLOY-03, DEPLOY-04
+**Success Criteria** (what must be TRUE):
+  1. Optimized configuration is deployed and running on Binance testnet
+  2. Execution quality metrics (fill rate, slippage vs model) are tracked per trade
+  3. Daily automated reports are generated with key metrics (Sharpe, win rate, drawdown)
+  4. Drift detection alerts fire when metrics deviate from validation baseline
+  5. System runs continuously without manual intervention (handles restarts, connectivity)
+**Plans**: TBD
+
+Plans:
+- [ ] 15-01: TBD
+- [ ] 15-02: TBD
+- [ ] 15-03: TBD
 
 ## Progress
 
-**Execution Order:** Phases execute in numeric order: 10 -> 11 -> 12
+**Execution Order:** Phases execute in numeric order: 13 -> 14 -> 15
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -70,7 +127,10 @@ See: `.planning/milestones/v1.2-ROADMAP.md` for full details.
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 12. Live Deployment | v1.2 | 2/2 | Complete | 2026-03-17 |
+| 13. Timeframe Optimization | v1.3 | 0/TBD | Not started | - |
+| 14. Strategy Comparison | v1.3 | 0/TBD | Not started | - |
+| 15. Testnet Deployment | v1.3 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after v1.2 Milestone complete*
+*Last updated: 2026-03-17 after v1.3 roadmap creation*
