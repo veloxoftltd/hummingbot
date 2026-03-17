@@ -17,18 +17,11 @@ IMPORTANT: Signal computation is vectorized for backtesting compatibility.
 The features DataFrame contains signals for ALL historical rows, not just the latest.
 """
 from decimal import Decimal
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 import pandas as pd
 import pandas_ta as ta  # noqa: F401
 from pydantic import Field, model_validator
-
-from hummingbot.core.data_type.common import OrderType
-from hummingbot.data_feed.candles_feed.data_types import CandlesConfig
-from hummingbot.strategy_v2.controllers.directional_trading_controller_base import (
-    DirectionalTradingControllerBase,
-    DirectionalTradingControllerConfigBase,
-)
 
 from controllers.directional_trading.risk_utils import (
     ATRBarrierConfig,
@@ -36,6 +29,12 @@ from controllers.directional_trading.risk_utils import (
     DrawdownState,
     calculate_atr_barriers,
     calculate_half_kelly,
+)
+from hummingbot.core.data_type.common import OrderType
+from hummingbot.data_feed.candles_feed.data_types import CandlesConfig
+from hummingbot.strategy_v2.controllers.directional_trading_controller_base import (
+    DirectionalTradingControllerBase,
+    DirectionalTradingControllerConfigBase,
 )
 
 
@@ -173,20 +172,20 @@ class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
     )
 
     # Order Execution (EXEC-01)
-    entry_order_type: str = Field(
-        default="LIMIT_MAKER",
+    entry_order_type: OrderType = Field(
+        default=OrderType.LIMIT_MAKER,
         description="Order type for entries (LIMIT_MAKER for 0.02% maker fees)"
     )
     entry_timeout_seconds: int = Field(
         default=15,
         description="Seconds before unfilled LIMIT_MAKER converts to MARKET"
     )
-    stop_loss_order_type: str = Field(
-        default="MARKET",
+    stop_loss_order_type: OrderType = Field(
+        default=OrderType.MARKET,
         description="Order type for stop loss (MARKET for guaranteed fill)"
     )
-    take_profit_order_type: str = Field(
-        default="LIMIT",
+    take_profit_order_type: OrderType = Field(
+        default=OrderType.LIMIT,
         description="Order type for take profit (LIMIT at target price)"
     )
 
@@ -277,17 +276,7 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
         - Take profit: LIMIT (at target price)
         - Entry timeout: 15 seconds before market fallback
         """
-        from hummingbot.strategy_v2.executors.position_executor.data_types import (
-            TripleBarrierConfig,
-            TrailingStop,
-        )
-
-        # Map string config to OrderType enum
-        order_type_map = {
-            "LIMIT": OrderType.LIMIT,
-            "MARKET": OrderType.MARKET,
-            "LIMIT_MAKER": OrderType.LIMIT_MAKER,
-        }
+        from hummingbot.strategy_v2.executors.position_executor.data_types import TripleBarrierConfig
 
         # Get ATR barriers from processed_data
         stop_loss = self.processed_data.get("stop_loss")
@@ -295,21 +284,19 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
         trailing_config = self.processed_data.get("trailing_stop")
 
         # Build trailing stop if configured
+        # trailing_config is already a TrailingStop object from calculate_atr_barriers()
         trailing_stop = None
         if trailing_config:
-            trailing_stop = TrailingStop(
-                activation_price=stop_loss,  # Activate at 1R
-                trailing_delta=trailing_config,
-            )
+            trailing_stop = trailing_config  # Use directly, it's already a TrailingStop
 
         return TripleBarrierConfig(
             stop_loss=stop_loss,
             take_profit=take_profit,
             time_limit=self.config.entry_timeout_seconds,  # Entry timeout
             trailing_stop=trailing_stop,
-            open_order_type=order_type_map.get(self.config.entry_order_type, OrderType.LIMIT_MAKER),
-            take_profit_order_type=order_type_map.get(self.config.take_profit_order_type, OrderType.LIMIT),
-            stop_loss_order_type=order_type_map.get(self.config.stop_loss_order_type, OrderType.MARKET),
+            open_order_type=self.config.entry_order_type,
+            take_profit_order_type=self.config.take_profit_order_type,
+            stop_loss_order_type=self.config.stop_loss_order_type,
             time_limit_order_type=OrderType.MARKET,  # Fallback always market
         )
 
