@@ -10,5 +10,6 @@ def get_declarative_base():
     from .order_status import OrderStatus  # noqa: F401
     from .range_position_collected_fees import RangePositionCollectedFees  # noqa: F401
     from .range_position_update import RangePositionUpdate  # noqa: F401
+    from .shadow_signal import ShadowSignal  # noqa: F401
     from .trade_fill import TradeFill  # noqa: F401
     return HummingbotBase
