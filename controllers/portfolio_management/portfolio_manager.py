@@ -18,16 +18,13 @@ Per CONTEXT.md decisions:
 Per RESEARCH.md:
 - Funding opportunities can override cooldown (rare but valuable)
 """
-from decimal import Decimal
-from typing import Dict, List, Optional, Type
 import uuid
+from decimal import Decimal
+from typing import Dict, List, Literal, Type
 
 from pydantic import BaseModel, Field
 
-from controllers.portfolio_management.strategy_selector import (
-    StrategyType,
-    select_strategy_for_regime,
-)
+from controllers.portfolio_management.strategy_selector import StrategyType
 
 # Lazy imports to avoid Cython dependency issues in tests
 # These will be imported when actually needed at runtime
@@ -89,6 +86,12 @@ class PortfolioManagerConfig(BaseModel):
     drawdown_resume_threshold: float = Field(
         default=0.10,
         description="Drawdown percentage to resume trading (10%)"
+    )
+
+    # Deployment mode (per CONTEXT.md Phase 10 decision)
+    deployment_mode: Literal['shadow', 'testnet', 'live'] = Field(
+        default='shadow',
+        description="Deployment mode: shadow (log only), testnet (test exchange), live (real trading)"
     )
 
 
@@ -232,9 +235,7 @@ class PortfolioManager:
             List of ExecutorAction (StopExecutorAction or CreateExecutorAction)
         """
         # Import here to avoid Cython dependency at module level
-        from hummingbot.strategy_v2.models.executor_actions import (
-            StopExecutorAction,
-        )
+        from hummingbot.strategy_v2.models.executor_actions import StopExecutorAction
 
         actions = []
 
@@ -270,6 +271,7 @@ class PortfolioManager:
         """Display portfolio management status dashboard.
 
         Shows:
+        - Shadow mode indicator (if in shadow mode)
         - Portfolio Health (GREEN/YELLOW/RED based on drawdown)
         - Per-symbol strategy status
         - Current allocation usage
@@ -277,6 +279,11 @@ class PortfolioManager:
         - Pending transitions
         """
         lines = []
+
+        # Shadow mode indicator (per CONTEXT.md Phase 10 decision)
+        if self.config.deployment_mode == 'shadow':
+            lines.append("[SHADOW MODE] - Signals logged, no orders placed")
+            lines.append("=" * 50)
 
         lines.append("=" * 50)
         lines.append("PortfolioManager Status")

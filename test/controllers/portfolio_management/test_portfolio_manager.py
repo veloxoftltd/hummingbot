@@ -11,22 +11,15 @@ Requirements covered:
 - STRAT-05: Multi-strategy portfolio with automatic switching
 """
 from decimal import Decimal
-from typing import Dict, List
+from typing import Dict
 from unittest.mock import MagicMock
 
-import pandas as pd
 import pytest
 
 # Import will fail until implementation exists - expected in RED phase
 try:
-    from controllers.portfolio_management.strategy_selector import (
-        StrategyType,
-        select_strategy_for_regime,
-    )
-    from controllers.portfolio_management.portfolio_manager import (
-        PortfolioManager,
-        PortfolioManagerConfig,
-    )
+    from controllers.portfolio_management.portfolio_manager import PortfolioManager, PortfolioManagerConfig
+    from controllers.portfolio_management.strategy_selector import StrategyType, select_strategy_for_regime
     IMPL_AVAILABLE = True
 except ImportError:
     IMPL_AVAILABLE = False
@@ -299,3 +292,105 @@ class TestPortfolioManagerCooldownEnforcement:
 
         # Then: switch is allowed despite cooldown (funding override)
         assert can_switch is True
+
+
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
+class TestDeploymentModeConfig:
+    """Tests for deployment_mode configuration (SHADOW-01, SHADOW-02)."""
+
+    def test_deployment_mode_defaults_to_shadow(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """deployment_mode should default to 'shadow' (safe default)."""
+        # Given: minimal config without deployment_mode
+        config = PortfolioManagerConfig(**sample_portfolio_config)
+
+        # Then: deployment_mode defaults to 'shadow'
+        assert config.deployment_mode == 'shadow'
+
+    def test_deployment_mode_accepts_valid_values(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """deployment_mode should accept 'shadow', 'testnet', 'live'."""
+        # Test each valid value
+        for mode in ['shadow', 'testnet', 'live']:
+            config = PortfolioManagerConfig(
+                deployment_mode=mode,
+                **sample_portfolio_config
+            )
+            assert config.deployment_mode == mode
+
+    def test_deployment_mode_rejects_invalid_values(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """Invalid deployment_mode should raise ValidationError."""
+        from pydantic import ValidationError
+
+        # Given: invalid deployment_mode
+        with pytest.raises(ValidationError):
+            PortfolioManagerConfig(
+                deployment_mode='invalid',
+                **sample_portfolio_config
+            )
+
+
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
+class TestFormatStatusShadowMode:
+    """Tests for format_status shadow mode indicator."""
+
+    def test_format_status_shows_shadow_indicator(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status should show [SHADOW MODE] when deployment_mode is 'shadow'."""
+        # Given: manager in shadow mode
+        config = PortfolioManagerConfig(
+            deployment_mode='shadow',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: status contains [SHADOW MODE] indicator
+        assert "[SHADOW MODE]" in status
+
+    def test_format_status_no_indicator_testnet(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status should NOT show [SHADOW MODE] when deployment_mode is 'testnet'."""
+        # Given: manager in testnet mode
+        config = PortfolioManagerConfig(
+            deployment_mode='testnet',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: status does NOT contain [SHADOW MODE]
+        assert "[SHADOW MODE]" not in status
+
+    def test_format_status_no_indicator_live(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status should NOT show [SHADOW MODE] when deployment_mode is 'live'."""
+        # Given: manager in live mode
+        config = PortfolioManagerConfig(
+            deployment_mode='live',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: status does NOT contain [SHADOW MODE]
+        assert "[SHADOW MODE]" not in status
