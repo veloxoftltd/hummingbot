@@ -8,11 +8,15 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 **Bots must execute profitable trades.** Signal generation, position management, risk controls, and strategy validation all serve this single purpose.
 
-## Current Milestone: Planning Next
+## Current Milestone: v1.3 Strategy Optimization & Testnet Validation
 
-**v1.2 shipped:** 2026-03-17
+**Goal:** Optimize strategy parameters based on backtest findings and deploy to testnet for ongoing validation.
 
-**Next milestone:** To be defined with `/gsd:new-milestone`
+**Target features:**
+- Per-pair timeframe optimization (5m/15m/1h based on Sharpe)
+- Strategy comparison (directional vs grid vs funding rate)
+- Configuration update with optimized parameters
+- Testnet deployment for continuous data collection
 
 ## Current State
 
@@ -101,7 +105,12 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 ### Active
 
-(Next milestone requirements to be defined)
+- [ ] Per-pair optimal timeframe selection via backtest
+- [ ] Grid strategy backtest comparison
+- [ ] Funding rate strategy backtest comparison
+- [ ] Strategy comparison report
+- [ ] Updated RegimeFlexV1 configuration
+- [ ] Testnet deployment with optimized config
 
 ### Out of Scope
 
@@ -158,4 +167,4 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 - **Latency**: 1-minute minimum timeframe
 
 ---
-*Last updated: 2026-03-17 after completing v1.2 milestone*
+*Last updated: 2026-03-17 after starting v1.3 milestone*
