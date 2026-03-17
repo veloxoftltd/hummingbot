@@ -8,7 +8,7 @@ v1.2 takes the complete trading system and backtesting pipeline (v1.0/v1.1) thro
 
 - [x] **v1.0 Profitable Trading Bots** - Phases 1-5 (shipped 2026-03-12)
 - [x] **v1.1 Comprehensive Backtesting** - Phases 6-9 (shipped 2026-03-16)
-- [ ] **v1.2 Testnet Validation & Live Deployment** - Phases 10-12 (in progress)
+- [x] **v1.2 Testnet Validation & Live Deployment** - Phases 10-12 (shipped 2026-03-17)
 
 ## Phases
 
@@ -43,7 +43,7 @@ See: `.planning/milestones/v1.1-ROADMAP.md` for full details.
 
 - [x] **Phase 10: Shadow Mode Infrastructure** - Signal logging without execution, trade decision audit trail (completed 2026-03-17)
 - [x] **Phase 11: Shadow Validation** - Shadow P&L tracking, 2-week testnet validation with metrics (completed 2026-03-17)
-- [ ] **Phase 12: Live Deployment** - Credential swap, balance checks, kill switch verification
+- [x] **Phase 12: Live Deployment** - Credential swap, balance checks, kill switch verification (completed 2026-03-17)
 
 ## Phase Details
 
@@ -92,7 +92,7 @@ Plans:
 
 Plans:
 - [x] 12-01-PLAN.md — Pre-deployment infrastructure (credential loading, deployment checker, trading state persistence) (completed 2026-03-17)
-- [ ] 12-02-PLAN.md — CLI integration and status display (resume command, network indicator)
+- [x] 12-02-PLAN.md — CLI integration and status display (resume command, network indicator) (completed 2026-03-17)
 
 ## Progress
 
@@ -111,8 +111,8 @@ Plans:
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
-| 12. Live Deployment | v1.2 | 1/2 | In progress | - |
+| 12. Live Deployment | v1.2 | 2/2 | Complete | 2026-03-17 |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after Phase 12 Plan 01 complete*
+*Last updated: 2026-03-17 after v1.2 Milestone complete*

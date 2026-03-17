@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Testnet Validation & Live Deployment
-status: in_progress
-stopped_at: Completed Phase 12 Plan 01 (Pre-Deployment Infrastructure)
-last_updated: "2026-03-17T12:33:58Z"
-last_activity: 2026-03-17 — Completed Phase 12 Plan 01 (Pre-Deployment Infrastructure)
+status: completed
+stopped_at: Completed Phase 12 Plan 02 (CLI Integration) - v1.2 MILESTONE COMPLETE
+last_updated: "2026-03-17T13:15:30Z"
+last_activity: 2026-03-17 — Completed v1.2 Milestone (Phase 12 Plan 02)
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 8
-  completed_plans: 7
-  percent: 87
+  completed_plans: 8
+  percent: 100
 ---
 
 # Project State
@@ -25,20 +25,20 @@ See: .planning/PROJECT.md (updated 2026-03-16)
 
 ## Current Position
 
-Milestone: v1.2 Testnet Validation & Live Deployment
-Phase: 12 of 12 (Live Deployment) - IN PROGRESS
-Plan: 1 of 2 in current phase (Complete)
-Status: Plan Complete
-Last activity: 2026-03-17 — Completed Phase 12 Plan 01 (Pre-Deployment Infrastructure)
+Milestone: v1.2 Testnet Validation & Live Deployment - COMPLETE
+Phase: 12 of 12 (Live Deployment) - COMPLETE
+Plan: 2 of 2 in current phase (Complete)
+Status: MILESTONE COMPLETE
+Last activity: 2026-03-17 — Completed v1.2 Milestone (Phase 12 Plan 02)
 
-Progress: [##########--] 87% (50/51 plans across v1.0-v1.2)
+Progress: [##########] 100% (51/51 plans across v1.0-v1.2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 43 (27 v1.0 + 16 v1.1)
+- Total plans completed: 51 (27 v1.0 + 16 v1.1 + 8 v1.2)
 - Average duration: ~15 min (estimated from prior milestones)
-- Total execution time: ~11 hours (v1.0 + v1.1)
+- Total execution time: ~13 hours (v1.0 + v1.1 + v1.2)
 
 **By Milestone:**
 
@@ -46,7 +46,7 @@ Progress: [##########--] 87% (50/51 plans across v1.0-v1.2)
 |-----------|--------|-------|----------|
 | v1.0 | 1-5 | 27 | 2 days |
 | v1.1 | 6-9 | 16 | 4 days |
-| v1.2 | 10-12 | TBD | In progress |
+| v1.2 | 10-12 | 8 | 2 days |
 
 ## Accumulated Context
 
@@ -55,6 +55,8 @@ Progress: [##########--] 87% (50/51 plans across v1.0-v1.2)
 Key decisions archived in PROJECT.md.
 Recent decisions affecting current work:
 
+- [v1.2 P12-02]: CLI mixin pattern for TradingStateCommand (matches shadow_command.py approach)
+- [v1.2 P12-02]: Network indicator at top of format_status with separator lines for visibility
 - [v1.2 P12-01]: ClassVar typing for TRADING_STATE_PATH to enable test patching while keeping dataclass clean
 - [v1.2 P12-01]: Atomic writes using tempfile + os.replace for halt state persistence
 - [v1.2 P12-01]: Fail-safe load behavior: corrupted trading_state.json returns halted=False
@@ -87,9 +89,9 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-17T12:33:58Z
-Stopped at: Completed Phase 12 Plan 01 (Pre-Deployment Infrastructure)
-Resume: Run /gsd:execute-phase 12 (Continue Phase 12 Plan 02)
+Last session: 2026-03-17T13:15:30Z
+Stopped at: v1.2 MILESTONE COMPLETE - All requirements delivered
+Resume: Next milestone planning (v1.3) or deployment to production
 
 ---
-*v1.2 Phase 12 Plan 01 completed 2026-03-17*
+*v1.2 Milestone completed 2026-03-17*
