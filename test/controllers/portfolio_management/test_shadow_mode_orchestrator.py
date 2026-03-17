@@ -177,3 +177,209 @@ class TestShadowSignalRecorder:
 
         # Then: limit is applied
         mock_query.limit.assert_called_once_with(10)
+
+
+# =============================================================================
+# TestShadowModeOrchestrator - Tests for shadow mode interception
+# =============================================================================
+
+class TestShadowModeOrchestrator:
+    """Tests for ShadowModeOrchestrator action interception."""
+
+    @pytest.fixture
+    def mock_orchestrator(self):
+        """Mock ExecutorOrchestrator."""
+        mock = MagicMock()
+        mock.execute_action = MagicMock()
+        return mock
+
+    @pytest.fixture
+    def mock_recorder(self):
+        """Mock ShadowSignalRecorder."""
+        mock = MagicMock()
+        mock.log_signal = MagicMock(return_value=MockShadowSignal(id="test-signal-001"))
+        return mock
+
+    @pytest.fixture
+    def mock_create_action(self):
+        """Mock CreateExecutorAction with executor config."""
+        # Create a mock action directly to avoid pydantic validation
+        mock_action = MagicMock()
+        mock_action.controller_id = "test_controller"
+
+        mock_config = MagicMock()
+        mock_config.trading_pair = "LINK-USDT"
+        mock_config.side = MagicMock()
+        mock_config.side.name = "BUY"
+        mock_config.entry_price = Decimal("15.50")
+        mock_config.stop_loss = Decimal("15.00")
+        mock_config.take_profit = Decimal("16.50")
+        mock_config.triple_barrier_config = None
+        mock_config.amount = Decimal("100")
+        mock_config.custom_info = {
+            "indicators_raw": {"rsi": 35.5},
+            "indicators_interpreted": {"rsi": "bullish"},
+            "mtf_data": {},
+            "order_book_depth": {"bids": [], "asks": []},
+            "adx_value": 28.5,
+            "atr_value": 0.35,
+            "regime": "trending",
+            "bid_price": Decimal("15.48"),
+            "ask_price": Decimal("15.52"),
+            "signal_strength": 0.85,
+        }
+
+        mock_action.executor_config = mock_config
+
+        # Make isinstance() work for CreateExecutorAction check
+        from hummingbot.strategy_v2.models.executor_actions import CreateExecutorAction
+        mock_action.__class__ = CreateExecutorAction
+
+        return mock_action
+
+    @pytest.fixture
+    def mock_stop_action(self):
+        """Mock StopExecutorAction."""
+        from hummingbot.strategy_v2.models.executor_actions import StopExecutorAction
+        return StopExecutorAction(
+            controller_id="test_controller",
+            executor_id="executor_001"
+        )
+
+    def test_shadow_mode_intercepts_create_action(
+        self, mock_orchestrator, mock_recorder, mock_create_action
+    ):
+        """In shadow mode, CreateExecutorAction should be intercepted and not passed to orchestrator."""
+        from controllers.portfolio_management.shadow_mode_orchestrator import ShadowModeOrchestrator
+
+        # Given: orchestrator in shadow mode
+        shadow_orchestrator = ShadowModeOrchestrator(
+            executor_orchestrator=mock_orchestrator,
+            deployment_mode='shadow',
+            shadow_recorder=mock_recorder,
+        )
+
+        # When: executing CreateExecutorAction
+        shadow_orchestrator.execute_action(mock_create_action)
+
+        # Then: action is NOT passed to real orchestrator
+        mock_orchestrator.execute_action.assert_not_called()
+
+    def test_shadow_mode_logs_signal_on_intercept(
+        self, mock_orchestrator, mock_recorder, mock_create_action
+    ):
+        """In shadow mode, intercepted CreateExecutorAction should trigger log_signal()."""
+        from controllers.portfolio_management.shadow_mode_orchestrator import ShadowModeOrchestrator
+
+        # Given: orchestrator in shadow mode
+        shadow_orchestrator = ShadowModeOrchestrator(
+            executor_orchestrator=mock_orchestrator,
+            deployment_mode='shadow',
+            shadow_recorder=mock_recorder,
+        )
+
+        # When: executing CreateExecutorAction
+        shadow_orchestrator.execute_action(mock_create_action)
+
+        # Then: log_signal was called
+        mock_recorder.log_signal.assert_called_once()
+
+    def test_shadow_mode_passes_through_stop_action(
+        self, mock_orchestrator, mock_recorder, mock_stop_action
+    ):
+        """In shadow mode, StopExecutorAction should pass through to real orchestrator."""
+        from controllers.portfolio_management.shadow_mode_orchestrator import ShadowModeOrchestrator
+
+        # Given: orchestrator in shadow mode
+        shadow_orchestrator = ShadowModeOrchestrator(
+            executor_orchestrator=mock_orchestrator,
+            deployment_mode='shadow',
+            shadow_recorder=mock_recorder,
+        )
+
+        # When: executing StopExecutorAction
+        shadow_orchestrator.execute_action(mock_stop_action)
+
+        # Then: action IS passed to real orchestrator
+        mock_orchestrator.execute_action.assert_called_once_with(mock_stop_action)
+
+    def test_testnet_mode_passes_through_create_action(
+        self, mock_orchestrator, mock_recorder, mock_create_action
+    ):
+        """In testnet mode, all actions should pass through to real orchestrator."""
+        from controllers.portfolio_management.shadow_mode_orchestrator import ShadowModeOrchestrator
+
+        # Given: orchestrator in testnet mode
+        shadow_orchestrator = ShadowModeOrchestrator(
+            executor_orchestrator=mock_orchestrator,
+            deployment_mode='testnet',
+            shadow_recorder=mock_recorder,
+        )
+
+        # When: executing CreateExecutorAction
+        shadow_orchestrator.execute_action(mock_create_action)
+
+        # Then: action IS passed to real orchestrator
+        mock_orchestrator.execute_action.assert_called_once_with(mock_create_action)
+
+    def test_live_mode_passes_through_create_action(
+        self, mock_orchestrator, mock_recorder, mock_create_action
+    ):
+        """In live mode, all actions should pass through to real orchestrator."""
+        from controllers.portfolio_management.shadow_mode_orchestrator import ShadowModeOrchestrator
+
+        # Given: orchestrator in live mode
+        shadow_orchestrator = ShadowModeOrchestrator(
+            executor_orchestrator=mock_orchestrator,
+            deployment_mode='live',
+            shadow_recorder=mock_recorder,
+        )
+
+        # When: executing CreateExecutorAction
+        shadow_orchestrator.execute_action(mock_create_action)
+
+        # Then: action IS passed to real orchestrator
+        mock_orchestrator.execute_action.assert_called_once_with(mock_create_action)
+
+    def test_execute_actions_processes_list(
+        self, mock_orchestrator, mock_recorder, mock_create_action, mock_stop_action
+    ):
+        """execute_actions() should process list of actions correctly in shadow mode."""
+        from controllers.portfolio_management.shadow_mode_orchestrator import ShadowModeOrchestrator
+
+        # Given: orchestrator in shadow mode with multiple actions
+        shadow_orchestrator = ShadowModeOrchestrator(
+            executor_orchestrator=mock_orchestrator,
+            deployment_mode='shadow',
+            shadow_recorder=mock_recorder,
+        )
+        actions = [mock_create_action, mock_stop_action]
+
+        # When: executing list of actions
+        shadow_orchestrator.execute_actions(actions)
+
+        # Then: CreateExecutorAction is logged, StopExecutorAction passes through
+        mock_recorder.log_signal.assert_called_once()
+        mock_orchestrator.execute_action.assert_called_once_with(mock_stop_action)
+
+    def test_shadow_mode_captures_indicator_values(
+        self, mock_orchestrator, mock_recorder, mock_create_action
+    ):
+        """Indicator values from executor config should be captured in shadow signal log."""
+        from controllers.portfolio_management.shadow_mode_orchestrator import ShadowModeOrchestrator
+
+        # Given: orchestrator in shadow mode
+        shadow_orchestrator = ShadowModeOrchestrator(
+            executor_orchestrator=mock_orchestrator,
+            deployment_mode='shadow',
+            shadow_recorder=mock_recorder,
+        )
+
+        # When: executing CreateExecutorAction
+        shadow_orchestrator.execute_action(mock_create_action)
+
+        # Then: log_signal was called with indicator values from custom_info
+        call_kwargs = mock_recorder.log_signal.call_args[1]
+        assert call_kwargs["indicators_raw"] == {"rsi": 35.5}
+        assert call_kwargs["indicators_interpreted"] == {"rsi": "bullish"}
+        assert call_kwargs["adx_value"] == 28.5
