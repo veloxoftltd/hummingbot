@@ -16,6 +16,7 @@ from .import_command import ImportCommand
 from .mqtt_command import MQTTCommand
 from .order_book_command import OrderBookCommand
 from .rate_command import RateCommand
+from .shadow_command import ShadowCommand
 from .silly_commands import SillyCommands
 from .start_command import StartCommand
 from .status_command import StatusCommand
@@ -40,6 +41,7 @@ __all__ = [
     ImportCommand,
     OrderBookCommand,
     RateCommand,
+    ShadowCommand,
     SillyCommands,
     StartCommand,
     StatusCommand,
