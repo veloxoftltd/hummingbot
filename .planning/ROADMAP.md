@@ -91,7 +91,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 12-01-PLAN.md — Pre-deployment infrastructure (credential loading, deployment checker, trading state persistence)
+- [x] 12-01-PLAN.md — Pre-deployment infrastructure (credential loading, deployment checker, trading state persistence) (completed 2026-03-17)
 - [ ] 12-02-PLAN.md — CLI integration and status display (resume command, network indicator)
 
 ## Progress
@@ -111,8 +111,8 @@ Plans:
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
-| 12. Live Deployment | v1.2 | 0/2 | Not started | - |
+| 12. Live Deployment | v1.2 | 1/2 | In progress | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after Phase 12 planning complete*
+*Last updated: 2026-03-17 after Phase 12 Plan 01 complete*

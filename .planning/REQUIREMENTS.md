@@ -20,9 +20,9 @@ Requirements for testnet validation, shadow mode, and live deployment.
 
 ### Live Deployment
 
-- [ ] **DEPLOY-01**: Credentials can be swapped from testnet to mainnet
-- [ ] **DEPLOY-02**: Pre-deployment check verifies sufficient mainnet balance
-- [ ] **DEPLOY-03**: Kill switch halts trading at 20% drawdown on mainnet
+- [x] **DEPLOY-01**: Credentials can be swapped from testnet to mainnet
+- [x] **DEPLOY-02**: Pre-deployment check verifies sufficient mainnet balance
+- [x] **DEPLOY-03**: Kill switch halts trading at 20% drawdown on mainnet
 
 ## Future Requirements
 
@@ -63,16 +63,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SHADOW-03 | Phase 11 | Complete (11-01) |
 | TEST-01 | Phase 11 | Complete (11-02) |
 | TEST-02 | Phase 11 | Complete (11-02) |
-| DEPLOY-01 | Phase 12 | Pending |
-| DEPLOY-02 | Phase 12 | Pending |
-| DEPLOY-03 | Phase 12 | Pending |
+| DEPLOY-01 | Phase 12 | Complete (12-01) |
+| DEPLOY-02 | Phase 12 | Complete (12-01) |
+| DEPLOY-03 | Phase 12 | Complete (12-01) |
 
 **Coverage:**
 - v1.2 requirements: 8 total
 - Mapped to phases: 8
-- Complete: 5
-- Pending: 3
+- Complete: 8
+- Pending: 0
 
 ---
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-17 after Phase 11 completion*
+*Last updated: 2026-03-17 after Phase 12 Plan 01 completion*
