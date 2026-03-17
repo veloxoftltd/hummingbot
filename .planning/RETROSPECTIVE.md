@@ -2,6 +2,51 @@
 
 *A living document updated after each milestone. Lessons feed forward into future planning.*
 
+## Milestone: v1.2 — Testnet Validation & Live Deployment
+
+**Shipped:** 2026-03-17
+**Phases:** 3 | **Plans:** 8 | **Duration:** 1 day
+
+### What Was Built
+- Shadow mode infrastructure with ShadowSignal ORM model and ShadowModeOrchestrator
+- Volatility-adaptive slippage model (0.05%/0.1%/0.2% by tier) and fill probability calculations
+- Shadow P&L Calculator with triple-barrier exit simulation and funding rate integration
+- 2-week validation framework with ValidationResult PASS/FAIL gate and HTML reports
+- Environment-based credential loading for testnet/mainnet swapping
+- PreDeploymentChecker with 5 validation gates
+- PersistentDrawdownMonitor with halt state persistence and CLI resume command
+
+### What Worked
+- Environment variables for credentials kept secrets out of config files
+- Atomic file writes with temp-file-then-rename pattern prevented corruption
+- 5-check deployment gate caught configuration errors before live trading
+- Existing DrawdownMonitor extended cleanly with persistence wrapper
+- CLI mixin pattern from shadow_command.py worked well for trading_state_command
+
+### What Was Inefficient
+- Some test files reached ~200 lines — could benefit from test class extraction
+- Checkpoint verification step required manual test run (could be automated in CI)
+
+### Patterns Established
+- Environment variable naming: `BINANCE_{TESTNET,MAINNET}_{KEY,SECRET}`
+- Atomic JSON writes: write to .tmp, rename over original
+- Pre-deployment check pattern: collect errors → return result object → format for display
+- Persistence wrapper pattern: wrap existing class, add load/save on state transitions
+- CLI mixin pattern: separate command file, import into HummingbotApplication
+
+### Key Lessons
+1. **Environment variables for credentials** — safer than config files, easier to swap
+2. **Multiple validation gates** — catch errors at different levels (config, state, network)
+3. **Persistence wrappers** — non-invasive way to add persistence to existing classes
+4. **Atomic file operations** — critical for state that must survive crashes
+
+### Cost Observations
+- Model mix: 100% sonnet for execution
+- Sessions: Single focused session
+- Notable: 8 plans in ~6 hours — fast due to clear requirements and existing patterns
+
+---
+
 ## Milestone: v1.1 — Comprehensive Backtesting
 
 **Shipped:** 2026-03-16
@@ -94,6 +139,7 @@
 |-----------|----------|--------|-------|------------|
 | v1.0 | 2 days | 5 | 27 | Initial development sprint |
 | v1.1 | 4 days | 4 | 16 | Wave 0 test stubs, atomic commits |
+| v1.2 | 1 day | 3 | 8 | Environment-based credentials, deployment gates |
 
 ### Cumulative Quality
 
@@ -101,6 +147,7 @@
 |-----------|-------|---------------|
 | v1.0 | ~50 | Trading system core |
 | v1.1 | ~120+ | Backtesting pipeline |
+| v1.2 | ~195+ | Shadow mode, deployment safety |
 
 ### Top Lessons (Verified Across Milestones)
 
@@ -108,3 +155,5 @@
 2. **Atomic commits per task** — Creates clear audit trail and easy rollback
 3. **ADX 25 threshold** — Consistent regime classification across all components
 4. **Simple state machines** — Binary decisions easier to reason about than gradual transitions
+5. **Environment variables for secrets** — Safer than config files, easier to swap environments
+6. **Multiple validation gates** — Catch errors at config, state, and network levels

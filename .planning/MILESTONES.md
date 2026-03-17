@@ -1,5 +1,32 @@
 # Milestones
 
+## v1.2 Testnet Validation & Live Deployment (Shipped: 2026-03-17)
+
+**Phases completed:** 3 phases, 8 plans
+**Timeline:** 1 day (2026-03-17)
+**Git range:** feat(10-01) to feat(12-02), ~8.7k LOC added
+
+**Delivered:** Production-ready deployment infrastructure with shadow mode for live market validation, automated validation framework, and safe credential swapping with kill switch protection.
+
+**Key accomplishments:**
+1. Shadow mode infrastructure with ShadowSignal ORM model, ShadowModeOrchestrator, and volatility-adaptive slippage calculations
+2. Shadow P&L Calculator with triple-barrier exit simulation, funding rate integration, and fill probability weighting
+3. 2-week validation framework with ValidationResult PASS/FAIL gate, HTML reports via quantstats, and automatic threshold checking
+4. Environment-based credential loading for safe testnet/mainnet swapping (BINANCE_TESTNET_KEY/BINANCE_MAINNET_KEY)
+5. PreDeploymentChecker with 5 validation gates: shadow validation, balance verification, halt state, deployment mode, connectivity
+6. PersistentDrawdownMonitor with halt state persistence across restarts and CLI resume_trading command
+
+**Requirements delivered:** 8/8 v1.2 requirements
+- Shadow Mode: SHADOW-01, SHADOW-02, SHADOW-03
+- Testnet Validation: TEST-01, TEST-02
+- Live Deployment: DEPLOY-01, DEPLOY-02, DEPLOY-03
+
+**Archives:**
+- `.planning/milestones/v1.2-ROADMAP.md`
+- `.planning/milestones/v1.2-REQUIREMENTS.md`
+
+---
+
 ## v1.1 Comprehensive Backtesting (Shipped: 2026-03-16)
 
 **Phases completed:** 4 phases, 16 plans

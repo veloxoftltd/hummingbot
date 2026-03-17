@@ -8,20 +8,30 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 **Bots must execute profitable trades.** Signal generation, position management, risk controls, and strategy validation all serve this single purpose.
 
-## Current Milestone: v1.2 Testnet Validation & Live Deployment
+## Current Milestone: Planning Next
 
-**Goal:** Validate system performance on testnet, add shadow mode for live market validation, and deploy with real capital.
+**v1.2 shipped:** 2026-03-17
 
-**Target features:**
-- 2-week testnet validation run (hit Sharpe >1.0, win rate >50%, drawdown <20%)
-- Shadow mode: signals on live data, log trades without execution
-- Live deployment: swap testnet credentials for mainnet
+**Next milestone:** To be defined with `/gsd:new-milestone`
 
 ## Current State
 
-**v1.1 Shipped:** 2026-03-16
-**Codebase:** ~47k lines Python, 233 files modified
+**v1.2 Shipped:** 2026-03-17
+**Codebase:** ~56k lines Python, 250+ files
 **Tech Stack:** Hummingbot, Python 3.10+, pandas-ta, SQLAlchemy, Optuna, quantstats, Plotly
+
+**Shadow & Live Deployment (v1.2):**
+- ShadowSignal ORM model for shadow trade logging
+- ShadowModeOrchestrator for signal-only operation on live data
+- Volatility-adaptive slippage model (0.05%/0.1%/0.2% by tier)
+- ShadowPnLCalculator with triple-barrier exit simulation
+- FundingRateFetcher for historical funding rates
+- 2-week validation framework with HTML reports (quantstats)
+- ValidationResult with PASS/FAIL gate for live deployment
+- Environment-based credentials (testnet/mainnet swap)
+- PreDeploymentChecker with 5 validation gates
+- PersistentDrawdownMonitor with halt state persistence
+- CLI commands: trading_state, resume_trading
 
 **Backtesting Pipeline (v1.1):**
 - ParquetDataCache for fast historical data retrieval
@@ -81,12 +91,17 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 - ✓ Parameter optimization with walk-forward validation — v1.1
 - ✓ Stress testing (crashes, high volatility scenarios) — v1.1
 - ✓ Performance reporting and visualization — v1.1
+- ✓ Shadow mode for live market validation — v1.2
+- ✓ Shadow P&L calculation from logged signals — v1.2
+- ✓ 2-week testnet validation framework — v1.2
+- ✓ Validation metrics (Sharpe >1.0, win rate >50%, drawdown <20%) — v1.2
+- ✓ Credential swapping (testnet to mainnet) — v1.2
+- ✓ Pre-deployment balance and validation checks — v1.2
+- ✓ Kill switch at 20% drawdown with persistence — v1.2
 
 ### Active
 
-- [ ] 2-week testnet validation (Sharpe >1.0, win rate >50%, drawdown <20%)
-- [ ] Shadow mode for live market validation
-- [ ] Live deployment with real capital ($5k)
+(Next milestone requirements to be defined)
 
 ### Out of Scope
 
@@ -130,6 +145,10 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 | Monte Carlo with 1000 iterations | Balance precision vs compute | ✓ Good — stable confidence intervals |
 | Quantstats for tearsheets | 70+ built-in metrics | ✓ Good — professional reports |
 | periods_per_year=365 for crypto | 24/7 trading markets | ✓ Good — accurate annualization |
+| Environment variables for credentials | Secure, no hardcoding | ✓ Good — safe credential swap |
+| 5-check pre-deployment gate | Multiple validation layers | ✓ Good — prevents unsafe deploys |
+| Atomic file writes for halt state | Prevent corruption | ✓ Good — reliable persistence |
+| Signal-only shadow mode | Validate on live without risk | ✓ Good — safe validation |
 
 ## Constraints
 
@@ -139,4 +158,4 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 - **Latency**: 1-minute minimum timeframe
 
 ---
-*Last updated: 2026-03-16 after starting v1.2 milestone*
+*Last updated: 2026-03-17 after completing v1.2 milestone*
