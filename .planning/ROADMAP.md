@@ -88,11 +88,11 @@ Plans:
   2. Pre-deployment check verifies sufficient mainnet balance before trading
   3. Kill switch halts all trading when 20% drawdown is reached on mainnet
   4. System validates it is connected to expected environment (testnet vs mainnet)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 12-01: TBD
-- [ ] 12-02: TBD
+- [ ] 12-01-PLAN.md — Pre-deployment infrastructure (credential loading, deployment checker, trading state persistence)
+- [ ] 12-02-PLAN.md — CLI integration and status display (resume command, network indicator)
 
 ## Progress
 
@@ -110,9 +110,9 @@ Plans:
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
-| 11. Shadow Validation | v1.2 | Complete    | 2026-03-17 | 2026-03-17 |
-| 12. Live Deployment | v1.2 | 0/TBD | Not started | - |
+| 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
+| 12. Live Deployment | v1.2 | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after Phase 11 gap closure complete*
+*Last updated: 2026-03-17 after Phase 12 planning complete*
