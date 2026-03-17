@@ -394,3 +394,129 @@ class TestFormatStatusShadowMode:
 
         # Then: status does NOT contain [SHADOW MODE]
         assert "[SHADOW MODE]" not in status
+
+
+@pytest.mark.skipif(not IMPL_AVAILABLE, reason="Implementation not yet available")
+class TestFormatStatusNetworkIndicator:
+    """Tests for format_status network indicator (DEPLOY-01).
+
+    Per CONTEXT.md:
+    - Status display format: `[MAINNET - LIVE] 5 symbols | Balance: $4,532.00`
+    - Show network prominently in CLI status: `[MAINNET - LIVE]` or `[TESTNET]`
+    """
+
+    def test_format_status_shows_mainnet_live_indicator(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status shows '[MAINNET - LIVE]' when deployment_mode='live'."""
+        # Given: manager in live mode
+        config = PortfolioManagerConfig(
+            deployment_mode='live',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: status contains [MAINNET - LIVE] indicator
+        assert "[MAINNET - LIVE]" in status
+
+    def test_format_status_shows_testnet_indicator(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status shows '[TESTNET]' when deployment_mode='testnet'."""
+        # Given: manager in testnet mode
+        config = PortfolioManagerConfig(
+            deployment_mode='testnet',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: status contains [TESTNET] indicator
+        assert "[TESTNET]" in status
+
+    def test_format_status_live_shows_symbol_count(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status in live mode shows symbol count."""
+        # Given: manager in live mode with 5 symbols
+        config = PortfolioManagerConfig(
+            deployment_mode='live',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: status includes symbol count
+        # "5 symbols" should appear in status
+        assert "5 symbols" in status
+
+    def test_format_status_live_indicator_is_prominent(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status shows [MAINNET - LIVE] at top of output with separator."""
+        # Given: manager in live mode
+        config = PortfolioManagerConfig(
+            deployment_mode='live',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: [MAINNET - LIVE] appears early in output (first 3 lines)
+        lines = status.strip().split('\n')
+        top_lines = '\n'.join(lines[:3])
+        assert "[MAINNET - LIVE]" in top_lines
+
+    def test_format_status_testnet_indicator_is_prominent(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status shows [TESTNET] at top of output with separator."""
+        # Given: manager in testnet mode
+        config = PortfolioManagerConfig(
+            deployment_mode='testnet',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: [TESTNET] appears early in output (first 3 lines)
+        lines = status.strip().split('\n')
+        top_lines = '\n'.join(lines[:3])
+        assert "[TESTNET]" in top_lines
+
+    def test_format_status_shadow_mode_preserved(
+        self,
+        sample_portfolio_config: Dict,
+    ) -> None:
+        """format_status still shows [SHADOW MODE] correctly (existing behavior)."""
+        # Given: manager in shadow mode
+        config = PortfolioManagerConfig(
+            deployment_mode='shadow',
+            **sample_portfolio_config
+        )
+        manager = PortfolioManager(config)
+
+        # When: getting status
+        status = manager.format_status()
+
+        # Then: status contains [SHADOW MODE] indicator (existing behavior)
+        assert "[SHADOW MODE]" in status
+        # And does NOT contain [MAINNET - LIVE] or [TESTNET]
+        assert "[MAINNET - LIVE]" not in status
+        assert "[TESTNET]" not in status

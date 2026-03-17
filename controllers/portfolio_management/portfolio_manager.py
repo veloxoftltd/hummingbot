@@ -271,17 +271,32 @@ class PortfolioManager:
         """Display portfolio management status dashboard.
 
         Shows:
-        - Shadow mode indicator (if in shadow mode)
+        - Network indicator: [MAINNET - LIVE], [TESTNET], or [SHADOW MODE]
         - Portfolio Health (GREEN/YELLOW/RED based on drawdown)
         - Per-symbol strategy status
         - Current allocation usage
         - Next check time
         - Pending transitions
+
+        Per CONTEXT.md Phase 12:
+        - Show network prominently in CLI status: `[MAINNET - LIVE]` or `[TESTNET]`
+        - Status display format: `[MAINNET - LIVE] 5 symbols | Balance: $4,532.00`
         """
         lines = []
 
-        # Shadow mode indicator (per CONTEXT.md Phase 10 decision)
-        if self.config.deployment_mode == 'shadow':
+        # Network indicator prominently at top (per CONTEXT.md Phase 12)
+        if self.config.deployment_mode == 'live':
+            # Calculate total allocated balance
+            total_allocated = sum(self.current_allocations.values())
+            symbol_count = len(self.config.symbols)
+            lines.append("=" * 50)
+            lines.append(f"[MAINNET - LIVE] {symbol_count} symbols | Balance: ${total_allocated:.2f}")
+            lines.append("=" * 50)
+        elif self.config.deployment_mode == 'testnet':
+            lines.append("[TESTNET]")
+            lines.append("=" * 50)
+        elif self.config.deployment_mode == 'shadow':
+            # Shadow mode indicator (per CONTEXT.md Phase 10 decision)
             lines.append("[SHADOW MODE] - Signals logged, no orders placed")
             lines.append("=" * 50)
 
