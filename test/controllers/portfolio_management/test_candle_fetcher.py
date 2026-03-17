@@ -485,3 +485,165 @@ class TestCandleFetcherIntegration:
             # Should return available data without error
             assert len(df) == 2  # Only 2 candles available
             assert not df.empty
+
+    @pytest.mark.asyncio
+    async def test_pnl_calculator_receives_non_empty_dataframe(self):
+        """Verify ShadowPnLCalculator receives non-empty DataFrame from CandleFetcher."""
+        from controllers.portfolio_management.candle_fetcher import CandleFetcher
+        from controllers.portfolio_management.shadow_pnl_calculator import ExitType, ShadowPnLCalculator
+
+        # Mock candles that will trigger take profit
+        mock_candles_df = pd.DataFrame({
+            "timestamp": [1609459200, 1609459260, 1609459320, 1609459380, 1609459440],
+            "open": [100.0, 101.0, 102.0, 103.0, 104.0],
+            "high": [101.0, 102.0, 103.0, 105.5, 106.0],  # TP hit at candle 4
+            "low": [99.0, 100.0, 101.0, 102.0, 103.0],
+            "close": [100.5, 101.5, 102.5, 105.0, 105.5],
+            "volume": [1000.0, 1100.0, 1200.0, 1300.0, 1400.0],
+            "quote_asset_volume": [100000.0, 111000.0, 122400.0, 133900.0, 145600.0],
+            "n_trades": [100, 110, 120, 130, 140],
+            "taker_buy_base_volume": [500.0, 550.0, 600.0, 650.0, 700.0],
+            "taker_buy_quote_volume": [50000.0, 55500.0, 61200.0, 66950.0, 72800.0],
+        })
+
+        mock_candle_instance = MagicMock()
+        mock_candle_instance.get_historical_candles = AsyncMock(return_value=mock_candles_df)
+
+        with patch(
+            "controllers.portfolio_management.candle_fetcher.CandlesFactory.get_candle",
+            return_value=mock_candle_instance
+        ):
+            fetcher = CandleFetcher(connector="binance_perpetual")
+            await fetcher.prefetch_for_period(
+                trading_pairs=["BTC-USDT"],
+                start_ts=1609459200000,
+                end_ts=1609459440000,
+            )
+
+            # Get candles for a signal
+            df = fetcher.get_candles_for_signal(
+                trading_pair="BTC-USDT",
+                signal_ts=1609459200000,
+                duration_minutes=5,
+            )
+
+            # Create a signal dict
+            signal = {
+                "id": "test-signal-1",
+                "timestamp": 1609459200000,
+                "signal_type": "long",
+                "estimated_fill_price": 100.0,
+                "stop_loss_price": 95.0,  # -5%
+                "take_profit_price": 105.0,  # +5%
+                "fill_probability": 0.9,
+                "position_size_quote": 1000.0,
+                "atr_value": 0.02,
+            }
+
+            # Calculate P&L - should NOT be STILL_OPEN since we have candle data
+            calculator = ShadowPnLCalculator(time_limit_minutes=45)
+            result = calculator.calculate_signal_pnl(
+                signal=signal,
+                exit_candles=df,
+                funding_rates=[],
+            )
+
+            # Should have exited via take profit (high of 105.5 >= TP of 105.0)
+            assert result.exit_type == ExitType.TAKE_PROFIT
+            assert result.exit_price == 105.0
+            assert result.raw_pnl > 0  # Profitable trade
+
+    @pytest.mark.asyncio
+    async def test_timestamp_alignment_between_signal_and_candles(self):
+        """Verify candle timestamps align correctly with ShadowSignal timestamps (both in ms)."""
+        from controllers.portfolio_management.candle_fetcher import CandleFetcher
+
+        # Mock candles with timestamps in seconds (as API returns)
+        mock_candles_df = pd.DataFrame({
+            "timestamp": [1609459200, 1609459260, 1609459320],
+            "open": [100.0, 101.0, 102.0],
+            "high": [101.0, 102.0, 103.0],
+            "low": [99.0, 100.0, 101.0],
+            "close": [100.5, 101.5, 102.5],
+            "volume": [1000.0, 1100.0, 1200.0],
+            "quote_asset_volume": [100000.0, 111000.0, 122400.0],
+            "n_trades": [100, 110, 120],
+            "taker_buy_base_volume": [500.0, 550.0, 600.0],
+            "taker_buy_quote_volume": [50000.0, 55500.0, 61200.0],
+        })
+
+        mock_candle_instance = MagicMock()
+        mock_candle_instance.get_historical_candles = AsyncMock(return_value=mock_candles_df)
+
+        with patch(
+            "controllers.portfolio_management.candle_fetcher.CandlesFactory.get_candle",
+            return_value=mock_candle_instance
+        ):
+            fetcher = CandleFetcher(connector="binance_perpetual")
+            await fetcher.prefetch_for_period(
+                trading_pairs=["ETH-USDT"],
+                start_ts=1609459200000,  # Signal timestamp in ms
+                end_ts=1609459320000,
+            )
+
+            # Signal timestamp in milliseconds (as ShadowSignal uses)
+            signal_ts = 1609459200000
+
+            df = fetcher.get_candles_for_signal(
+                trading_pair="ETH-USDT",
+                signal_ts=signal_ts,
+                duration_minutes=3,
+            )
+
+            # First candle timestamp should exactly match signal timestamp
+            assert df.iloc[0]["timestamp"] == signal_ts
+            # All timestamps should be in milliseconds
+            for ts in df["timestamp"]:
+                assert ts >= 1e12, f"Timestamp {ts} not in milliseconds"
+
+    @pytest.mark.asyncio
+    async def test_prefetch_called_once_for_batch_processing(self):
+        """Verify prefetch is called once and subsequent get_candles use cache."""
+        from controllers.portfolio_management.candle_fetcher import CandleFetcher
+
+        mock_candles_df = pd.DataFrame({
+            "timestamp": [1609459200, 1609459260, 1609459320, 1609459380, 1609459440],
+            "open": [100.0, 101.0, 102.0, 103.0, 104.0],
+            "high": [101.0, 102.0, 103.0, 104.0, 105.0],
+            "low": [99.0, 100.0, 101.0, 102.0, 103.0],
+            "close": [100.5, 101.5, 102.5, 103.5, 104.5],
+            "volume": [1000.0, 1100.0, 1200.0, 1300.0, 1400.0],
+            "quote_asset_volume": [100000.0, 111000.0, 122400.0, 133900.0, 145600.0],
+            "n_trades": [100, 110, 120, 130, 140],
+            "taker_buy_base_volume": [500.0, 550.0, 600.0, 650.0, 700.0],
+            "taker_buy_quote_volume": [50000.0, 55500.0, 61200.0, 66950.0, 72800.0],
+        })
+
+        mock_candle_instance = MagicMock()
+        mock_candle_instance.get_historical_candles = AsyncMock(return_value=mock_candles_df)
+
+        with patch(
+            "controllers.portfolio_management.candle_fetcher.CandlesFactory.get_candle",
+            return_value=mock_candle_instance
+        ):
+            fetcher = CandleFetcher(connector="binance_perpetual")
+
+            # Prefetch once for the trading pair
+            await fetcher.prefetch_for_period(
+                trading_pairs=["LINK-USDT"],
+                start_ts=1609459200000,
+                end_ts=1609459440000,
+            )
+
+            api_calls_after_prefetch = mock_candle_instance.get_historical_candles.call_count
+
+            # Simulate multiple signals getting candles (batch processing)
+            for signal_ts in [1609459200000, 1609459260000, 1609459320000]:
+                fetcher.get_candles_for_signal(
+                    trading_pair="LINK-USDT",
+                    signal_ts=signal_ts,
+                    duration_minutes=2,
+                )
+
+            # API should NOT have been called again
+            assert mock_candle_instance.get_historical_candles.call_count == api_calls_after_prefetch
