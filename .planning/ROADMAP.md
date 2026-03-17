@@ -42,7 +42,7 @@ See: `.planning/milestones/v1.1-ROADMAP.md` for full details.
 **Milestone Goal:** Validate system on testnet, add shadow mode for live market validation, deploy with real capital ($5k).
 
 - [x] **Phase 10: Shadow Mode Infrastructure** - Signal logging without execution, trade decision audit trail (completed 2026-03-17)
-- [x] **Phase 11: Shadow Validation** - Shadow P&L tracking, 2-week testnet validation with metrics (completed 2026-03-17)
+- [ ] **Phase 11: Shadow Validation** - Shadow P&L tracking, 2-week testnet validation with metrics (gap closure in progress)
 - [ ] **Phase 12: Live Deployment** - Credential swap, balance checks, kill switch verification
 
 ## Phase Details
@@ -72,11 +72,12 @@ Plans:
   2. System runs 2-week testnet validation with continuous metrics tracking
   3. Validation report shows Sharpe ratio, win rate, and max drawdown
   4. Performance thresholds are verified (Sharpe >1.0, win rate >50%, drawdown <20%)
-**Plans**: 2 plans
+**Plans**: 3 plans
 
 Plans:
 - [x] 11-01-PLAN.md — Shadow P&L Calculator with exit simulation and funding rate integration (completed 2026-03-17)
 - [x] 11-02-PLAN.md — Validation checkpoint, result JSON output, and orchestration (completed 2026-03-17)
+- [ ] 11-03-PLAN.md — Gap closure: Implement candle fetching for shadow validation (gap closure)
 
 ### Phase 12: Live Deployment
 **Goal**: System can safely deploy to mainnet with verified risk controls
@@ -109,9 +110,9 @@ Plans:
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
-| 11. Shadow Validation | v1.2 | 2/2 | Complete | 2026-03-17 |
+| 11. Shadow Validation | v1.2 | 2/3 | Gap closure | - |
 | 12. Live Deployment | v1.2 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after Phase 11 completion*
+*Last updated: 2026-03-17 after Phase 11 gap closure planning*
