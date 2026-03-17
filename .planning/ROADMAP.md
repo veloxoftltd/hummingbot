@@ -75,7 +75,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 11-01-PLAN.md — Shadow P&L Calculator with exit simulation and funding rate integration
+- [x] 11-01-PLAN.md — Shadow P&L Calculator with exit simulation and funding rate integration (completed 2026-03-17)
 - [ ] 11-02-PLAN.md — Validation checkpoint, result JSON output, and orchestration
 
 ### Phase 12: Live Deployment

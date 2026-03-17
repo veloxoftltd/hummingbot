@@ -11,7 +11,7 @@ Requirements for testnet validation, shadow mode, and live deployment.
 
 - [x] **SHADOW-01**: System can generate signals without executing trades (signal-only mode)
 - [x] **SHADOW-02**: Trade decisions are logged with full context (timestamp, indicators, signal, sizing, risk barriers)
-- [ ] **SHADOW-03**: Shadow P&L is calculated from logged signals vs actual price movements
+- [x] **SHADOW-03**: Shadow P&L is calculated from logged signals vs actual price movements
 
 ### Testnet Validation
 
@@ -60,7 +60,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | SHADOW-01 | Phase 10 | Complete (10-02) |
 | SHADOW-02 | Phase 10 | Complete (10-01, 10-02) |
-| SHADOW-03 | Phase 11 | Pending |
+| SHADOW-03 | Phase 11 | Complete (11-01) |
 | TEST-01 | Phase 11 | Pending |
 | TEST-02 | Phase 11 | Pending |
 | DEPLOY-01 | Phase 12 | Pending |
@@ -74,4 +74,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-17 after Phase 10 Plan 02 completion*
+*Last updated: 2026-03-17 after Phase 11 Plan 01 completion*

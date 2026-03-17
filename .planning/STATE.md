@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Testnet Validation & Live Deployment
 status: executing
-stopped_at: Phase 11 context gathered
-last_updated: "2026-03-17T08:38:23.804Z"
-last_activity: 2026-03-17 — Completed Phase 10 Plan 03 (Shadow CLI Command)
+stopped_at: Completed 11-01-PLAN.md
+last_updated: "2026-03-17T09:32:00.000Z"
+last_activity: 2026-03-17 — Completed Phase 11 Plan 01 (Shadow P&L Calculator)
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 88
+  total_plans: 5
+  completed_plans: 4
+  percent: 90
 ---
 
 # Project State
@@ -21,17 +21,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-16)
 
 **Core value:** Bots must execute profitable trades
-**Current focus:** Phase 10 - Shadow Mode Infrastructure (COMPLETE)
+**Current focus:** Phase 11 - Shadow Validation
 
 ## Current Position
 
 Milestone: v1.2 Testnet Validation & Live Deployment
-Phase: 10 of 12 (Shadow Mode Infrastructure) - COMPLETE
-Plan: 3 of 3 in current phase
+Phase: 11 of 12 (Shadow Validation)
+Plan: 1 of 2 in current phase
 Status: Executing
-Last activity: 2026-03-17 — Completed Phase 10 Plan 03 (Shadow CLI Command)
+Last activity: 2026-03-17 — Completed Phase 11 Plan 01 (Shadow P&L Calculator)
 
-Progress: [##########..] 88% (46/51 plans across v1.0-v1.2)
+Progress: [##########..] 90% (47/51 plans across v1.0-v1.2)
 
 ## Performance Metrics
 
@@ -55,6 +55,9 @@ Progress: [##########..] 88% (46/51 plans across v1.0-v1.2)
 Key decisions archived in PROJECT.md.
 Recent decisions affecting current work:
 
+- [v1.2 P11-01]: Trailing stop only checks on subsequent candles (not same candle as activation)
+- [v1.2 P11-01]: SL takes priority over TP when both hit same candle (conservative assumption)
+- [v1.2 P11-01]: Funding cost sign: positive = paid by longs, negative = received by longs
 - [v1.2 P10-03]: Shadow CLI uses mixin pattern via __all__ export (consistent with existing commands)
 - [v1.2 P10-03]: Flexible shadow_recorder discovery (orchestrator + controller search)
 - [v1.2 P10-01]: BigInteger timestamp for millisecond precision in ShadowSignal
@@ -75,9 +78,9 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-17T08:38:23.801Z
-Stopped at: Phase 11 context gathered
-Resume: Run /gsd:execute-phase 11 (start Phase 11)
+Last session: 2026-03-17T09:32:00.000Z
+Stopped at: Completed 11-01-PLAN.md
+Resume: Run /gsd:execute-phase 11 (continue Phase 11 Plan 02)
 
 ---
-*v1.2 Phase 10 completed 2026-03-17*
+*v1.2 Phase 11 Plan 01 completed 2026-03-17*
