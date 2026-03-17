@@ -72,11 +72,11 @@ Plans:
   2. System runs 2-week testnet validation with continuous metrics tracking
   3. Validation report shows Sharpe ratio, win rate, and max drawdown
   4. Performance thresholds are verified (Sharpe >1.0, win rate >50%, drawdown <20%)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 11-01: TBD
-- [ ] 11-02: TBD
+- [ ] 11-01-PLAN.md — Shadow P&L Calculator with exit simulation and funding rate integration
+- [ ] 11-02-PLAN.md — Validation checkpoint, result JSON output, and orchestration
 
 ### Phase 12: Live Deployment
 **Goal**: System can safely deploy to mainnet with verified risk controls
@@ -108,10 +108,10 @@ Plans:
 | 7. Walk-Forward Optimization | v1.1 | 3/3 | Complete | 2026-03-13 |
 | 8. Stress Testing | v1.1 | 4/4 | Complete | 2026-03-16 |
 | 9. Comprehensive Reporting | v1.1 | 5/5 | Complete | 2026-03-16 |
-| 10. Shadow Mode Infrastructure | v1.2 | Complete    | 2026-03-17 | 2026-03-17 |
-| 11. Shadow Validation | v1.2 | 0/TBD | Not started | - |
+| 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
+| 11. Shadow Validation | v1.2 | 0/2 | Planned | - |
 | 12. Live Deployment | v1.2 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after Phase 10 Plan 02 execution*
+*Last updated: 2026-03-17 after Phase 11 planning*
