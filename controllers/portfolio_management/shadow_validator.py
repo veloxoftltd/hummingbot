@@ -21,6 +21,7 @@ from typing import Dict, List, Optional
 import pandas as pd
 from sqlalchemy.orm import Session
 
+from controllers.portfolio_management.candle_fetcher import CandleFetcher
 from controllers.portfolio_management.funding_rate_fetcher import FundingRate, fetch_historical_funding_rates
 from controllers.portfolio_management.shadow_pnl_calculator import ShadowPnLCalculator, ShadowPnLResult
 from controllers.portfolio_management.validation_checkpoint import CheckpointResult, ValidationCheckpoint
@@ -86,8 +87,10 @@ class ShadowValidator:
             trailing_stop_delta_pct=trailing_stop_delta_pct,
         )
 
-        # Cache for candles and funding rates
-        self._candle_cache: Dict[str, pd.DataFrame] = {}
+        # Create candle fetcher for historical candle retrieval
+        self.candle_fetcher = CandleFetcher(connector="binance_perpetual")
+
+        # Cache for funding rates (candles managed by CandleFetcher)
         self._funding_cache: Dict[str, List[FundingRate]] = {}
         self._pnl_results: List[ShadowPnLResult] = []
 
@@ -214,22 +217,28 @@ class ShadowValidator:
         Args:
             trading_pairs: List of trading pairs to fetch data for
         """
+        # Pre-fetch candles for all pairs (with buffer for maximum holding period)
+        candle_end_ts = self.end_ts + self.time_limit_minutes * 60 * 1000
+        await self.candle_fetcher.prefetch_for_period(
+            trading_pairs=trading_pairs,
+            start_ts=self.start_ts,
+            end_ts=candle_end_ts,
+        )
+        logger.info(f"Pre-fetched candles for {len(trading_pairs)} trading pairs")
+
+        # Fetch funding rates for each pair
         for pair in trading_pairs:
-            # Fetch funding rates for the entire period plus buffer
             try:
                 funding_rates = await fetch_historical_funding_rates(
                     trading_pair=pair,
                     start_time=self.start_ts,
-                    end_time=self.end_ts + self.time_limit_minutes * 60 * 1000,
+                    end_time=candle_end_ts,
                 )
                 self._funding_cache[pair] = funding_rates
                 logger.debug(f"Fetched {len(funding_rates)} funding rates for {pair}")
             except Exception as e:
                 logger.warning(f"Error fetching funding rates for {pair}: {e}")
                 self._funding_cache[pair] = []
-
-            # Note: Candle fetching is done on-demand per signal
-            # since we need a specific slice after each signal timestamp
 
     async def _calculate_signal_pnl(self, signal: ShadowSignal) -> ShadowPnLResult:
         """Calculate P&L for a single signal.
@@ -256,31 +265,22 @@ class ShadowValidator:
         )
 
     async def _fetch_exit_candles(self, signal: ShadowSignal) -> pd.DataFrame:
-        """Fetch 1-minute candles for exit simulation.
+        """Fetch 1-minute candles for exit simulation from cache.
 
-        Fetches candles from signal timestamp to signal timestamp + time_limit.
-        Uses cached data if available.
+        Returns candles from signal timestamp to signal timestamp + time_limit
+        using the CandleFetcher's pre-fetched cache.
 
         Args:
             signal: ShadowSignal to fetch candles for
 
         Returns:
-            DataFrame with timestamp, open, high, low, close columns
+            DataFrame with timestamp (ms), open, high, low, close columns
         """
-        # For now, return empty DataFrame
-        # In production, this would fetch from ParquetDataCache or Binance API
-        # The ShadowPnLCalculator handles empty candles gracefully
-        #
-        # Implementation note: The actual candle fetching would use:
-        # - hummingbot.data_feed.candles_factory for cached data
-        # - Direct Binance API for missing data
-        #
-        # Since this is orchestration code and the Plan allows Claude's discretion
-        # for caching strategy, we return empty DataFrame here. The calculator
-        # will mark these as STILL_OPEN positions.
-        #
-        # TODO: Implement candle fetching in production deployment
-        return pd.DataFrame(columns=["timestamp", "open", "high", "low", "close"])
+        return self.candle_fetcher.get_candles_for_signal(
+            trading_pair=signal.trading_pair,
+            signal_ts=signal.timestamp,
+            duration_minutes=self.time_limit_minutes,
+        )
 
     async def _fetch_funding_rates(self, trading_pair: str) -> List[FundingRate]:
         """Fetch funding rates for a trading pair.
