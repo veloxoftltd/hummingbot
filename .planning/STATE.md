@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Testnet Validation & Live Deployment
-status: planning
-stopped_at: Phase 10 context gathered
-last_updated: "2026-03-16T16:22:23.432Z"
-last_activity: 2026-03-16 — v1.2 roadmap created
+status: executing
+stopped_at: Completed 10-01-PLAN.md
+last_updated: "2026-03-17T07:25:35Z"
+last_activity: 2026-03-17 — Completed Phase 10 Plan 01 (Data Layer)
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 84
+  total_plans: 3
+  completed_plans: 1
+  percent: 85
 ---
 
 # Project State
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-03-16)
 
 Milestone: v1.2 Testnet Validation & Live Deployment
 Phase: 10 of 12 (Shadow Mode Infrastructure)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-03-16 — v1.2 roadmap created
+Plan: 1 of 3 in current phase
+Status: Executing
+Last activity: 2026-03-17 — Completed Phase 10 Plan 01 (Data Layer)
 
-Progress: [##########..] 84% (43/51 plans across v1.0-v1.2, v1.2 plans TBD)
+Progress: [##########..] 85% (44/51 plans across v1.0-v1.2)
 
 ## Performance Metrics
 
@@ -55,6 +55,9 @@ Progress: [##########..] 84% (43/51 plans across v1.0-v1.2, v1.2 plans TBD)
 Key decisions archived in PROJECT.md.
 Recent decisions affecting current work:
 
+- [v1.2 P10-01]: BigInteger timestamp for millisecond precision in ShadowSignal
+- [v1.2 P10-01]: Fill probability 90% at aggressive side (ask for BUY, bid for SELL) - ensures monotonic increase
+- [v1.2 P10-01]: LIMIT_MAKER orders return ideal price; slippage only on MARKET orders
 - [v1.1]: Quantstats with periods_per_year=365 for crypto (24/7 trading)
 - [v1.1]: Monte Carlo with 1000 iterations for stable confidence intervals
 - [v1.0]: LIMIT_MAKER entries for 0.02% maker vs 0.04% taker fees
@@ -70,9 +73,9 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-16T16:22:23.431Z
-Stopped at: Phase 10 context gathered
-Resume: Run /gsd:plan-phase 10
+Last session: 2026-03-17T07:25:35Z
+Stopped at: Completed 10-01-PLAN.md
+Resume: Run /gsd:execute-phase 10 (continue with Plan 02)
 
 ---
-*v1.2 roadmap created 2026-03-16*
+*v1.2 Phase 10 Plan 01 completed 2026-03-17*
