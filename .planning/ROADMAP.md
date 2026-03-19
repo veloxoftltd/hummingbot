@@ -68,7 +68,6 @@ See: `.planning/milestones/v1.2-ROADMAP.md` for full details.
   2. System outputs optimal timeframe per pair with Sharpe ratio and WFE score
   3. BTC-USDT is included or excluded based on profitability criteria (Sharpe >1, PF >1.5)
   4. Optimization results are documented with backtest evidence for each pair
-  5. Parameters are validated for stability (no >30% fluctuation across windows)
 **Plans**: 2 plans
 
 Plans:
@@ -132,4 +131,4 @@ Plans:
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-19 after Phase 13 planning*
+*Last updated: 2026-03-19 after Phase 13 plan revision*

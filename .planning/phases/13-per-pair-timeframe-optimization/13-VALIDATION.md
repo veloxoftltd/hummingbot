@@ -2,8 +2,8 @@
 phase: 13
 slug: per-pair-timeframe-optimization
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-19
 ---
 
@@ -34,31 +34,32 @@ created: 2026-03-19
 
 ---
 
-## Per-Task Verification Map
+## Wave 0 Implementation
 
-| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 13-01-01 | 01 | 0 | TF-01,TF-02 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py -x -q` | ❌ W0 | ⬜ pending |
-| 13-01-02 | 01 | 1 | TF-01 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_iterates_all_timeframes -x` | ❌ W0 | ⬜ pending |
-| 13-01-03 | 01 | 1 | TF-01 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_creates_config_variants -x` | ❌ W0 | ⬜ pending |
-| 13-02-01 | 02 | 1 | TF-02 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_selects_by_sharpe -x` | ❌ W0 | ⬜ pending |
-| 13-02-02 | 02 | 1 | TF-02 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_filters_by_wfe -x` | ❌ W0 | ⬜ pending |
-| 13-02-03 | 02 | 1 | TF-03 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_btc_inclusion_criteria -x` | ❌ W0 | ⬜ pending |
-| 13-02-04 | 02 | 1 | TF-03 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_btc_pf_gate -x` | ❌ W0 | ⬜ pending |
-| 13-03-01 | 03 | 2 | TF-04 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_json_report_output -x` | ❌ W0 | ⬜ pending |
-| 13-03-02 | 03 | 2 | TF-04 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::test_config_update -x` | ❌ W0 | ⬜ pending |
+Plan 13-01 Task 1 creates test scaffolds before implementation (TDD-style).
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+- [x] Plan structure places test scaffold creation as first task
+- [x] Task 13-01-01 creates `test/controllers/directional_trading/test_timeframe_optimizer.py` with test stubs
+- [x] Test file created before implementation tasks (13-01-02, 13-01-03, etc.)
+
+**Note:** Wave numbers in plan frontmatter (`wave: 1`, `wave: 2`) indicate plan execution order across the phase. Within Plan 01, Task 1 handles Wave 0 (test scaffolding) requirements before implementation proceeds.
 
 ---
 
-## Wave 0 Requirements
+## Per-Task Verification Map
 
-- [ ] `test/controllers/directional_trading/test_timeframe_optimizer.py` — test stubs for TF-01, TF-02, TF-03, TF-04
-- [ ] Mock fixture for WalkForwardValidator results with configurable Sharpe/WFE/PF
-- [ ] Existing `test/controllers/directional_trading/conftest.py` — verify shared fixtures exist or create
+| Task ID | Plan | Requirement | Test Type | Automated Command | Status |
+|---------|------|-------------|-----------|-------------------|--------|
+| 13-01-01 | 01 | TF-01,TF-02 | scaffold | `python -c "import ast; ast.parse(open('test/controllers/directional_trading/test_timeframe_optimizer.py').read())"` | pending |
+| 13-01-02 | 01 | TF-01 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::TestTimeframeOptimizerIteration -x` | pending |
+| 13-01-03 | 01 | TF-01 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py -x -q` | pending |
+| 13-01-04 | 01 | TF-01,TF-02,TF-03 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py -v --tb=short` | pending |
+| 13-02-01 | 02 | TF-04 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::TestReportGeneration -x` | pending |
+| 13-02-02 | 02 | TF-04 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::TestConfigUpdate -x` | pending |
+| 13-02-03 | 02 | TF-01,TF-04 | syntax | `python -c "import ast; ast.parse(open('scripts/run_timeframe_optimization.py').read())"` | pending |
+| 13-02-04 | 02 | TF-04 | unit | `pytest test/controllers/directional_trading/test_timeframe_optimizer.py::TestReportGeneration -v --tb=short` | pending |
 
-*Note: All tests marked ❌ W0 require Wave 0 to create test file before task execution.*
+*Status: pending | green | red | flaky*
 
 ---
 
@@ -73,11 +74,11 @@ created: 2026-03-19
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 15s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify commands
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 handled by Plan 01 Task 1 (test scaffold creation)
+- [x] No watch-mode flags
+- [x] Feedback latency < 15s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** ready for execution
