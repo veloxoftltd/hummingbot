@@ -69,12 +69,11 @@ See: `.planning/milestones/v1.2-ROADMAP.md` for full details.
   3. BTC-USDT is included or excluded based on profitability criteria (Sharpe >1, PF >1.5)
   4. Optimization results are documented with backtest evidence for each pair
   5. Parameters are validated for stability (no >30% fluctuation across windows)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 13-01: TBD
-- [ ] 13-02: TBD
-- [ ] 13-03: TBD
+- [ ] 13-01-PLAN.md - Create TimeframeOptimizer and extend RegimeFlexV1Config
+- [ ] 13-02-PLAN.md - JSON report generation and optimization runner script
 
 ### Phase 14: Cross-Strategy Comparison
 **Goal**: Users can compare directional, grid, and funding rate strategies fairly with normalized metrics
@@ -127,10 +126,10 @@ Plans:
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 12. Live Deployment | v1.2 | 2/2 | Complete | 2026-03-17 |
-| 13. Timeframe Optimization | v1.3 | 0/TBD | Not started | - |
+| 13. Timeframe Optimization | v1.3 | 0/2 | Ready | - |
 | 14. Strategy Comparison | v1.3 | 0/TBD | Not started | - |
 | 15. Testnet Deployment | v1.3 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-17 after v1.3 roadmap creation*
+*Last updated: 2026-03-19 after Phase 13 planning*
