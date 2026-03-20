@@ -17,7 +17,7 @@ IMPORTANT: Signal computation is vectorized for backtesting compatibility.
 The features DataFrame contains signals for ALL historical rows, not just the latest.
 """
 from decimal import Decimal
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import pandas as pd
 import pandas_ta as ta  # noqa: F401
@@ -51,6 +51,12 @@ class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
 
     # Entry timeframe - changed from 15m to 5m per user decision
     interval: str = Field(default="5m", description="Entry timeframe (5m per user decision)")
+
+    # Per-pair interval overrides (TF-01, Phase 13)
+    per_pair_intervals: Dict[str, str] = Field(
+        default_factory=dict,
+        description="Per-pair interval overrides: {'LINK-USDT': '15m', 'BTC-USDT': '1h'}"
+    )
 
     # Multi-timeframe intervals (per user decision: 5m entry + 1h trend + 4h direction)
     trend_interval: str = Field(default="1h", description="Trend confirmation timeframe")
@@ -196,6 +202,20 @@ class RegimeFlexV1ControllerConfig(DirectionalTradingControllerConfigBase):
         if self.candles_trading_pair is None:
             self.candles_trading_pair = self.trading_pair
         return self
+
+    def get_effective_interval(self, trading_pair: str) -> str:
+        """Get interval for a specific pair, falling back to default.
+
+        Per-pair intervals set by Phase 13 optimization take precedence.
+        If pair not in per_pair_intervals, uses global interval field.
+
+        Args:
+            trading_pair: Trading pair symbol (e.g., "LINK-USDT")
+
+        Returns:
+            Interval string (e.g., "5m", "15m", "1h")
+        """
+        return self.per_pair_intervals.get(trading_pair, self.interval)
 
 
 class RegimeFlexV1Controller(DirectionalTradingControllerBase):
