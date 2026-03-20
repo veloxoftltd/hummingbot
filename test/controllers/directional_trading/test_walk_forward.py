@@ -34,6 +34,7 @@ class TestWindowResultDataclass:
             "degradation_pct",
             "passed",
             "trade_count",  # Added for WFO-03
+            "sharpe_ratio",  # Added for Phase 13 TF-02
         }
         assert expected_fields == field_names
 
@@ -72,6 +73,7 @@ class TestWalkForwardResultDataclass:
             "median_degradation_pct",
             "pass_rate",
             "overall_passed",
+            "median_sharpe_ratio",  # Added for Phase 13 TF-02
         }
         assert expected_fields == field_names
 
