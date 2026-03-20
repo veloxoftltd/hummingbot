@@ -707,3 +707,123 @@ class TestPerPairIntervalsConfig:
 
         # ADA-USDT not in overrides, should get default
         assert config.get_effective_interval("ADA-USDT") == "5m"
+
+
+class TestReportGeneration:
+    """Tests for JSON report output (TF-04)."""
+
+    @pytest.fixture
+    def sample_results(self):
+        """Create sample PairOptimizationResult list."""
+        from controllers.directional_trading.validation import PairOptimizationResult, TimeframeResult
+
+        return [
+            PairOptimizationResult(
+                pair="LINK-USDT",
+                optimal_interval="15m",
+                all_results=[
+                    TimeframeResult(pair="LINK-USDT", interval="5m", sharpe_ratio=0.8, wfe=0.45, profit_factor=1.2,
+                                    max_drawdown_pct=12.0, trade_count=150, passed=False),
+                    TimeframeResult(pair="LINK-USDT", interval="15m", sharpe_ratio=1.5, wfe=0.65, profit_factor=1.8,
+                                    max_drawdown_pct=8.0, trade_count=120, passed=True),
+                    TimeframeResult(pair="LINK-USDT", interval="1h", sharpe_ratio=1.2, wfe=0.55, profit_factor=1.4,
+                                    max_drawdown_pct=10.0, trade_count=80, passed=True),
+                ],
+                included_in_config=True,
+            ),
+            PairOptimizationResult(
+                pair="BTC-USDT",
+                optimal_interval=None,
+                all_results=[
+                    TimeframeResult(pair="BTC-USDT", interval="5m", sharpe_ratio=0.5, wfe=0.30, profit_factor=0.9,
+                                    max_drawdown_pct=18.0, trade_count=200, passed=False),
+                    TimeframeResult(pair="BTC-USDT", interval="15m", sharpe_ratio=0.7, wfe=0.40, profit_factor=1.0,
+                                    max_drawdown_pct=15.0, trade_count=150, passed=False),
+                    TimeframeResult(pair="BTC-USDT", interval="1h", sharpe_ratio=0.9, wfe=0.45, profit_factor=1.1,
+                                    max_drawdown_pct=12.0, trade_count=100, passed=False),
+                ],
+                included_in_config=False,
+            ),
+        ]
+
+    def test_json_report_output(self, sample_results, tmp_path):
+        """write_optimization_report creates JSON file."""
+        from controllers.directional_trading.validation import write_optimization_report
+
+        output_path = write_optimization_report(sample_results, output_dir=tmp_path)
+
+        assert output_path.exists()
+        assert output_path.suffix == ".json"
+
+    def test_report_contains_summary(self, sample_results, tmp_path):
+        """Report has summary with totals."""
+        import json
+
+        from controllers.directional_trading.validation import write_optimization_report
+
+        output_path = write_optimization_report(sample_results, output_dir=tmp_path)
+        report = json.loads(output_path.read_text())
+
+        assert "summary" in report
+        assert report["summary"]["total_pairs"] == 2
+        assert report["summary"]["passing_pairs"] == 1
+        assert "BTC-USDT" in report["summary"]["excluded_pairs"]
+
+    def test_report_contains_all_timeframes(self, sample_results, tmp_path):
+        """Each pair has all 3 timeframe comparisons."""
+        import json
+
+        from controllers.directional_trading.validation import write_optimization_report
+
+        output_path = write_optimization_report(sample_results, output_dir=tmp_path)
+        report = json.loads(output_path.read_text())
+
+        for pair_result in report["results"]:
+            assert len(pair_result["timeframe_comparison"]) == 3
+
+    def test_report_filename_format(self, sample_results, tmp_path):
+        """Filename matches expected pattern."""
+        import re
+
+        from controllers.directional_trading.validation import write_optimization_report
+
+        output_path = write_optimization_report(sample_results, output_dir=tmp_path)
+
+        pattern = r"timeframe_optimization_\d{8}_\d{6}\.json"
+        assert re.match(pattern, output_path.name)
+
+
+class TestConfigUpdate:
+    """Tests for config update with results."""
+
+    def test_config_update(self):
+        """update_config_with_results adds per_pair_intervals."""
+        from controllers.directional_trading.regime_flex_v1 import RegimeFlexV1ControllerConfig
+        from controllers.directional_trading.validation import PairOptimizationResult, update_config_with_results
+
+        config = RegimeFlexV1ControllerConfig(connector_name="binance_perpetual", trading_pair="LINK-USDT")
+        results = [
+            PairOptimizationResult(pair="LINK-USDT", optimal_interval="15m", all_results=[], included_in_config=True),
+            PairOptimizationResult(pair="ADA-USDT", optimal_interval="1h", all_results=[], included_in_config=True),
+        ]
+
+        updated = update_config_with_results(config, results)
+
+        assert updated.per_pair_intervals["LINK-USDT"] == "15m"
+        assert updated.per_pair_intervals["ADA-USDT"] == "1h"
+
+    def test_config_excludes_failed_pairs(self):
+        """Failed pairs not in per_pair_intervals."""
+        from controllers.directional_trading.regime_flex_v1 import RegimeFlexV1ControllerConfig
+        from controllers.directional_trading.validation import PairOptimizationResult, update_config_with_results
+
+        config = RegimeFlexV1ControllerConfig(connector_name="binance_perpetual", trading_pair="LINK-USDT")
+        results = [
+            PairOptimizationResult(pair="LINK-USDT", optimal_interval="15m", all_results=[], included_in_config=True),
+            PairOptimizationResult(pair="BTC-USDT", optimal_interval=None, all_results=[], included_in_config=False),
+        ]
+
+        updated = update_config_with_results(config, results)
+
+        assert "LINK-USDT" in updated.per_pair_intervals
+        assert "BTC-USDT" not in updated.per_pair_intervals
