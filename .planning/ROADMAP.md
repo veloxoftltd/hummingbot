@@ -72,7 +72,7 @@ See: `.planning/milestones/v1.2-ROADMAP.md` for full details.
 
 Plans:
 - [x] 13-01-PLAN.md - Create TimeframeOptimizer and extend RegimeFlexV1Config
-- [ ] 13-02-PLAN.md - JSON report generation and optimization runner script
+- [x] 13-02-PLAN.md - JSON report generation and optimization runner script
 
 ### Phase 14: Cross-Strategy Comparison
 **Goal**: Users can compare directional, grid, and funding rate strategies fairly with normalized metrics
@@ -125,10 +125,10 @@ Plans:
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 12. Live Deployment | v1.2 | 2/2 | Complete | 2026-03-17 |
-| 13. Timeframe Optimization | v1.3 | 1/2 | In Progress | - |
+| 13. Timeframe Optimization | v1.3 | 2/2 | Complete | 2026-03-20 |
 | 14. Strategy Comparison | v1.3 | 0/TBD | Not started | - |
 | 15. Testnet Deployment | v1.3 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-03-13*
-*Last updated: 2026-03-20 after Phase 13 Plan 01 completion*
+*Last updated: 2026-03-20 after Phase 13 completion*

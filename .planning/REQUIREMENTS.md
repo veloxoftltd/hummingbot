@@ -12,7 +12,7 @@ Requirements for Strategy Optimization & Testnet Validation. Each maps to roadma
 - [x] **TF-01**: User can run timeframe optimization for each trading pair (5m, 15m, 1h)
 - [x] **TF-02**: System selects optimal timeframe per pair based on Sharpe ratio with WFE >50%
 - [x] **TF-03**: BTC-USDT included only if profitable on optimal timeframe (Sharpe >1, PF >1.5)
-- [ ] **TF-04**: Optimization results documented with backtest evidence per pair
+- [x] **TF-04**: Optimization results documented with backtest evidence per pair
 
 ### Strategy Comparison
 
@@ -92,7 +92,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TF-01 | Phase 13 | Complete |
 | TF-02 | Phase 13 | Complete |
 | TF-03 | Phase 13 | Complete |
-| TF-04 | Phase 13 | Pending |
+| TF-04 | Phase 13 | Complete |
 | COMP-01 | Phase 14 | Pending |
 | COMP-02 | Phase 14 | Pending |
 | COMP-03 | Phase 14 | Pending |
