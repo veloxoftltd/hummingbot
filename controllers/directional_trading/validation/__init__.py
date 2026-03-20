@@ -11,7 +11,15 @@ from .optimizer import OptimizationResult, TrialResult, WalkForwardOptimizer
 from .report import ValidationReportGenerator
 from .sensitivity import ParameterSensitivityAnalyzer, SensitivityResult
 from .stress_tester import create_breakout_scenario, scale_volatility, simulate_crash, simulate_funding_spike
-from .timeframe_optimizer import PAIRS, TIMEFRAMES, PairOptimizationResult, TimeframeOptimizer, TimeframeResult
+from .timeframe_optimizer import (
+    PAIRS,
+    TIMEFRAMES,
+    PairOptimizationResult,
+    TimeframeOptimizer,
+    TimeframeResult,
+    update_config_with_results,
+    write_optimization_report,
+)
 from .walk_forward import WalkForwardResult, WalkForwardValidator, WindowResult
 
 __all__ = [
@@ -35,4 +43,6 @@ __all__ = [
     "PairOptimizationResult",
     "TIMEFRAMES",
     "PAIRS",
+    "write_optimization_report",
+    "update_config_with_results",
 ]

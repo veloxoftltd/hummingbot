@@ -11,7 +11,10 @@ User decisions (LOCKED):
 - BTC-USDT requires additional PF >1.5 gate
 - Exclude pairs that fail all timeframes (no fallback to default)
 """
+import json
 from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
 
 from .walk_forward import WalkForwardResult, WalkForwardValidator
@@ -231,3 +234,91 @@ class TimeframeOptimizer:
             results.append(result)
 
         return results
+
+
+def write_optimization_report(
+    results: List[PairOptimizationResult],
+    output_dir: Path = Path("scripts/output"),
+) -> Path:
+    """Write JSON report with all optimization results.
+
+    Creates a comprehensive report with:
+    - Summary: total pairs, passing pairs, excluded pairs
+    - Per-pair results: optimal interval, all timeframe comparisons
+
+    Args:
+        results: List of PairOptimizationResult from optimization.
+        output_dir: Directory for output file (default: scripts/output/).
+
+    Returns:
+        Path to the written JSON file.
+    """
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    excluded_pairs = [r.pair for r in results if not r.included_in_config]
+
+    report = {
+        "generated_at": datetime.utcnow().isoformat(),
+        "summary": {
+            "total_pairs": len(results),
+            "passing_pairs": sum(1 for r in results if r.included_in_config),
+            "excluded_pairs": excluded_pairs,
+            "minimum_required": 3,  # Per user decision
+            "gate_passed": sum(1 for r in results if r.included_in_config) >= 3,
+        },
+        "results": [
+            {
+                "pair": r.pair,
+                "optimal_interval": r.optimal_interval,
+                "included_in_config": r.included_in_config,
+                "timeframe_comparison": [
+                    {
+                        "interval": tf.interval,
+                        "sharpe_ratio": round(tf.sharpe_ratio, 4),
+                        "wfe": round(tf.wfe, 4),
+                        "profit_factor": round(tf.profit_factor, 4),
+                        "max_drawdown_pct": round(tf.max_drawdown_pct, 2),
+                        "trade_count": tf.trade_count,
+                        "passed": tf.passed,
+                    }
+                    for tf in r.all_results
+                ]
+            }
+            for r in results
+        ],
+    }
+
+    filename = f"timeframe_optimization_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_path = output_dir / filename
+    output_path.write_text(json.dumps(report, indent=2))
+
+    return output_path
+
+
+def update_config_with_results(
+    config,  # RegimeFlexV1ControllerConfig
+    results: List[PairOptimizationResult],
+):
+    """Update config with per-pair optimal intervals.
+
+    Creates new config instance with per_pair_intervals populated
+    from optimization results. Only includes pairs that passed validation.
+
+    Args:
+        config: Base RegimeFlexV1ControllerConfig.
+        results: List of PairOptimizationResult from optimization.
+
+    Returns:
+        New config instance with updated per_pair_intervals.
+    """
+    per_pair = {
+        r.pair: r.optimal_interval
+        for r in results
+        if r.included_in_config and r.optimal_interval is not None
+    }
+
+    config_dict = config.model_dump()
+    config_dict["per_pair_intervals"] = per_pair
+
+    return type(config)(**config_dict)
