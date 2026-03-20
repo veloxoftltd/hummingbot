@@ -32,6 +32,7 @@ class WindowResult:
     degradation_pct: float
     passed: bool
     trade_count: int = 0  # Number of trades in OOS period (WFO-03)
+    sharpe_ratio: float = 0.0  # Sharpe from OOS backtest (Phase 13 TF-02)
 
 
 @dataclass
@@ -44,6 +45,7 @@ class WalkForwardResult:
     median_degradation_pct: float
     pass_rate: float  # Fraction of windows that passed (0.0-1.0)
     overall_passed: bool
+    median_sharpe_ratio: float = 0.0  # Median Sharpe across windows (Phase 13 TF-02)
 
 
 class WalkForwardValidator:
@@ -143,6 +145,8 @@ class WalkForwardValidator:
             oos_pf = oos_result["results"].get("profit_factor", 0.0)
             # Extract trade count from OOS result for WFO-03 filtering
             oos_trade_count = oos_result["results"].get("total_positions", 0)
+            # Extract sharpe_ratio from OOS result (Phase 13 TF-02)
+            oos_sharpe = oos_result["results"].get("sharpe_ratio", 0.0)
 
             # Calculate degradation
             degradation_pct = self._calculate_degradation(is_pf, oos_pf)
@@ -162,6 +166,7 @@ class WalkForwardValidator:
                     degradation_pct=degradation_pct,
                     passed=passed,
                     trade_count=oos_trade_count,
+                    sharpe_ratio=oos_sharpe,
                 )
             )
 
@@ -169,6 +174,7 @@ class WalkForwardValidator:
         is_pfs = [w.in_sample_pf for w in windows]
         oos_pfs = [w.out_of_sample_pf for w in windows]
         degradations = [w.degradation_pct for w in windows]
+        sharpes = [w.sharpe_ratio for w in windows]  # Phase 13 TF-02
 
         return WalkForwardResult(
             windows=windows,
@@ -177,4 +183,5 @@ class WalkForwardValidator:
             median_degradation_pct=float(pd.Series(degradations).median()) if degradations else 0.0,
             pass_rate=sum(1 for w in windows if w.passed) / len(windows) if windows else 0.0,
             overall_passed=all(w.passed for w in windows) if windows else False,
+            median_sharpe_ratio=float(pd.Series(sharpes).median()) if sharpes else 0.0,  # Phase 13 TF-02
         )
