@@ -53,7 +53,7 @@ See: `.planning/milestones/v1.2-ROADMAP.md` for full details.
 
 **Milestone Goal:** Optimize strategy parameters based on backtest findings and deploy to testnet for ongoing validation.
 
-- [ ] **Phase 13: Per-Pair Timeframe Optimization** - Find optimal 5m/15m/1h timeframe for each trading pair via walk-forward validation
+- [x] **Phase 13: Per-Pair Timeframe Optimization** - Find optimal 5m/15m/1h timeframe for each trading pair via walk-forward validation (completed 2026-03-20)
 - [ ] **Phase 14: Cross-Strategy Comparison** - Compare directional vs grid vs funding rate with fair capital utilization normalization
 - [ ] **Phase 15: Testnet Deployment & Monitoring** - Deploy optimized config to testnet with continuous execution quality tracking
 
@@ -125,7 +125,7 @@ Plans:
 | 10. Shadow Mode Infrastructure | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 11. Shadow Validation | v1.2 | 3/3 | Complete | 2026-03-17 |
 | 12. Live Deployment | v1.2 | 2/2 | Complete | 2026-03-17 |
-| 13. Timeframe Optimization | v1.3 | 2/2 | Complete | 2026-03-20 |
+| 13. Timeframe Optimization | v1.3 | Complete    | 2026-03-20 | 2026-03-20 |
 | 14. Strategy Comparison | v1.3 | 0/TBD | Not started | - |
 | 15. Testnet Deployment | v1.3 | 0/TBD | Not started | - |
 
