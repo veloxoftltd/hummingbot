@@ -69,6 +69,8 @@ class HyperliquidPerpetualDerivative(PerpetualDerivativePyBase):
         self._dex_markets: List[Dict] = []  # Store HIP-3 DEX market info separately
         self._is_hip3_market: Dict[str, bool] = {}  # Track which coins are HIP-3
         self.hip_3_result: List[Dict[str, Any]] = []
+        self._api_call_lock = asyncio.Lock()  # Lock to prevent nonce conflicts on rapid API calls
+        self._api_call_delay = 0.5  # Delay in seconds between sequential API calls
         super().__init__(balance_asset_limit, rate_limits_share_pct)
 
     @property
@@ -1050,6 +1052,18 @@ class HyperliquidPerpetualDerivative(PerpetualDerivativePyBase):
 
     async def _get_position_mode(self) -> Optional[PositionMode]:
         return PositionMode.ONEWAY
+
+    async def _execute_set_leverage(self, trading_pair: str, leverage: int):
+        """Override to serialize leverage API calls and prevent nonce conflicts."""
+        async with self._api_call_lock:
+            success, msg = await self._set_trading_pair_leverage(trading_pair, leverage)
+            if success:
+                self._perpetual_trading.set_leverage(trading_pair, leverage)
+                self.logger().info(f"Leverage for {trading_pair} successfully set to {leverage}.")
+            else:
+                self.logger().network(f"Error setting leverage {leverage} for {trading_pair}: {msg}")
+            # Add delay to prevent nonce conflicts on next API call
+            await asyncio.sleep(self._api_call_delay)
 
     async def _trading_pair_position_mode_set(self, mode: PositionMode, trading_pair: str) -> Tuple[bool, str]:
         msg = ""
