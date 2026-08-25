@@ -54,8 +54,28 @@ class PositionExecutorSimulator(ExecutorSimulatorBase):
                 df_filtered['net_pnl_pct'] - float(trailing_sl_delta_pct)
             ).cummax()
 
-        # Determine the earliest close event
-        first_tp_timestamp = df_filtered[df_filtered['net_pnl_pct'] > tp]['timestamp'].min() if tp else None
+        # Determine the earliest close event.
+        #
+        # Both barriers are resting orders in live trading, so both are detected intra-bar against
+        # the candle's range, not against its close:
+        #
+        #     price
+        #       |            high ---+                      TP touched intra-bar  -> book tp_price
+        #       |                    |
+        #       |   entry -----------+------------------
+        #       |                    |
+        #       |   sl_price --------+-----------  <- SL touched intra-bar -> book sl_price
+        #       |             low ---+                 (candle may still CLOSE above sl_price;
+        #       |                                       booking that close is the bug this avoids)
+        #       +--------------------------------- time
+        #
+        tp_price = None
+        first_tp_timestamp = None
+        if tp:
+            tp_price = entry_price * (1 + tp * side_multiplier)
+            tp_condition = df_filtered['high'] >= tp_price if config.side == TradeType.BUY else df_filtered['low'] <= tp_price
+            first_tp_timestamp = df_filtered[tp_condition]['timestamp'].min()
+        sl_price = None
         first_sl_timestamp = None
         if config.triple_barrier_config.stop_loss:
             sl = float(config.triple_barrier_config.stop_loss)
@@ -65,19 +85,39 @@ class PositionExecutorSimulator(ExecutorSimulatorBase):
         first_trailing_sl_timestamp = df_filtered[(~df_filtered['ts'].isna()) & (df_filtered['net_pnl_pct'] < df_filtered['ts'])]['timestamp'].min() if trailing_sl_delta_pct and trailing_sl_trigger_pct else None
         close_timestamp = min([timestamp for timestamp in [first_tp_timestamp, first_sl_timestamp, tl_timestamp, first_trailing_sl_timestamp] if not pd.isna(timestamp)])
 
-        # Determine the close type
-        if close_timestamp == first_tp_timestamp:
-            close_type = CloseType.TAKE_PROFIT
-        elif close_timestamp == first_sl_timestamp:
+        # Determine the close type. Stop loss wins ties: when both barriers sit inside the same
+        # candle's range the intra-bar path is unknowable, so assume the adverse fill.
+        if first_sl_timestamp is not None and not pd.isna(first_sl_timestamp) and close_timestamp == first_sl_timestamp:
             close_type = CloseType.STOP_LOSS
-        elif close_timestamp == first_trailing_sl_timestamp:
+        elif first_tp_timestamp is not None and not pd.isna(first_tp_timestamp) and close_timestamp == first_tp_timestamp:
+            close_type = CloseType.TAKE_PROFIT
+        elif first_trailing_sl_timestamp is not None and not pd.isna(first_trailing_sl_timestamp) and close_timestamp == first_trailing_sl_timestamp:
             close_type = CloseType.TRAILING_STOP
         else:
             close_type = CloseType.TIME_LIMIT
 
         # Set the final state of the DataFrame
         df_filtered = df_filtered[:close_timestamp]
-        df_filtered.loc[df_filtered.index[-1], "filled_amount_quote"] = df_filtered["filled_amount_quote"].iloc[-1] * 2
+        last_index = df_filtered.index[-1]
+
+        # Book the barrier price on the closing bar rather than that bar's close. net_pnl_pct is
+        # built from close-to-close returns, so without this a 2% stop on a candle that wicks
+        # through and recovers is recorded at the recovered price. Both barriers were biased
+        # upward: stops booked too small, take-profits booked at the overshoot.
+        barrier_return = None
+        if close_type == CloseType.STOP_LOSS:
+            barrier_return = ((sl_price / entry_price) - 1) * side_multiplier
+        elif close_type == CloseType.TAKE_PROFIT:
+            barrier_return = ((tp_price / entry_price) - 1) * side_multiplier
+        if barrier_return is not None:
+            df_filtered.loc[last_index, 'net_pnl_pct'] = barrier_return - trade_cost
+            # Recompute against the pre-doubling notional; filled_amount_quote is doubled below
+            # for fee accounting only and must not scale the position's PnL.
+            df_filtered.loc[last_index, 'net_pnl_quote'] = (
+                (barrier_return - trade_cost) * float(config.amount) * entry_price
+            )
+
+        df_filtered.loc[last_index, "filled_amount_quote"] = df_filtered["filled_amount_quote"].iloc[-1] * 2
 
         # Construct and return ExecutorSimulation object
         simulation = ExecutorSimulation(
