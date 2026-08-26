@@ -1,5 +1,6 @@
 import importlib
 import inspect
+import logging
 import os
 from decimal import Decimal
 from typing import Dict, List, Optional, Type, Union
@@ -10,8 +11,10 @@ import yaml
 
 from hummingbot.client import settings
 from hummingbot.core.data_type.common import LazyDict, TradeType
+from hummingbot.data_feed.candles_feed.candles_base import CandlesBase
 from hummingbot.data_feed.candles_feed.data_types import CandlesConfig
 from hummingbot.exceptions import InvalidController
+from hummingbot.logger import HummingbotLogger
 from hummingbot.strategy_v2.backtesting.backtesting_data_provider import BacktestingDataProvider
 from hummingbot.strategy_v2.backtesting.executor_simulator_base import ExecutorSimulation
 from hummingbot.strategy_v2.backtesting.executors_simulator.dca_executor_simulator import DCAExecutorSimulator
@@ -32,6 +35,14 @@ from hummingbot.strategy_v2.models.executors_info import ExecutorInfo
 
 
 class BacktestingEngineBase:
+    _logger = None
+
+    @classmethod
+    def logger(cls) -> HummingbotLogger:
+        if cls._logger is None:
+            cls._logger = logging.getLogger(__name__)
+        return cls._logger
+
     __controller_class_cache = LazyDict[str, Type[ControllerBase]]()
 
     def __init__(self):
@@ -169,6 +180,37 @@ class BacktestingEngineBase:
         """
         raise NotImplementedError("update_processed_data method must be implemented in a subclass.")
 
+    def _warn_if_resolution_leaks(self, features: pd.DataFrame) -> None:
+        """
+        Warn when backtesting_resolution is finer than the controller's own candle interval.
+
+        Feature rows are stamped with their candle's OPEN time but are computed from that
+        candle's CLOSE. When the backtesting resolution is finer than the interval the features
+        were built on, the backward as-of join hands every intermediate backtesting bar a signal
+        that was not knowable until the end of the feature bar, and entries are then simulated at
+        those intermediate prices. The result is a look-ahead of up to one full feature interval.
+
+        This is easy to hit by accident, because backtesting_resolution defaults to "1m" while
+        most controllers run on a slower timeframe. Pass a resolution equal to the controller's
+        interval to avoid it.
+        """
+        if "timestamp" not in getattr(features, "columns", []) or len(features) < 3:
+            return
+        resolution_seconds = CandlesBase.interval_to_seconds.get(self.backtesting_resolution)
+        if not resolution_seconds:
+            return
+        spacing = features["timestamp"].diff().median()
+        if pd.isna(spacing) or spacing <= resolution_seconds:
+            return
+        self.logger().warning(
+            f"backtesting_resolution={self.backtesting_resolution!r} "
+            f"({resolution_seconds}s) is finer than the {spacing:.0f}s spacing of the "
+            f"controller's features. Every backtesting bar between two feature rows will "
+            f"inherit a signal that was not knowable until the end of the feature bar, which "
+            f"is a look-ahead of up to {spacing:.0f}s and will overstate results. Pass a "
+            f"backtesting_resolution matching the controller's candle interval."
+        )
+
     def prepare_market_data(self) -> pd.DataFrame:
         """
         Prepares market data by merging candle data with strategy features, filling missing values.
@@ -191,13 +233,9 @@ class BacktestingEngineBase:
             # at t was computed from the close of the bar starting at t. This join is therefore
             # causal only when backtesting_resolution matches the controller's own candle
             # interval, so each feature row maps to exactly one backtesting bar.
-            #
-            # With a finer resolution than the controller interval -- which the
-            # backtesting_resolution="1m" DEFAULT silently produces for any controller on a
-            # slower timeframe -- every intermediate bar inherits a signal that needed a close
-            # still up to one full controller interval in the future, and entries are simulated
-            # at those prices. Pass backtesting_resolution equal to the controller interval.
-            backtesting_candles = pd.merge_asof(backtesting_candles, self.controller.processed_data["features"],
+            features = self.controller.processed_data["features"]
+            self._warn_if_resolution_leaks(features)
+            backtesting_candles = pd.merge_asof(backtesting_candles, features,
                                                 left_on="timestamp_bt", right_on="timestamp",
                                                 direction="backward")
 
