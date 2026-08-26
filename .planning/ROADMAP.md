@@ -49,13 +49,29 @@ See: `.planning/milestones/v1.2-ROADMAP.md` for full details.
 
 </details>
 
-### v1.3 Strategy Optimization & Testnet Validation (In Progress)
+### v1.3 Strategy Optimization & Testnet Validation (⛔ HALTED 2026-08-26)
 
 **Milestone Goal:** Optimize strategy parameters based on backtest findings and deploy to testnet for ongoing validation.
 
-- [x] **Phase 13: Per-Pair Timeframe Optimization** - Find optimal 5m/15m/1h timeframe for each trading pair via walk-forward validation (completed 2026-03-20)
-- [ ] **Phase 14: Cross-Strategy Comparison** - Compare directional vs grid vs funding rate with fair capital utilization normalization
-- [ ] **Phase 15: Testnet Deployment & Monitoring** - Deploy optimized config to testnet with continuous execution quality tracking
+> ⛔ **This milestone is halted and Phases 14-15 are superseded.** The strategy it optimizes has
+> no causal alpha (-8.13 bps/trade); the apparent edge was a look-ahead bug in the multi-timeframe
+> join, fixed 2026-08-26. Re-run out-of-sample over 141 days and 24 pairs, it returns **-8.72%**
+> at trade_cost 0.0012 against the +4.01% the contaminated run reported.
+>
+> Optimizing parameters for a strategy with no edge is not work worth sequencing, and Phase 15
+> additionally targets Binance testnet while the actual work moved to Hyperliquid.
+>
+> See `docs/designs/gate-first-rebuild-ma-cross-validation.md`.
+
+- [x] **Phase 13: Per-Pair Timeframe Optimization** - Find optimal 5m/15m/1h timeframe for each trading pair via walk-forward validation (completed 2026-03-20) — ⚠️ results void, selected through the contaminated feature
+- [ ] ~~**Phase 14: Cross-Strategy Comparison**~~ — SUPERSEDED. Comparing strategies fairly is moot while none has cleared a causal test. Note `STATE.md` separately called this phase "funding-rate-integration"; the two files had drifted apart.
+- [ ] ~~**Phase 15: Testnet Deployment & Monitoring**~~ — SUPERSEDED. There is nothing validated to deploy, and it targets the wrong venue.
+
+**What replaced it (2026-08-26):** a causality gate at
+`controllers/directional_trading/validation/causality.py`, which runs ahead of the whole
+validation suite and separates NO_EDGE from LEAK_SUSPECTED. The seven pre-existing validation
+modules contained zero look-ahead checks, which is why walk-forward, Monte Carlo, stress testing,
+shadow mode and a frozen-parameter out-of-sample run all passed a strategy with no alpha.
 
 ## Phase Details
 

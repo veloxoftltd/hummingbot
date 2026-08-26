@@ -8,7 +8,19 @@ An automated crypto trading system built on Hummingbot that executes profitable 
 
 **Bots must execute profitable trades.** Signal generation, position management, risk controls, and strategy validation all serve this single purpose.
 
-## Current Milestone: v1.3 Strategy Optimization & Testnet Validation
+## ⛔ Status 2026-08-26
+
+**The strategy this project was built around has no edge.** Causal gross alpha is -8.13 bps/trade;
+the apparent profitability was a look-ahead bug, since fixed. v1.3 is halted and Phases 14-15 are
+superseded. No active strategy clears a T-bill on ~$5,000 at Hyperliquid ($17/month, zero risk).
+
+Note also that the description above is out of date in two ways: the venue moved from Binance
+Perpetuals testnet to Hyperliquid, and "executes profitable trades" is an aspiration rather than
+a description of current behaviour.
+
+Read `docs/designs/gate-first-rebuild-ma-cross-validation.md` before planning anything.
+
+## Current Milestone: v1.3 Strategy Optimization & Testnet Validation (HALTED)
 
 **Goal:** Optimize strategy parameters based on backtest findings and deploy to testnet for ongoing validation.
 
