@@ -1,0 +1,155 @@
+# ── SCOPE: this project's strategy work + the framework subtree it extends ────
+# Chosen 2026-08-25. The repo has 1,997 tracked files, but ~1,780 of them are
+# upstream Hummingbot the user did not write (454 connector files alone are
+# near-identical per-exchange boilerplate). Analysing those dilutes the graph.
+#
+# Kept:  scripts/                  the trading strategies and backtests
+#        controllers/              strategy controllers
+#        hummingbot/strategy_v2/   executors, backtesting engine, models
+#                                  (where position_executor_simulator.py lives)
+#
+# gitignore idiom: exclude everything at root, re-include the three paths. The
+# /hummingbot/ dir itself must stay un-excluded, otherwise nothing inside it can
+# be re-included (git cannot resurrect a file whose parent dir is excluded).
+/*
+!/scripts/
+!/controllers/
+!/hummingbot/
+/hummingbot/*
+!/hummingbot/strategy_v2/
+
+# Compiled artefacts and caches inside the kept paths
+__pycache__/
+*.pyc
+*.so
+*.c
+*.cpp
+
+# Backtest outputs and local run databases — data, not architecture
+/scripts/output/
+*.sqlite
+*.csv
+*.parquet
+
+# ── end scope block ──────────────────────────────────────────────────────────
+
+# .understandignore — patterns for files/dirs to exclude from analysis
+# Syntax: same as .gitignore (globs, # comments, ! negation, trailing / for dirs)
+# Lines below are suggestions — uncomment to activate.
+# Use ! prefix to force-include something excluded by defaults.
+#
+# Built-in defaults (always excluded unless negated):
+#   node_modules/, .git/, dist/, build/, obj/, *.lock, *.min.js, etc.
+#
+
+# --- From .gitignore (uncomment to exclude) ---
+
+# /.idea
+# cmake-build-debug/
+# *.iws
+# /out/
+# atlassian-ide-plugin.xml
+# com_crashlytics_export_strings.xml
+# crashlytics.properties
+# crashlytics-build.properties
+# fabric.properties
+# .ipynb_checkpoints
+# *.pyc
+# /**/*.so
+# /**/*.pyd
+# /hummingbot/**/*.c
+# /hummingbot/**/*.cpp
+# !/hummingbot/core/cpp/*.cpp
+# /hummingbot/wallet/*.c
+# /hummingbot/wallet/*.cpp
+# /hummingbot/wallet/ethereum/*.c
+# /hummingbot/wallet/ethereum/*.cpp
+# /test/**/*.cpp
+# /build
+# **/.DS_Store
+# portfolio_value.csv
+# /notebooks
+# /data
+# debug.log
+# /installation/docker-commands/hummingbot_files
+# /build
+# /dist
+# /src
+# /*.egg-info
+# *.whl
+# .history/
+# \#*\#
+# .\#*
+# /documentation/site/
+# /certs
+# *.pem
+# .coverage
+# /cover/
+# /coverage_html_report/
+# coverage.xml
+# *.srl
+# *.key
+# *.crt
+# .debug_console_ssh_host_key
+# /conf_backup
+# /**/.chain_cookie
+# /**/.injective_cookie
+# .env
+# **/.claude/settings.local.json
+
+# --- Detected directories (uncomment to exclude) ---
+
+# docs/
+# scripts/
+# test/
+
+# --- Test file patterns (uncomment to exclude) ---
+
+# JS / TS
+# *.test.*
+# *.spec.*
+# *.snap
+# C# / .NET
+# **/*Tests.cs
+# **/*Test.cs
+# **/*Fixture.cs
+# **/*.Tests.csproj
+# Java / Kotlin
+# **/src/test/**
+# **/*Test.java
+# **/*IT.java
+# **/*Spec.kt
+# Go
+# **/*_test.go
+# C++
+# **/*_test.cc
+# **/*_test.cpp
+# **/*_test.cxx
+# **/*Test.cc
+# **/*Test.cpp
+# **/*_unittest.cc
+# **/*_unittest.cpp
+# **/*_browsertest.cc
+# **/*_benchmark.cc
+# **/*Benchmark.cpp
+# Python
+# **/test_*.py
+# **/*_test.py
+# **/tests.py
+# **/conftest.py
+# Rust
+# **/tests.rs
+# **/test_*.rs
+# **/*_test.rs
+# **/bench_*.rs
+# **/*_bench.rs
+# Ruby
+# **/*_spec.rb
+# **/*_test.rb
+# **/test_*.rb
+# **/spec_helper.rb
+# **/test_helper.rb
+# **/rails_helper.rb
+# Swift
+# **/Tests/**/*.swift
+# **/Specs/**/*.swift
