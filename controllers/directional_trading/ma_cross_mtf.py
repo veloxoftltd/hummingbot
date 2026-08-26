@@ -14,6 +14,7 @@ import pandas as pd
 import pandas_ta as ta  # noqa: F401
 from pydantic import Field, model_validator
 
+from hummingbot.data_feed.candles_feed.candles_base import CandlesBase
 from hummingbot.data_feed.candles_feed.candles_factory import CandlesConfig
 from hummingbot.strategy_v2.controllers.directional_trading_controller_base import (
     DirectionalTradingControllerBase,
@@ -124,6 +125,31 @@ class MACrossMTFController(DirectionalTradingControllerBase):
             result.iloc[i] = slope * (period - 1) + intercept
         return result
 
+    def _htf_publish_delay(self, df_htf: pd.DataFrame) -> float:
+        """
+        How long after an HTF bar's open time its MA becomes knowable: one full interval,
+        because the MA depends on that bar's close.
+
+        Measured from the frame's own median spacing rather than the declared interval, so the
+        result is correct whether the feed stamps candles in seconds or milliseconds. The
+        declared interval is the fallback for a frame too short to measure. Median is used
+        because it shrugs off gaps.
+        """
+        spacing = df_htf["timestamp"].diff().median()
+        if pd.notna(spacing) and spacing > 0:
+            return float(spacing)
+
+        declared = CandlesBase.interval_to_seconds.get(self.config.mtf_interval)
+        if declared:
+            return float(declared)
+
+        raise ValueError(
+            f"Cannot determine the publish delay for mtf_interval="
+            f"{self.config.mtf_interval!r}: the HTF frame has no usable spacing and the "
+            f"interval is not in CandlesBase.interval_to_seconds. Refusing to join, because "
+            f"a zero offset here is a silent look-ahead."
+        )
+
     async def update_processed_data(self):
         """Vectorized MA cross signal computation."""
 
@@ -155,8 +181,21 @@ class MACrossMTFController(DirectionalTradingControllerBase):
             df_ma["short_ma"] = self._compute_ma(price_htf, self.config.short_period, self.config.ma_type)
             df_ma["long_ma"] = self._compute_ma(price_htf, self.config.long_period, self.config.ma_type)
 
-            # Align HTF MAs onto the trading timeframe via merge_asof
+            # Align HTF MAs onto the trading timeframe.
+            #
+            # Candle timestamps are OPEN times (Binance kline row[0]; Hyperliquid "t", with
+            # "T" the close). The MA of the HTF bar opening at t is computed from that bar's
+            # close, which does not exist until t + mtf_interval. Joining on the raw open time
+            # hands every trading bar up to a full HTF interval of future data -- the defect
+            # that produced every invalid backtest in this project (see
+            # docs/designs/gate-first-rebuild-ma-cross-validation.md).
+            #
+            # Shifting the HTF frame forward by one interval means merge_asof can only match a
+            # bar that has actually closed. It also makes live agree with backtest: the still-
+            # forming HTF bar lands in the future and is skipped instead of being read early.
             htf_ma = df_ma[["timestamp", "short_ma", "long_ma"]].dropna().copy()
+            offset = self._htf_publish_delay(df_ma)
+            htf_ma["timestamp"] = (htf_ma["timestamp"] + offset).astype(df["timestamp"].dtype)
             df = pd.merge_asof(
                 df.sort_values("timestamp"),
                 htf_ma.sort_values("timestamp"),
