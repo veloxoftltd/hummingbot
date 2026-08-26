@@ -1,0 +1,34 @@
+====================================================================================================
+CAUSALITY SCREEN - every directional controller, BTC-USDT, last 141 days
+====================================================================================================
+  ... ai_livestream
+2026-08-26 16:03:45,342 - hummingbot.strategy_v2.runnable_base - ERROR - Failed to initialize ML signal listener: MQTT Gateway not yet initialized
+  ... bollinger_v1
+  ... bollinger_v2
+  ... bollingrid
+  ... dman_v3
+  ... ma_cross_mtf
+  ... macd_bb_v1
+  ... multi_tf_filter
+  ... regime_flex_v1
+  ... signal_confluence
+  ... slippage_tracker
+  ... supertrend_v1
+
+controller               leaks  loads  trades     pnl%  verdict            note
+-------------------------------------------------------------------------------
+ai_livestream                0    yes       0    +0.00  INSUFFICIENT_DATA  only 0 usable signals, need 30 before the statistics mean anything
+bollinger_v1                 0    yes    2434  -134.44  NO_EDGE            no significant edge at any delay (delay 0: +0.13 bps, t=+0.96). Nothin
+bollinger_v2                 0    yes    2434  -134.44  NO_EDGE            no significant edge at any delay (delay 0: +0.13 bps, t=+0.96). Nothin
+bollingrid                   0    yes                   -                  backtest failed: KeyError: 'BBP_100_2.0'
+dman_v3                      0    yes                   -                  backtest failed: TypeError: can't multiply sequence by non-int of type
+ma_cross_mtf                 0    yes     221   -18.11  NO_EDGE            no significant edge at any delay (delay 0: -1.31 bps, t=-1.35). Nothin
+macd_bb_v1                   0    yes     143    -9.04  NO_EDGE            no significant edge at any delay (delay 0: +1.03 bps, t=+1.24). Nothin
+multi_tf_filter              0     NO                   -                  not loadable: LookupError: no ControllerConfigBase subclass in multi_t
+regime_flex_v1               0    yes    4658  -286.76  NO_EDGE            no significant edge at any delay (delay 0: -0.11 bps, t=-0.80). Nothin
+signal_confluence            0     NO                   -                  not loadable: LookupError: no ControllerConfigBase subclass in signal_
+slippage_tracker             0     NO                   -                  not loadable: LookupError: no ControllerConfigBase subclass in slippag
+supertrend_v1                0    yes       0    +0.00  INSUFFICIENT_DATA  only 0 usable signals, need 30 before the statistics mean anything
+
+PASS: 0   LEAK_SUSPECTED or static hits: 0   screened: 7/12
+No controller cleared the gate.
