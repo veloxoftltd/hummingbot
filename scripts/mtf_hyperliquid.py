@@ -86,8 +86,8 @@ class MTFHyperliquidConfig(StrategyV2ConfigBase):
     adx_threshold: float = Field(default=15.0, description="ADX > this = trending (lower = more trades)")
 
     rsi_length: int = Field(default=14)
-    rsi_oversold: float = Field(default=30.0)
-    rsi_overbought: float = Field(default=70.0)
+    rsi_oversold: float = Field(default=35.0)  # Relaxed from 30 for more entries
+    rsi_overbought: float = Field(default=65.0)  # Relaxed from 70 for more entries
 
     bb_length: int = Field(default=20)
     bb_std: float = Field(default=2.0)
