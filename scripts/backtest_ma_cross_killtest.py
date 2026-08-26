@@ -15,7 +15,17 @@ Grid:
 Reports portfolio-level aggregates, not per-pair cherry-picks, plus the close-type distribution.
 
 Run: python scripts/backtest_ma_cross_killtest.py
+     python scripts/backtest_ma_cross_killtest.py --timeframe 15m+1h   (one cell only)
+
+Rows are written to the CSV as each run finishes. An earlier version only wrote at the very
+end, and lost 108 completed runs when the process was interrupted.
+
+The clean 2026-08-26 re-run on fixed code used `--timeframe 15m+1h`, which is the cell the
+contaminated 2026-08-25 run headlined and the one D14 found strictly better than 1h+4h.
+Result: -8.72% at trade_cost 0.0012 across 24 pairs, against +4.01% before the look-ahead in
+controllers/directional_trading/ma_cross_mtf.py was fixed.
 """
+import argparse
 import asyncio
 import csv
 import json
@@ -54,7 +64,8 @@ BASE = {"ma_type": 3, "short_period": 20, "long_period": 50, "use_mtf": True,
         "stop_loss": 0.02, "take_profit": 0.06}
 
 
-async def main():
+async def main(timeframes=None):
+    timeframes = timeframes or TIMEFRAMES
     start_ts = int(OOS_START.timestamp())
     end_ts = int(time.time())
     days = (end_ts - start_ts) / 86400
@@ -62,8 +73,8 @@ async def main():
     print("MA CROSS MTF - OUT-OF-SAMPLE KILL TEST")
     print(f"  window : {OOS_START:%Y-%m-%d} -> {datetime.now(timezone.utc):%Y-%m-%d}  ({days:.0f} days)")
     print(f"  pairs  : {len(PAIRS)}")
-    print(f"  grid   : {len(TIMEFRAMES)} timeframes x {len(TRADE_COSTS)} cost levels")
-    print(f"  runs   : {len(PAIRS) * len(TIMEFRAMES) * len(TRADE_COSTS)}")
+    print(f"  grid   : {len(timeframes)} timeframes x {len(TRADE_COSTS)} cost levels")
+    print(f"  runs   : {len(PAIRS) * len(timeframes) * len(TRADE_COSTS)}")
     print("=" * 78, flush=True)
 
     # One engine for the whole grid: its BacktestingDataProvider caches candle feeds, so each
@@ -71,27 +82,37 @@ async def main():
     engine = BacktestingEngineBase()
     rows: List[BacktestResult] = []
     done = 0
-    total = len(PAIRS) * len(TIMEFRAMES) * len(TRADE_COSTS)
+    total = len(PAIRS) * len(timeframes) * len(TRADE_COSTS)
 
-    for tf in TIMEFRAMES:
-        for pair in PAIRS:
-            for cost in TRADE_COSTS:
-                r = await run_single_backtest(
-                    pair, start_ts, end_ts,
-                    interval=tf["interval"], mtf_interval=tf["mtf_interval"],
-                    trade_cost=cost, engine=engine, **BASE,
-                )
-                rows.append(r)
-                done += 1
-                if done % 12 == 0 or done == total:
-                    print(f"  {done}/{total}", flush=True)
-
+    # Stream rows to disk as they finish. A grid this long will eventually be interrupted, and
+    # holding everything in memory until the end means one kill discards every completed run.
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    with open(f"scripts/output/ma_cross_killtest_{stamp}.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(asdict(rows[0]).keys()))
-        w.writeheader()
-        for r in rows:
-            w.writerow(asdict(r))
+    csv_path = f"scripts/output/ma_cross_killtest_{stamp}.csv"
+    csv_file = None
+    writer = None
+
+    try:
+        for tf in timeframes:
+            for pair in PAIRS:
+                for cost in TRADE_COSTS:
+                    r = await run_single_backtest(
+                        pair, start_ts, end_ts,
+                        interval=tf["interval"], mtf_interval=tf["mtf_interval"],
+                        trade_cost=cost, engine=engine, **BASE,
+                    )
+                    rows.append(r)
+                    if writer is None:
+                        csv_file = open(csv_path, "w", newline="")
+                        writer = csv.DictWriter(csv_file, fieldnames=list(asdict(r).keys()))
+                        writer.writeheader()
+                    writer.writerow(asdict(r))
+                    csv_file.flush()
+                    done += 1
+                    if done % 12 == 0 or done == total:
+                        print(f"  {done}/{total}", flush=True)
+    finally:
+        if csv_file is not None:
+            csv_file.close()
 
     print()
     print("=" * 78)
@@ -102,7 +123,7 @@ async def main():
     print("-" * len(hdr))
 
     summary: List[Dict] = []
-    for tf in TIMEFRAMES:
+    for tf in timeframes:
         for cost in TRADE_COSTS:
             sub = [r for r in rows if r.interval == tf["interval"] and abs(r.trade_cost - cost) < 1e-9 and r.success]
             if not sub:
@@ -147,4 +168,9 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--timeframe", choices=[tf["label"] for tf in TIMEFRAMES],
+                        help="restrict the grid to one timeframe cell")
+    args = parser.parse_args()
+    selected = [tf for tf in TIMEFRAMES if tf["label"] == args.timeframe] if args.timeframe else None
+    asyncio.run(main(selected))

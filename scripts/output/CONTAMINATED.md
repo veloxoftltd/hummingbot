@@ -1,7 +1,11 @@
-# ⛔ EVERY ARTIFACT IN THIS DIRECTORY IS INVALID — DO NOT CITE
+# ⛔ EVERY ARTIFACT IN THIS DIRECTORY IS INVALID — WITH ONE EXCEPTION
 
 Established 2026-08-26. These files are preserved as a record of what was measured,
 not as evidence of anything. No number in any of them survives scrutiny.
+
+**The one exception is `ma_cross_killtest_fixed_20260826_123428.csv`**, produced on 2026-08-26
+*after* the look-ahead was fixed. It is the honest measurement, and it is the only file here
+that may be cited. See "The clean result" at the bottom.
 
 ## Why
 
@@ -66,3 +70,33 @@ maker round trip (BTC 0.13, SOL 0.10, ETH 0.41 bps).
 Do not re-run these scripts expecting different numbers. Fix the leak, then put any hypothesis
 through the causality gate in `controllers/directional_trading/validation/` before measuring
 anything else. Full analysis: `docs/designs/gate-first-rebuild-ma-cross-validation.md`.
+
+
+---
+
+# ✅ The clean result
+
+`ma_cross_killtest_fixed_20260826_123428.csv` — 24 pairs, 15m+1h, three cost levels, over the
+same 141-day out-of-sample window, run on fixed code. Reproduce with:
+
+```
+python scripts/backtest_ma_cross_killtest.py --timeframe 15m+1h
+```
+
+| trade_cost | trades | net $ | return | win % | pairs profitable | TIME_LIMIT | STOP_LOSS | TAKE_PROFIT |
+|---|---|---|---|---|---|---|---|---|
+| 0.0005 | 986 | −1,402.94 | **−5.85%** | 42.6 | 8/24 | 85.2% | 14.2% | 0.6% |
+| 0.0012 | 986 | −2,093.14 | **−8.72%** | 39.7 | 3/24 | 85.2% | 14.2% | 0.6% |
+| 0.0020 | 986 | −2,881.94 | **−12.01%** | 36.8 | 3/24 | 85.2% | 14.2% | 0.6% |
+
+The contaminated run reported **+4.01%** at `trade_cost` 0.0012 over this window. The fixed
+code returns **−8.72%**. A ~12.7-point swing, and the entire apparent edge, was the leak.
+
+"20 of 24 pairs profitable" becomes **3 of 24**.
+
+Losses scale monotonically with cost, which is the signature of negative gross alpha being
+taxed rather than of a real edge eroded by fees. And the take-profit fires on 0.6% of closes:
+85.2% of positions simply time out after four hours.
+
+For scale: BTC returned **+11.63%** over the identical window, and a T-bill on the same $5,000
+pays about $17/month for no work and no risk.

@@ -153,12 +153,38 @@ alongside the barrier fix.
 The repository now scans clean: **0 confirmed leak patterns, 1 advisory**, with a test that fails
 if anyone reintroduces one.
 
+## The honest number
+
+The kill test was re-run on fixed code over the same 141-day out-of-sample window: 24 pairs,
+15m+1h, three cost levels, 72 runs. Reproduce with
+`python scripts/backtest_ma_cross_killtest.py --timeframe 15m+1h`.
+
+| trade_cost | trades | net $ | return | win % | pairs profitable |
+|---|---|---|---|---|---|
+| 0.0005 | 986 | −1,402.94 | **−5.85%** | 42.6 | 8/24 |
+| 0.0012 | 986 | −2,093.14 | **−8.72%** | 39.7 | 3/24 |
+| 0.0020 | 986 | −2,881.94 | **−12.01%** | 36.8 | 3/24 |
+
+The contaminated run reported **+4.01%** at `trade_cost` 0.0012 over this window. Fixed, it
+returns **−8.72%** — a ~12.7-point swing, which was the entire apparent edge. "20 of 24 pairs
+profitable" becomes **3 of 24**.
+
+Losses scale monotonically with cost. That is the signature of negative gross alpha being taxed,
+not of a real edge eroded by fees — consistent with the −8.13 bps/trade measured directly.
+
+BTC returned **+11.63%** over the identical window. A T-bill on the same $5,000 pays $17/month.
+
+Artifact: `scripts/output/ma_cross_killtest_fixed_20260826_123428.csv`, the only file in that
+directory that may be cited.
+
 ## What the strategy actually is
 
 `TODOS.md` asked whether the config was mislabelled. Measured on the fixed code over the 141-day
 out-of-sample window, BTC-USDT at `trade_cost` 0.0012:
 
-**97.3% TIME_LIMIT · 2.7% STOP_LOSS · 0.0% TAKE_PROFIT**
+**BTC-USDT: 97.3% TIME_LIMIT · 2.7% STOP_LOSS · 0.0% TAKE_PROFIT**
+
+Portfolio-wide across all 24 pairs: **85.2% TIME_LIMIT · 14.2% STOP_LOSS · 0.6% TAKE_PROFIT**.
 
 A 6% take-profit on 15m bars inside four hours was not merely close to unreachable — it was never
 reached once. "WMA 20/50 with 2% SL and 6% TP" is a mislabel. This is a four-hour hold after a
