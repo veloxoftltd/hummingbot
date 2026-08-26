@@ -284,7 +284,10 @@ class HyperliquidPerpetualAPIOrderBookDataSource(PerpetualAPIOrderBookDataSource
                 index_price=Decimal(str(ctx.get("oraclePx", "0"))),
                 mark_price=Decimal(str(ctx.get("markPx", "0"))),
                 next_funding_utc_timestamp=self._next_funding_time(),
-                rate=Decimal(str(ctx.get("openInterest", ctx.get("funding", "0")))),
+                # "openInterest" is the notional open interest, not a funding rate. Reading it
+                # here reported open interest as the funding rate on every websocket update.
+                # The REST path a few lines above already reads "funding" correctly.
+                rate=Decimal(str(ctx.get("funding", "0"))),
             )
 
             message_queue.put_nowait(funding_info)

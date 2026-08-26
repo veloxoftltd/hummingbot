@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from hummingbot.core.api_throttler.data_types import LinkedLimitWeightPair, RateLimit
 from hummingbot.core.data_type.in_flight_order import OrderState
 
@@ -21,6 +23,10 @@ TESTNET_WS_URL = "wss://api.hyperliquid-testnet.xyz/ws"
 FUNDING_RATE_UPDATE_INTERNAL_SECOND = 60
 
 CURRENCY = "USD"
+
+# Hyperliquid rejects orders below $10 of notional value. The venue enforces no per-coin
+# minimum SIZE; the binding constraint is this notional floor together with szDecimals.
+MIN_NOTIONAL_SIZE = Decimal("10")
 
 META_INFO = "meta"
 

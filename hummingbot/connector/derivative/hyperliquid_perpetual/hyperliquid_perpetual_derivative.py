@@ -824,14 +824,18 @@ class HyperliquidPerpetualDerivative(PerpetualDerivativePyBase):
                 step_size = Decimal(str(10 ** -coin_info.get("szDecimals")))
 
                 price_size = Decimal(str(10 ** -len(price_info.get("markPx").split('.')[1])))
-                _min_order_size = Decimal(str(10 ** -len(price_info.get("openInterest").split('.')[1])))
                 collateral_token = CONSTANTS.CURRENCY
+                # min_order_size used to be derived from the number of decimal places in the
+                # openInterest STRING, which has nothing to do with any order constraint and
+                # changed with market activity. The real constraints are szDecimals, which sets
+                # the smallest expressible size, and Hyperliquid's $10 notional floor.
                 return_val.append(
                     TradingRule(
                         trading_pair,
                         min_base_amount_increment=step_size,
                         min_price_increment=price_size,
-                        min_order_size=_min_order_size,
+                        min_order_size=step_size,
+                        min_notional_size=CONSTANTS.MIN_NOTIONAL_SIZE,
                         buy_order_collateral_token=collateral_token,
                         sell_order_collateral_token=collateral_token,
                     )
@@ -850,7 +854,6 @@ class HyperliquidPerpetualDerivative(PerpetualDerivativePyBase):
 
                 step_size = Decimal(str(10 ** -dex_info.get("szDecimals")))
                 price_size = Decimal(str(10 ** -len(dex_info.get("markPx").split('.')[1])))
-                _min_order_size = Decimal(str(10 ** -len(dex_info.get("openInterest").split('.')[1])))
                 collateral_token = quote
 
                 return_val.append(
@@ -858,7 +861,8 @@ class HyperliquidPerpetualDerivative(PerpetualDerivativePyBase):
                         trading_pair,
                         min_base_amount_increment=step_size,
                         min_price_increment=price_size,
-                        min_order_size=_min_order_size,
+                        min_order_size=step_size,
+                        min_notional_size=CONSTANTS.MIN_NOTIONAL_SIZE,
                         buy_order_collateral_token=collateral_token,
                         sell_order_collateral_token=collateral_token,
                     )

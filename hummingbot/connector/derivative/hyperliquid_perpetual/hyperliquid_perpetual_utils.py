@@ -6,10 +6,23 @@ from pydantic import ConfigDict, Field, SecretStr, field_validator
 from hummingbot.client.config.config_data_types import BaseConnectorConfigMap
 from hummingbot.core.data_type.trade_fee import TradeFeeSchema
 
-# Maker rebates(-0.02%) are paid out continuously on each trade directly to the trading wallet.(https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees)
+# Hyperliquid charges BOTH sides. There is no maker rebate at the base tier: the live fee
+# schedule returns feeSchedule.add = 0.00015, i.e. 1.5 bps the maker PAYS. Reaching the first
+# rebate tier requires 0.5% of trailing-14-day exchange maker volume, about $515M at 2026-08
+# volumes. The comment that used to sit here claimed a "-0.02% maker rebate", and the constants
+# below it booked maker=0 and taker=0.00025 (2.5 bps) -- a ~3.6 bps per-round-trip
+# understatement that flowed into every executor's accounting, always in the profitable
+# direction.
+#
+# Base schedule (https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees):
+#   taker (feeSchedule.cross) 0.045%   maker (feeSchedule.add) 0.015%
+#
+# A taker fee of 4.32 bps was measured against the live API on 2026-08-26, consistent with the
+# 4% referral discount applied to the 4.5 bps base. The base rate is used here because a
+# connector-wide default must not assume any account's discount.
 DEFAULT_FEES = TradeFeeSchema(
-    maker_percent_fee_decimal=Decimal("0"),
-    taker_percent_fee_decimal=Decimal("0.00025"),
+    maker_percent_fee_decimal=Decimal("0.00015"),
+    taker_percent_fee_decimal=Decimal("0.00045"),
     buy_percent_fee_deducted_from_returns=True
 )
 
