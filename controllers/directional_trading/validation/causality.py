@@ -69,7 +69,7 @@ LEAK_PATTERNS: Dict[str, str] = {
     r"\.resample\([^)]*\)\s*\.\s*ffill\(": (
         "Upsampling a higher timeframe onto a lower one with ffill spreads a bar's value "
         "across its own interval. Because candle timestamps are OPEN times, the value is not "
-        "knowable until the bar closes. Shift forward one interval first."
+        "knowable until the bar closes. Stamp each bar at its close first -- .shift(freq=<interval>) -- then resample."
     ),
     r"direction\s*=\s*['\"]forward['\"]": (
         "merge_asof(direction='forward') matches the NEXT row. That is future data by "
@@ -91,6 +91,13 @@ LEAK_PATTERNS: Dict[str, str] = {
 
 #: Patterns that flag for review rather than condemn.
 ADVISORY_PATTERNS = frozenset({r"pd\.merge_asof\(|\.merge_asof\("})
+
+#: Leak pattern -> a regex that, present on the same line, proves the hit is already handled.
+#: Keeps the correct idiom from being flagged forever once someone has fixed it properly.
+PATTERN_EXONERATIONS: Dict[str, str] = {
+    # Stamping each HTF bar at its close before upsampling is exactly the right fix.
+    r"\.resample\([^)]*\)\s*\.\s*ffill\(": r"\.shift\(\s*freq\s*=",
+}
 
 
 @dataclass
@@ -141,6 +148,9 @@ def scan_source_for_leak_patterns(
                 for pattern, reason in LEAK_PATTERNS.items():
                     advisory = pattern in ADVISORY_PATTERNS
                     if advisory and not include_advisory:
+                        continue
+                    exoneration = PATTERN_EXONERATIONS.get(pattern)
+                    if exoneration and re.search(exoneration, line):
                         continue
                     if re.search(pattern, line):
                         hits.append(LeakPatternHit(

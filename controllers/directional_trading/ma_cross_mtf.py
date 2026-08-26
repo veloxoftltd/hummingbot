@@ -196,7 +196,7 @@ class MACrossMTFController(DirectionalTradingControllerBase):
             htf_ma = df_ma[["timestamp", "short_ma", "long_ma"]].dropna().copy()
             offset = self._htf_publish_delay(df_ma)
             htf_ma["timestamp"] = (htf_ma["timestamp"] + offset).astype(df["timestamp"].dtype)
-            df = pd.merge_asof(
+            df = pd.merge_asof(  # causal-ok: htf_ma was shifted forward one interval above
                 df.sort_values("timestamp"),
                 htf_ma.sort_values("timestamp"),
                 on="timestamp",

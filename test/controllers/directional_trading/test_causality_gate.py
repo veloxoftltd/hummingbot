@@ -69,12 +69,31 @@ class TestStaticScan:
         (tmp_path / "b.py").write_text("y = 1\n")
         assert len(scan_source_for_leak_patterns([tmp_path], include_advisory=False)) == 1
 
+    def test_shift_freq_exonerates_a_resample(self, tmp_path):
+        """Stamping each HTF bar at its close before upsampling is the correct idiom."""
+        f = tmp_path / "c.py"
+        f.write_text("df_4h = df_4h[['trend']].shift(freq='4h').resample('15min').ffill()\n")
+        assert scan_source_for_leak_patterns([f], include_advisory=False) == []
+
+        f.write_text("df_4h = df_4h[['trend']].resample('15min').ffill()\n")
+        assert len(scan_source_for_leak_patterns([f], include_advisory=False)) == 1
+
     def test_the_shipped_controller_is_clean(self):
         """The real fix has to survive its own scan."""
         hits = scan_source_for_leak_patterns(
             ["controllers/directional_trading/ma_cross_mtf.py"], include_advisory=False
         )
         assert hits == [], "\n".join(str(h) for h in hits)
+
+    def test_the_repository_has_no_confirmed_leaks(self):
+        """
+        Guard rail. If this fails, someone reintroduced a look-ahead pattern -- fix it or, if
+        the line is genuinely safe, add a '# causal-ok: <why>' comment recording the review.
+        """
+        hits = scan_source_for_leak_patterns(
+            ["controllers/", "scripts/", "hummingbot/strategy_v2/"], include_advisory=False
+        )
+        assert hits == [], "confirmed look-ahead patterns:\n" + "\n".join(str(h) for h in hits)
 
 
 # --------------------------------------------------------------------- structural alignment

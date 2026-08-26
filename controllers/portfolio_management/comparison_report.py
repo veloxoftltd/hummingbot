@@ -268,7 +268,7 @@ class StrategyComparator:
             return result
 
         # Merge trades with ADX data
-        merged = pd.merge_asof(
+        merged = pd.merge_asof(  # causal-ok: report-only attribution, feeds no signal
             trades_df.sort_values("timestamp"),
             features[["timestamp", "ADX_14"]].sort_values("timestamp"),
             on="timestamp",

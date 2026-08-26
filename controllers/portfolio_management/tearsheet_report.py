@@ -161,7 +161,7 @@ def calculate_regime_metrics(
     features_df = features.copy().sort_values("timestamp").reset_index(drop=True)
 
     # Merge trades with ADX using merge_asof (backward looking)
-    merged = pd.merge_asof(
+    merged = pd.merge_asof(  # causal-ok: report-only attribution, feeds no signal
         trades_df,
         features_df[["timestamp", "ADX_14"]],
         on="timestamp",
@@ -253,7 +253,7 @@ def build_regime_equity_chart(
     trades_df = trades.copy().sort_values("timestamp").reset_index(drop=True)
     features_df = features.copy().sort_values("timestamp").reset_index(drop=True)
 
-    merged = pd.merge_asof(
+    merged = pd.merge_asof(  # causal-ok: report-only attribution, feeds no signal
         trades_df,
         features_df[["timestamp", "ADX_14"]],
         on="timestamp",

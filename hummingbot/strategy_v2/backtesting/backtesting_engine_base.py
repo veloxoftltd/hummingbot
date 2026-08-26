@@ -187,6 +187,16 @@ class BacktestingEngineBase:
             backtesting_candles["spread_multiplier"] = 1
             backtesting_candles["signal"] = 0
         else:
+            # CAUSALITY CONSTRAINT: both keys are candle OPEN times, and a feature row stamped
+            # at t was computed from the close of the bar starting at t. This join is therefore
+            # causal only when backtesting_resolution matches the controller's own candle
+            # interval, so each feature row maps to exactly one backtesting bar.
+            #
+            # With a finer resolution than the controller interval -- which the
+            # backtesting_resolution="1m" DEFAULT silently produces for any controller on a
+            # slower timeframe -- every intermediate bar inherits a signal that needed a close
+            # still up to one full controller interval in the future, and entries are simulated
+            # at those prices. Pass backtesting_resolution equal to the controller interval.
             backtesting_candles = pd.merge_asof(backtesting_candles, self.controller.processed_data["features"],
                                                 left_on="timestamp_bt", right_on="timestamp",
                                                 direction="backward")

@@ -447,10 +447,14 @@ class RegimeFlexV1Controller(DirectionalTradingControllerBase):
         df.loc[is_trending & (df["close"] <= df[ema_col]), "regime"] = -1  # Trending down
 
         # ============ CLEANUP NaN VALUES ============
-        # Forward-fill then back-fill to handle warmup period
+        # Forward-fill interior gaps only. The bfill that used to follow this reached BACKWARD
+        # in time, copying the first valid indicator value onto every warmup bar before it --
+        # a look-ahead. Leading NaNs are left in place: the backtesting engine drops those rows
+        # (backtesting_engine_base.prepare_market_data), and signal/regime are zero-filled just
+        # below, so nothing downstream needs the fabricated values.
         for col in df.columns:
             if df[col].isna().any():
-                df[col] = df[col].ffill().bfill()
+                df[col] = df[col].ffill()
 
         df["signal"] = df["signal"].fillna(0).astype(int)
         df["regime"] = df["regime"].fillna(0).astype(int)

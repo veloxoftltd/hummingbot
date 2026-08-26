@@ -104,17 +104,23 @@ class MultiTimeframeBacktest:
         df['timestamp'] = pd.to_datetime(df['timestamp'], unit='s')
         df = df.set_index('timestamp')
 
-        # Align 1h data
+        # Align 1h and 4h data onto the 15m grid.
+        #
+        # Candle timestamps are OPEN times, so an indicator computed from a bar's close is not
+        # knowable until that bar ends. Resampling straight onto 15m used to spread each HTF
+        # value across its OWN interval, handing every 15m bar up to one hour (1h features) or
+        # four hours (4h features) of future data. shift(freq=...) moves each bar's stamp to
+        # its close first, so ffill can only carry values that already existed.
         df_1h = self.candles_1h.copy()
         df_1h['timestamp'] = pd.to_datetime(df_1h['timestamp'], unit='s')
         df_1h = df_1h.set_index('timestamp')
-        df_1h = df_1h[['adx', 'trending']].resample('15min').ffill()
+        df_1h = df_1h[['adx', 'trending']].shift(freq='1h').resample('15min').ffill()
 
-        # Align 4h data
         df_4h = self.candles_4h.copy()
         df_4h['timestamp'] = pd.to_datetime(df_4h['timestamp'], unit='s')
         df_4h = df_4h.set_index('timestamp')
-        df_4h = df_4h[['trend', f'ema_{EMA_FAST}', f'ema_{EMA_SLOW}']].resample('15min').ffill()
+        df_4h = (df_4h[['trend', f'ema_{EMA_FAST}', f'ema_{EMA_SLOW}']]
+                 .shift(freq='4h').resample('15min').ffill())
 
         # Merge
         df = df.join(df_1h, rsuffix='_1h')
