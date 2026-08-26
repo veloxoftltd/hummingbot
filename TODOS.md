@@ -4,6 +4,11 @@ Created by /plan-eng-review on 2026-08-24. Items below were surfaced during the 
 `docs/designs/gate-first-rebuild-ma-cross-validation.md` and deliberately deferred out of
 Day 1. Strike anything you disagree with.
 
+**Updated 2026-08-26.** Three items are now DONE and two are ANSWERED; see the markers below.
+The look-ahead bug is fixed, a causality gate is in `controllers/directional_trading/validation/`,
+and the three Hyperliquid connector constants are corrected. The repository scans clean for
+look-ahead patterns and a test keeps it that way.
+
 ## Backtesting
 
 ### Upstream the barrier-accounting fix to Hummingbot
@@ -23,7 +28,16 @@ contributing guide wants branches off `development`, prefix `fix/`.
 
 **Effort:** S
 **Priority:** P2
-**Depends on:** The local fix landing first (Day 1)
+**Depends on:** The local fix landing first (Day 1) - DONE, `f44b8003e`
+
+**Bundle with it (added 2026-08-26):** `backtesting_engine_base.py:190` merges the controller's
+features onto the backtesting candles on OPEN-time keys, which is causal only when
+`backtesting_resolution` equals the controller's candle interval. The
+`backtesting_resolution="1m"` DEFAULT silently breaks that for any controller on a slower
+timeframe: intermediate bars inherit a signal that needed a close up to one full interval in the
+future, and entries are simulated at those prices. Every caller in this repo passes the
+resolution explicitly, so no result here is affected, but the default is wrong for everyone else.
+Documented in place in `07c9413b4`; the fix (validate, or shift the features) is unbuilt.
 
 ### Migrate the remaining seven backtest scripts to the shared harness
 
@@ -78,7 +92,7 @@ that `.planning/PROJECT.md` also records a $500 per-symbol limit, which conflict
 **Priority:** P1
 **Depends on:** Day 1 verdict (irrelevant if the strategy is buried)
 
-### Confirm what the strategy actually is
+### ~~Confirm what the strategy actually is~~ - ANSWERED 2026-08-26
 
 **What:** Record `close_type` in backtest output and check the distribution.
 
@@ -91,7 +105,15 @@ it is really a four-hour hold after a crossover, and the SL/TP values the sweep 
 profit_factor, max_drawdown, avg_trade_pnl` — no close-type column, so this cannot be answered from
 existing output. Folded into Day 1, listed here so it is not lost if Day 1 is interrupted.
 
-**Effort:** S
+**ANSWER:** Measured on the fixed code over the 141-day out-of-sample window, BTC-USDT at
+`trade_cost` 0.0012: **97.3% of positions close on TIME_LIMIT, 2.7% on stop-loss, and 0.0% on
+take-profit.** The suspicion was right and then some. A 6% take-profit on 15m bars inside four
+hours is not merely close to unreachable, it was never reached once. "WMA 20/50 with 2% SL and
+6% TP" is a mislabel: it is a four-hour hold after a crossover, and the SL/TP values the sweep
+selected are noise. `close_types`, `pct_time_limit`, `pct_stop_loss` and `pct_take_profit` are
+now recorded in the backtest output.
+
+**Effort:** S - done
 **Priority:** P1
 **Depends on:** None
 
@@ -106,10 +128,15 @@ deployment) on Binance testnet. The actual work on this branch is a Hyperliquid 
 `.planning/STATE.md` still says "Current focus: Phase 14 — funding-rate-integration (next)". Two
 plans are running and they do not describe the same project.
 
-**Context:** Also note the working tree currently deletes `.planning/phases/10-shadow-mode-infrastructure/`,
-`11-shadow-validation/`, and `12-live-deployment/`. The outside voice flagged this: you are removing
-the shadow-mode planning record while planning work that depends on shadow mode. Decide whether those
-deletions are intentional before committing.
+**Context (updated 2026-08-26):** The deletion question is RESOLVED and was a false alarm. All 29
+deleted files under `.planning/phases/10-12/` have byte-identical, already-tracked twins in
+`.planning/milestones/v1.2-phases/`, so the working tree was holding the second half of a
+completed archive move, not destroying the shadow-mode record. Committed as `7a1c4e021`.
+
+Still open: `.planning/ROADMAP.md` describes Phase 14 (cross-strategy comparison) and Phase 15
+(testnet deployment) on Binance testnet, and `.planning/STATE.md` still says "Current focus:
+Phase 14 - funding-rate-integration (next)". Neither describes the work on this branch, and both
+now sit downstream of a strategy that has been shown to have no edge.
 
 **Effort:** S
 **Priority:** P2

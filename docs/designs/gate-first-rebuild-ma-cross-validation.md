@@ -87,6 +87,85 @@ from probe data, not dedicated analysis — less firmly established than the oth
 
 ---
 
+# ✅ PROGRESS 2026-08-26 (later session)
+
+Actions 1 and 3 above are **done**. Action 2 is a decision only you can make. Action 4 is open.
+
+## What landed
+
+| Commit | What |
+|---|---|
+| `cc1191ea5` | The look-ahead fix at `ma_cross_mtf.py:161`, plus a **causality gate** in `controllers/directional_trading/validation/causality.py` |
+| `191e6eaa3` | Three further look-ahead sites the gate's scan found, closed |
+| `07c9413b4` | The three Hyperliquid connector constants, corrected |
+| `7a1c4e021`, `a842a287d`, `43f6a899d`, `5b1c101ca`, `b213c2a56`, `e956a06c4` | 5,067 previously-untracked lines preserved: the controller, ten backtest scripts, this document, `TODOS.md`, the 20 contaminated artifacts behind `scripts/output/CONTAMINATED.md`, and the knowledge graph |
+
+## The fix
+
+The HTF frame is now shifted forward by one interval before `merge_asof`, so the join can only
+match a bar that has actually closed. The offset is measured from the frame's own median spacing
+rather than the declared interval, which keeps it right whether the feed stamps candles in seconds
+or milliseconds, and is cast back to the left key's dtype because an int64 key against a float64
+key makes `merge_asof` reject the merge outright.
+
+It also fixes live, not just backtest: the still-forming HTF bar now lands in the future and is
+skipped instead of being read early, so the two finally agree.
+
+## The gate
+
+`run_causality_gate` runs three screens, cheapest first, and **must pass before anything else in
+the validation suite runs**:
+
+- **`scan_source_for_leak_patterns`** — static scan for the shapes that leak (`bfill`, negative
+  shift, `resample().ffill()`, centered rolling, `interpolate`, forward as-of joins). Needs no
+  data, so it can run in CI. A `# causal-ok: <why>` comment records a reviewed hit.
+- **`check_htf_alignment`** — rebuilds a multi-timeframe join causally and compares row by row.
+  `causal_merge_asof` builds such joins correctly in the first place.
+- **`forward_return_decay`** — re-measures the edge with entry delayed 0, 1, 2 … bars. Real alpha
+  decays smoothly; leaked alpha falls off a cliff exactly when the delay covers the leak window.
+
+Critically it separates **NO_EDGE** from **LEAK_SUSPECTED**. The old suite could not make that
+distinction, which is precisely why a strategy with no edge looked validated.
+
+37 tests. Five of the alignment tests fail on the old join, and the decisive gate test requires
+that a signal peeking a single bar ahead comes back LEAK_SUSPECTED rather than PASS.
+
+## What the gate found that this document did not
+
+The scan turned up **three more leak sites**, all now fixed:
+
+- `regime_flex_v1.py:453` — `ffill().bfill()` over every NaN-carrying column. The `bfill` reached
+  backward in time, copying the first valid indicator value onto every warmup bar before it. Note
+  this is the controller action 4 proposed running through the gate: it had a leak of its own
+  before it was ever tested.
+- `backtest_multi_timeframe.py:111,117` — `resample('15min').ffill()` on open-time-indexed 1h and
+  4h frames, spreading each HTF value across its own interval. Up to **four hours** of future data
+  per bar, worse than the ma_cross bug it went unnoticed alongside.
+
+And **one latent hazard left in place, deliberately**: `backtesting_engine_base.py:190` merges the
+controller's features onto the backtesting candles on open-time keys, which is causal only when
+`backtesting_resolution` equals the controller's candle interval. The `backtesting_resolution="1m"`
+**default** silently breaks that for any controller on a slower timeframe. Every caller in this
+repo passes the resolution explicitly — so no number here is affected — but the default is wrong
+for every other Hummingbot user, and it is now documented in place and queued for upstreaming
+alongside the barrier fix.
+
+The repository now scans clean: **0 confirmed leak patterns, 1 advisory**, with a test that fails
+if anyone reintroduces one.
+
+## What the strategy actually is
+
+`TODOS.md` asked whether the config was mislabelled. Measured on the fixed code over the 141-day
+out-of-sample window, BTC-USDT at `trade_cost` 0.0012:
+
+**97.3% TIME_LIMIT · 2.7% STOP_LOSS · 0.0% TAKE_PROFIT**
+
+A 6% take-profit on 15m bars inside four hours was not merely close to unreachable — it was never
+reached once. "WMA 20/50 with 2% SL and 6% TP" is a mislabel. This is a four-hour hold after a
+crossover, and the SL/TP values the ~900-run sweep selected are noise.
+
+---
+
 ## Problem Statement
 
 The MA Cross MTF strategy (WMA 20/50, 15m trading TF with 1h MTF confirmation, SL 2% / TP 6%)
