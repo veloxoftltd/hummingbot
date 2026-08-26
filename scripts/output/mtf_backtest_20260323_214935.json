@@ -1,0 +1,41 @@
+{
+  "strategy": "multi_timeframe_confluence",
+  "settings": {
+    "trend_tf": "4h",
+    "momentum_tf": "1h",
+    "entry_tf": "15m",
+    "ema_fast": 50,
+    "ema_slow": 200,
+    "adx_threshold": 25,
+    "rsi_oversold": 35,
+    "rsi_overbought": 65,
+    "stop_loss": 0.02,
+    "take_profit": 0.04
+  },
+  "results": [
+    {
+      "pair": "BTC-USDT",
+      "error": "object NoneType can't be used in 'await' expression"
+    },
+    {
+      "pair": "ETH-USDT",
+      "error": "object NoneType can't be used in 'await' expression"
+    },
+    {
+      "pair": "DOGE-USDT",
+      "error": "object NoneType can't be used in 'await' expression"
+    },
+    {
+      "pair": "XRP-USDT",
+      "error": "object NoneType can't be used in 'await' expression"
+    },
+    {
+      "pair": "LINK-USDT",
+      "error": "object NoneType can't be used in 'await' expression"
+    },
+    {
+      "pair": "ADA-USDT",
+      "error": "object NoneType can't be used in 'await' expression"
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "generated_at": "2026-03-23T08:54:25.445905",
+  "summary": {
+    "total_pairs": 6,
+    "passing_pairs": 6,
+    "excluded_pairs": [],
+    "minimum_required": 3,
+    "gate_passed": true
+  },
+  "results": [
+    {
+      "pair": "LINK-USDT",
+      "optimal_interval": "1h",
+      "included_in_config": true,
+      "timeframe_comparison": [
+        {
+          "interval": "5m",
+          "sharpe_ratio": 1.403,
+          "wfe": 1.132,
+          "profit_factor": 1.2415,
+          "max_drawdown_pct": -13.2,
+          "trade_count": 914,
+          "passed": true
+        },
+        {
+          "interval": "15m",
+          "sharpe_ratio": 1.7338,
+          "wfe": 1.0433,
+          "profit_factor": 1.7276,
+          "max_drawdown_pct": -4.33,
+          "trade_count": 652,
+          "passed": true
+        },
+        {
+          "interval": "1h",
+          "sharpe_ratio": 3.5307,
+          "wfe": 0.9456,
+          "profit_factor": 1.9016,
+          "max_drawdown_pct": 5.44,
+          "trade_count": 477,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "pair": "ADA-USDT",
+      "optimal_interval": "15m",
+      "included_in_config": true,
+      "timeframe_comparison": [
+        {
+          "interval": "5m",
+          "sharpe_ratio": 1.6954,
+          "wfe": 1.0485,
+          "profit_factor": 1.2764,
+          "max_drawdown_pct": -4.85,
+          "trade_count": 945,
+          "passed": true
+        },
+        {
+          "interval": "15m",
+          "sharpe_ratio": 2.3304,
+          "wfe": 0.997,
+          "profit_factor": 1.8089,
+          "max_drawdown_pct": 0.3,
+          "trade_count": 739,
+          "passed": true
+        },
+        {
+          "interval": "1h",
+          "sharpe_ratio": 1.9001,
+          "wfe": 0.827,
+          "profit_factor": 1.9424,
+          "max_drawdown_pct": 17.3,
+          "trade_count": 485,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "pair": "DOT-USDT",
+      "optimal_interval": "15m",
+      "included_in_config": true,
+      "timeframe_comparison": [
+        {
+          "interval": "5m",
+          "sharpe_ratio": 0.973,
+          "wfe": 0.923,
+          "profit_factor": 1.0772,
+          "max_drawdown_pct": 7.7,
+          "trade_count": 937,
+          "passed": false
+        },
+        {
+          "interval": "15m",
+          "sharpe_ratio": 2.4458,
+          "wfe": 1.0248,
+          "profit_factor": 2.0831,
+          "max_drawdown_pct": -2.48,
+          "trade_count": 630,
+          "passed": true
+        },
+        {
+          "interval": "1h",
+          "sharpe_ratio": 1.7724,
+          "wfe": 0.8364,
+          "profit_factor": 1.9658,
+          "max_drawdown_pct": 16.36,
+          "trade_count": 454,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "pair": "XRP-USDT",
+      "optimal_interval": "1h",
+      "included_in_config": true,
+      "timeframe_comparison": [
+        {
+          "interval": "5m",
+          "sharpe_ratio": 1.3972,
+          "wfe": 1.1171,
+          "profit_factor": 1.2337,
+          "max_drawdown_pct": -11.71,
+          "trade_count": 927,
+          "passed": true
+        },
+        {
+          "interval": "15m",
+          "sharpe_ratio": 2.2101,
+          "wfe": 0.8594,
+          "profit_factor": 1.6494,
+          "max_drawdown_pct": 14.06,
+          "trade_count": 678,
+          "passed": true
+        },
+        {
+          "interval": "1h",
+          "sharpe_ratio": 3.2291,
+          "wfe": 0.9915,
+          "profit_factor": 2.3328,
+          "max_drawdown_pct": 0.85,
+          "trade_count": 443,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "pair": "DOGE-USDT",
+      "optimal_interval": "1h",
+      "included_in_config": true,
+      "timeframe_comparison": [
+        {
+          "interval": "5m",
+          "sharpe_ratio": 1.7164,
+          "wfe": 1.1908,
+          "profit_factor": 1.3483,
+          "max_drawdown_pct": -19.08,
+          "trade_count": 957,
+          "passed": true
+        },
+        {
+          "interval": "15m",
+          "sharpe_ratio": 1.5534,
+          "wfe": 0.9153,
+          "profit_factor": 1.7776,
+          "max_drawdown_pct": 8.47,
+          "trade_count": 735,
+          "passed": true
+        },
+        {
+          "interval": "1h",
+          "sharpe_ratio": 4.786,
+          "wfe": 0.9951,
+          "profit_factor": 2.181,
+          "max_drawdown_pct": 0.49,
+          "trade_count": 416,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "pair": "BTC-USDT",
+      "optimal_interval": "1h",
+      "included_in_config": true,
+      "timeframe_comparison": [
+        {
+          "interval": "5m",
+          "sharpe_ratio": 1.9248,
+          "wfe": 1.3477,
+          "profit_factor": 1.2476,
+          "max_drawdown_pct": -34.77,
+          "trade_count": 905,
+          "passed": true
+        },
+        {
+          "interval": "15m",
+          "sharpe_ratio": 1.919,
+          "wfe": 1.1479,
+          "profit_factor": 1.6695,
+          "max_drawdown_pct": -14.79,
+          "trade_count": 742,
+          "passed": true
+        },
+        {
+          "interval": "1h",
+          "sharpe_ratio": 2.9382,
+          "wfe": 0.9639,
+          "profit_factor": 1.9726,
+          "max_drawdown_pct": 3.61,
+          "trade_count": 485,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

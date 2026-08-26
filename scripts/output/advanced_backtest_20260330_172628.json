@@ -1,0 +1,32 @@
+{
+  "optimization": {
+    "DOT-USD": {
+      "best_params": null,
+      "best_sharpe": -999,
+      "best_pnl": 0
+    },
+    "FIL-USD": {
+      "best_params": null,
+      "best_sharpe": -999,
+      "best_pnl": 0
+    },
+    "APT-USD": {
+      "best_params": null,
+      "best_sharpe": -999,
+      "best_pnl": 0
+    },
+    "DOGE-USD": {
+      "best_params": null,
+      "best_sharpe": -999,
+      "best_pnl": 0
+    },
+    "TIA-USD": {
+      "best_params": null,
+      "best_sharpe": -999,
+      "best_pnl": 0
+    }
+  },
+  "walk_forward": {},
+  "leverage_comparison": {},
+  "summary": {}
+}

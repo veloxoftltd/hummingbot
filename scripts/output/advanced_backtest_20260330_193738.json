@@ -1,0 +1,142 @@
+{
+  "optimization": {
+    "FIL-USDT": {
+      "best_params": {
+        "stop_loss": 0.04,
+        "take_profit": 0.06,
+        "adx_threshold": 15,
+        "leverage": 5
+      },
+      "best_sharpe": 0.15098125430140485,
+      "best_pnl": 15.771080778990285
+    },
+    "APT-USDT": {
+      "best_params": {
+        "stop_loss": 0.04,
+        "take_profit": 0.08,
+        "adx_threshold": 15,
+        "leverage": 5
+      },
+      "best_sharpe": 0.4841142845594096,
+      "best_pnl": 21.299785883168955
+    },
+    "TIA-USDT": {
+      "best_params": {
+        "stop_loss": 0.04,
+        "take_profit": 0.1,
+        "adx_threshold": 15,
+        "leverage": 5
+      },
+      "best_sharpe": 0.16200858952785613,
+      "best_pnl": 2.6909692509602365
+    }
+  },
+  "walk_forward": {
+    "FIL-USDT": {
+      "trades": 129,
+      "win_rate": 43.41085271317829,
+      "pnl_pct": 0.5530006899696807,
+      "pnl_quote": 5.530006899696806,
+      "sharpe": 0.2639303677364688,
+      "max_drawdown": 13.669783610174333,
+      "params": {
+        "stop_loss": 0.04,
+        "take_profit": 0.06,
+        "adx_threshold": 15,
+        "leverage": 5
+      }
+    },
+    "APT-USDT": {
+      "trades": 130,
+      "win_rate": 50.0,
+      "pnl_pct": 16.915174171882498,
+      "pnl_quote": 169.15174171882495,
+      "sharpe": 1.0157658872184039,
+      "max_drawdown": 7.665788897147682,
+      "params": {
+        "stop_loss": 0.04,
+        "take_profit": 0.08,
+        "adx_threshold": 15,
+        "leverage": 5
+      }
+    },
+    "TIA-USDT": {
+      "trades": 137,
+      "win_rate": 36.496350364963504,
+      "pnl_pct": -13.92334305902401,
+      "pnl_quote": -139.2334305902401,
+      "sharpe": -0.8318177766178065,
+      "max_drawdown": 15.445909694330561,
+      "params": {
+        "stop_loss": 0.04,
+        "take_profit": 0.1,
+        "adx_threshold": 15,
+        "leverage": 5
+      }
+    }
+  },
+  "leverage_comparison": {
+    "FIL-USDT": [
+      {
+        "leverage": 3,
+        "pnl_quote": 5.530006899696806,
+        "pnl_pct": 0.5530006899696807,
+        "sharpe": 0.2639303677364688,
+        "max_drawdown": 13.669783610174333,
+        "risk_adjusted": 1.9307574667094736
+      },
+      {
+        "leverage": 5,
+        "pnl_quote": 5.530006899696806,
+        "pnl_pct": 0.5530006899696807,
+        "sharpe": 0.2639303677364688,
+        "max_drawdown": 13.669783610174333,
+        "risk_adjusted": 1.9307574667094736
+      }
+    ],
+    "APT-USDT": [
+      {
+        "leverage": 3,
+        "pnl_quote": 169.15174171882495,
+        "pnl_pct": 16.915174171882498,
+        "sharpe": 1.0157658872184039,
+        "max_drawdown": 7.665788897147682,
+        "risk_adjusted": 13.250637355750223
+      },
+      {
+        "leverage": 5,
+        "pnl_quote": 169.15174171882495,
+        "pnl_pct": 16.915174171882498,
+        "sharpe": 1.0157658872184039,
+        "max_drawdown": 7.665788897147682,
+        "risk_adjusted": 13.250637355750223
+      }
+    ],
+    "TIA-USDT": [
+      {
+        "leverage": 3,
+        "pnl_quote": -139.2334305902401,
+        "pnl_pct": -13.92334305902401,
+        "sharpe": -0.8318177766178065,
+        "max_drawdown": 15.445909694330561,
+        "risk_adjusted": -5.385359574665428
+      },
+      {
+        "leverage": 5,
+        "pnl_quote": -139.2334305902401,
+        "pnl_pct": -13.92334305902401,
+        "sharpe": -0.8318177766178065,
+        "max_drawdown": 15.445909694330561,
+        "risk_adjusted": -5.385359574665428
+      }
+    ]
+  },
+  "summary": {
+    "test_period_days": 15,
+    "total_pnl": 35.44831802828167,
+    "avg_win_rate": 43.302401026047264,
+    "avg_sharpe": 0.14929282611235536,
+    "avg_max_drawdown": 12.260494067217525,
+    "worst_drawdown": 15.445909694330561
+  }
+}

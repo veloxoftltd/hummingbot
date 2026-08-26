@@ -1,0 +1,213 @@
+{
+  "strategy": "regime_flex_v1_mtf_confluence",
+  "configs_tested": {
+    "aggressive": {
+      "interval": "5m",
+      "trend_interval": "15m",
+      "direction_interval": "1h",
+      "description": "Fast signals, quick entries"
+    },
+    "balanced": {
+      "interval": "5m",
+      "trend_interval": "1h",
+      "direction_interval": "4h",
+      "description": "Default - good balance"
+    },
+    "conservative": {
+      "interval": "15m",
+      "trend_interval": "4h",
+      "direction_interval": "1d",
+      "description": "Fewer but higher quality signals"
+    }
+  },
+  "pairs": [
+    "BTC-USDT",
+    "ETH-USDT",
+    "DOGE-USDT",
+    "XRP-USDT",
+    "LINK-USDT"
+  ],
+  "days": 30,
+  "results": [
+    {
+      "pair": "BTC-USDT",
+      "config": "aggressive",
+      "trades": 386,
+      "win_rate": 47.92746113989637,
+      "pnl_pct": 2.258386122149051,
+      "pnl_quote": 22.583861221490512,
+      "sharpe": -0.09760449305211073,
+      "profit_factor": 1.0271146948608814,
+      "max_dd": -0.115670269818445,
+      "success": true
+    },
+    {
+      "pair": "ETH-USDT",
+      "config": "aggressive",
+      "trades": 405,
+      "win_rate": 47.654320987654316,
+      "pnl_pct": 20.62960547593814,
+      "pnl_quote": 206.2960547593814,
+      "sharpe": 1.1108457355574228,
+      "profit_factor": 1.1933731324273822,
+      "max_dd": -0.09591312791168259,
+      "success": true
+    },
+    {
+      "pair": "DOGE-USDT",
+      "config": "aggressive",
+      "trades": 397,
+      "win_rate": 49.622166246851386,
+      "pnl_pct": 41.31945245903565,
+      "pnl_quote": 413.1945245903566,
+      "sharpe": 1.8547466832981858,
+      "profit_factor": 1.4271110737251655,
+      "max_dd": -0.1020390173184973,
+      "success": true
+    },
+    {
+      "pair": "XRP-USDT",
+      "config": "aggressive",
+      "trades": 379,
+      "win_rate": 51.97889182058047,
+      "pnl_pct": 20.485374300343707,
+      "pnl_quote": 204.8537430034371,
+      "sharpe": 1.710091628163981,
+      "profit_factor": 1.2256561468178346,
+      "max_dd": -0.09121720940930009,
+      "success": true
+    },
+    {
+      "pair": "LINK-USDT",
+      "config": "aggressive",
+      "trades": 390,
+      "win_rate": 46.15384615384615,
+      "pnl_pct": 2.0776194874843257,
+      "pnl_quote": 20.776194874843256,
+      "sharpe": 1.3109677247631457,
+      "profit_factor": 1.0186659912185418,
+      "max_dd": -0.2482027443152467,
+      "success": true
+    },
+    {
+      "pair": "BTC-USDT",
+      "config": "balanced",
+      "trades": 386,
+      "win_rate": 47.92746113989637,
+      "pnl_pct": 2.258080297274793,
+      "pnl_quote": 22.58080297274793,
+      "sharpe": -0.09761711223989501,
+      "profit_factor": 1.027111023058232,
+      "max_dd": -0.115670269818445,
+      "success": true
+    },
+    {
+      "pair": "ETH-USDT",
+      "config": "balanced",
+      "trades": 405,
+      "win_rate": 47.654320987654316,
+      "pnl_pct": 20.726721781889058,
+      "pnl_quote": 207.26721781889057,
+      "sharpe": 1.1108653270026059,
+      "profit_factor": 1.1942834593026783,
+      "max_dd": -0.09591312791168259,
+      "success": true
+    },
+    {
+      "pair": "DOGE-USDT",
+      "config": "balanced",
+      "trades": 397,
+      "win_rate": 49.622166246851386,
+      "pnl_pct": 41.34050288620799,
+      "pnl_quote": 413.4050288620799,
+      "sharpe": 1.8547513727079485,
+      "profit_factor": 1.427421672310457,
+      "max_dd": -0.1020390173184973,
+      "success": true
+    },
+    {
+      "pair": "XRP-USDT",
+      "config": "balanced",
+      "trades": 379,
+      "win_rate": 51.97889182058047,
+      "pnl_pct": 20.53383230234635,
+      "pnl_quote": 205.33832302346354,
+      "sharpe": 1.7101122053143025,
+      "profit_factor": 1.2263107367157393,
+      "max_dd": -0.09121720940930009,
+      "success": true
+    },
+    {
+      "pair": "LINK-USDT",
+      "config": "balanced",
+      "trades": 390,
+      "win_rate": 46.15384615384615,
+      "pnl_pct": 2.0886480361428683,
+      "pnl_quote": 20.88648036142868,
+      "sharpe": 1.3109723576548367,
+      "profit_factor": 1.0187650751911623,
+      "max_dd": -0.2482027443152467,
+      "success": true
+    },
+    {
+      "pair": "BTC-USDT",
+      "config": "conservative",
+      "trades": 291,
+      "win_rate": 54.29553264604811,
+      "pnl_pct": 28.748891892275996,
+      "pnl_quote": 287.48891892276,
+      "sharpe": 2.6460767117272903,
+      "profit_factor": 1.6186729208097306,
+      "max_dd": -0.0480579939029602,
+      "success": true
+    },
+    {
+      "pair": "ETH-USDT",
+      "config": "conservative",
+      "trades": 310,
+      "win_rate": 52.25806451612903,
+      "pnl_pct": 33.889509232008166,
+      "pnl_quote": 338.89509232008163,
+      "sharpe": 1.1955761447379705,
+      "profit_factor": 1.4701052609789251,
+      "max_dd": -0.06218517484209512,
+      "success": true
+    },
+    {
+      "pair": "DOGE-USDT",
+      "config": "conservative",
+      "trades": 313,
+      "win_rate": 54.31309904153354,
+      "pnl_pct": 56.88612554760266,
+      "pnl_quote": 568.8612554760266,
+      "sharpe": 2.7125621635771413,
+      "profit_factor": 1.7497000501386275,
+      "max_dd": -0.08086238394161409,
+      "success": true
+    },
+    {
+      "pair": "XRP-USDT",
+      "config": "conservative",
+      "trades": 297,
+      "win_rate": 52.52525252525253,
+      "pnl_pct": 31.359358369457407,
+      "pnl_quote": 313.5935836945741,
+      "sharpe": 2.0349531087958574,
+      "profit_factor": 1.4539395298775069,
+      "max_dd": -0.09821100808886316,
+      "success": true
+    },
+    {
+      "pair": "LINK-USDT",
+      "config": "conservative",
+      "trades": 285,
+      "win_rate": 58.59649122807018,
+      "pnl_pct": 44.46078333470213,
+      "pnl_quote": 444.60783334702126,
+      "sharpe": 2.6564358613327843,
+      "profit_factor": 1.769359445597626,
+      "max_dd": -0.08777786044271922,
+      "success": true
+    }
+  ]
+}

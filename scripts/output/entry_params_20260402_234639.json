@@ -1,0 +1,821 @@
+{
+  "timestamp": "2026-04-02T23:46:39.312254",
+  "period_days": 30,
+  "pairs": [
+    "APT-USDT",
+    "SEI-USDT",
+    "ARB-USDT"
+  ],
+  "results": [
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "APT-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "SEI-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 30,
+        "rsi_overbought": 70,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 35,
+        "rsi_overbought": 65,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 1,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 10
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 12
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    },
+    {
+      "pair": "ARB-USDT",
+      "params": {
+        "rsi_oversold": 40,
+        "rsi_overbought": 60,
+        "min_agree": 2,
+        "adx_threshold": 15
+      },
+      "trades": 0,
+      "pnl_pct": 0,
+      "win_rate": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "success": false
+    }
+  ]
+}
