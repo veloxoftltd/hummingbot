@@ -1,0 +1,1565 @@
+{
+  "days": 240,
+  "trade_cost": 0.0012,
+  "base_config": {
+    "ma_type": 3,
+    "short_period": 20,
+    "long_period": 50,
+    "use_mtf": true,
+    "mtf_interval": "1h",
+    "interval": "15m",
+    "stop_loss": 0.02,
+    "take_profit": 0.06
+  },
+  "summary": {
+    "pairs": 171,
+    "train_profitable": 22,
+    "test_profitable": 17,
+    "spearman": -0.12037583699330404,
+    "top_n": 17,
+    "top_test_mean": -39.75932111291917,
+    "all_test_mean": -33.035878727374524,
+    "verdict": "NO SELECTION SIGNAL. Train rank does not predict test rank, so the ranked list is noise and trading its top names is gambling, not edge."
+  },
+  "rows": [
+    {
+      "pair": "BTC-USDT",
+      "hl_name": "BTC",
+      "train_pnl": 1.7419750872485436,
+      "test_pnl": -21.94853778042449,
+      "train_trades": 32,
+      "test_trades": 31,
+      "error": ""
+    },
+    {
+      "pair": "ETH-USDT",
+      "hl_name": "ETH",
+      "train_pnl": -30.499385500178605,
+      "test_pnl": -29.90481646981655,
+      "train_trades": 32,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "ATOM-USDT",
+      "hl_name": "ATOM",
+      "train_pnl": 9.953392573061896,
+      "test_pnl": -23.207189465250707,
+      "train_trades": 36,
+      "test_trades": 29,
+      "error": ""
+    },
+    {
+      "pair": "DYDX-USDT",
+      "hl_name": "DYDX",
+      "train_pnl": -62.59850513266762,
+      "test_pnl": -11.384427209390019,
+      "train_trades": 20,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "SOL-USDT",
+      "hl_name": "SOL",
+      "train_pnl": -8.64836505767049,
+      "test_pnl": 2.524144658836132,
+      "train_trades": 39,
+      "test_trades": 29,
+      "error": ""
+    },
+    {
+      "pair": "AVAX-USDT",
+      "hl_name": "AVAX",
+      "train_pnl": -22.126710495658912,
+      "test_pnl": -19.19385392424028,
+      "train_trades": 39,
+      "test_trades": 48,
+      "error": ""
+    },
+    {
+      "pair": "BNB-USDT",
+      "hl_name": "BNB",
+      "train_pnl": -9.451388398951096,
+      "test_pnl": -16.094944694063184,
+      "train_trades": 37,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "APE-USDT",
+      "hl_name": "APE",
+      "train_pnl": -80.89462984637245,
+      "test_pnl": -1.2579376394477173,
+      "train_trades": 42,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "OP-USDT",
+      "hl_name": "OP",
+      "train_pnl": -48.035386451982376,
+      "test_pnl": -7.193721601994567,
+      "train_trades": 35,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "LTC-USDT",
+      "hl_name": "LTC",
+      "train_pnl": -71.41325574743799,
+      "test_pnl": -49.97604021930339,
+      "train_trades": 34,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "ARB-USDT",
+      "hl_name": "ARB",
+      "train_pnl": 2.6482329605282207,
+      "test_pnl": -34.14395099221904,
+      "train_trades": 34,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "DOGE-USDT",
+      "hl_name": "DOGE",
+      "train_pnl": -11.45734952969662,
+      "test_pnl": -30.764567180743665,
+      "train_trades": 37,
+      "test_trades": 27,
+      "error": ""
+    },
+    {
+      "pair": "INJ-USDT",
+      "hl_name": "INJ",
+      "train_pnl": -31.323850412378356,
+      "test_pnl": -71.13537485700698,
+      "train_trades": 44,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "SUI-USDT",
+      "hl_name": "SUI",
+      "train_pnl": -10.03513088167585,
+      "test_pnl": -25.34349723631469,
+      "train_trades": 32,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "1000PEPE-USDT",
+      "hl_name": "kPEPE",
+      "train_pnl": -25.491514913728004,
+      "test_pnl": 2.134973942029289,
+      "train_trades": 29,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "CRV-USDT",
+      "hl_name": "CRV",
+      "train_pnl": -29.39203414956351,
+      "test_pnl": -57.846361638516754,
+      "train_trades": 23,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "LDO-USDT",
+      "hl_name": "LDO",
+      "train_pnl": -22.663745827714724,
+      "test_pnl": -23.008332085322095,
+      "train_trades": 30,
+      "test_trades": 42,
+      "error": ""
+    },
+    {
+      "pair": "LINK-USDT",
+      "hl_name": "LINK",
+      "train_pnl": -41.67611182371722,
+      "test_pnl": -37.609754305737276,
+      "train_trades": 42,
+      "test_trades": 44,
+      "error": ""
+    },
+    {
+      "pair": "STX-USDT",
+      "hl_name": "STX",
+      "train_pnl": -53.62733191333438,
+      "test_pnl": -53.443014911180796,
+      "train_trades": 36,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "CFX-USDT",
+      "hl_name": "CFX",
+      "train_pnl": 17.982158137876546,
+      "test_pnl": -22.261946544819754,
+      "train_trades": 34,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "GMX-USDT",
+      "hl_name": "GMX",
+      "train_pnl": -72.94517299871808,
+      "test_pnl": -16.61096652524368,
+      "train_trades": 34,
+      "test_trades": 26,
+      "error": ""
+    },
+    {
+      "pair": "SNX-USDT",
+      "hl_name": "SNX",
+      "train_pnl": -30.590868471378887,
+      "test_pnl": -70.53669818869652,
+      "train_trades": 23,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "XRP-USDT",
+      "hl_name": "XRP",
+      "train_pnl": -59.901455664085276,
+      "test_pnl": -28.422309488710646,
+      "train_trades": 43,
+      "test_trades": 25,
+      "error": ""
+    },
+    {
+      "pair": "BCH-USDT",
+      "hl_name": "BCH",
+      "train_pnl": -35.436152757227674,
+      "test_pnl": -58.42090461730689,
+      "train_trades": 48,
+      "test_trades": 40,
+      "error": ""
+    },
+    {
+      "pair": "APT-USDT",
+      "hl_name": "APT",
+      "train_pnl": -27.234044098380902,
+      "test_pnl": -24.441055684471834,
+      "train_trades": 30,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "AAVE-USDT",
+      "hl_name": "AAVE",
+      "train_pnl": -23.53716386363912,
+      "test_pnl": -20.063916119938227,
+      "train_trades": 25,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "COMP-USDT",
+      "hl_name": "COMP",
+      "train_pnl": -33.84206845782697,
+      "test_pnl": -36.89565133385819,
+      "train_trades": 29,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "WLD-USDT",
+      "hl_name": "WLD",
+      "train_pnl": -9.07571555085846,
+      "test_pnl": -37.57231033975758,
+      "train_trades": 32,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "YGG-USDT",
+      "hl_name": "YGG",
+      "train_pnl": 28.168611290498134,
+      "test_pnl": -37.06241421423176,
+      "train_trades": 31,
+      "test_trades": 29,
+      "error": ""
+    },
+    {
+      "pair": "TRX-USDT",
+      "hl_name": "TRX",
+      "train_pnl": -30.324470886056044,
+      "test_pnl": -8.341035869849804,
+      "train_trades": 46,
+      "test_trades": 27,
+      "error": ""
+    },
+    {
+      "pair": "1000SHIB-USDT",
+      "hl_name": "kSHIB",
+      "train_pnl": 15.125692561890382,
+      "test_pnl": -26.951679772792303,
+      "train_trades": 33,
+      "test_trades": 44,
+      "error": ""
+    },
+    {
+      "pair": "UNI-USDT",
+      "hl_name": "UNI",
+      "train_pnl": -1.9749975226487746,
+      "test_pnl": 6.098590092044584,
+      "train_trades": 30,
+      "test_trades": 29,
+      "error": ""
+    },
+    {
+      "pair": "SEI-USDT",
+      "hl_name": "SEI",
+      "train_pnl": -32.99808757937306,
+      "test_pnl": -28.320204985383914,
+      "train_trades": 38,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "RUNE-USDT",
+      "hl_name": "RUNE",
+      "train_pnl": -31.5820966366134,
+      "test_pnl": -54.84192745856092,
+      "train_trades": 34,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "ZRO-USDT",
+      "hl_name": "ZRO",
+      "train_pnl": -109.94414020639964,
+      "test_pnl": -34.39717432322357,
+      "train_trades": 48,
+      "test_trades": 40,
+      "error": ""
+    },
+    {
+      "pair": "DOT-USDT",
+      "hl_name": "DOT",
+      "train_pnl": -20.200101530605263,
+      "test_pnl": -49.566739187885645,
+      "train_trades": 33,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "BANANA-USDT",
+      "hl_name": "BANANA",
+      "train_pnl": -48.850926510958864,
+      "test_pnl": -20.390254314820627,
+      "train_trades": 39,
+      "test_trades": 50,
+      "error": ""
+    },
+    {
+      "pair": "TRB-USDT",
+      "hl_name": "TRB",
+      "train_pnl": 13.972521600500416,
+      "test_pnl": -69.31355507800525,
+      "train_trades": 40,
+      "test_trades": 44,
+      "error": ""
+    },
+    {
+      "pair": "BIGTIME-USDT",
+      "hl_name": "BIGTIME",
+      "train_pnl": -8.567704128559999,
+      "test_pnl": -30.850784071342435,
+      "train_trades": 37,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "KAS-USDT",
+      "hl_name": "KAS",
+      "train_pnl": -14.83592001465179,
+      "test_pnl": -32.64026966135856,
+      "train_trades": 38,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "BLUR-USDT",
+      "hl_name": "BLUR",
+      "train_pnl": -65.29631617593559,
+      "test_pnl": -47.02512250307037,
+      "train_trades": 34,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "TIA-USDT",
+      "hl_name": "TIA",
+      "train_pnl": -33.55303366874124,
+      "test_pnl": -66.95178532199658,
+      "train_trades": 43,
+      "test_trades": 44,
+      "error": ""
+    },
+    {
+      "pair": "BSV-USDT",
+      "hl_name": "BSV",
+      "train_pnl": -2.793883079814429,
+      "test_pnl": -22.688686833597973,
+      "train_trades": 32,
+      "test_trades": 26,
+      "error": ""
+    },
+    {
+      "pair": "ADA-USDT",
+      "hl_name": "ADA",
+      "train_pnl": -9.669552769761005,
+      "test_pnl": -10.734497792723447,
+      "train_trades": 38,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "MINA-USDT",
+      "hl_name": "MINA",
+      "train_pnl": -51.08952972342293,
+      "test_pnl": -17.119829037428374,
+      "train_trades": 39,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "POLYX-USDT",
+      "hl_name": "POLYX",
+      "train_pnl": -42.87689446061328,
+      "test_pnl": -36.94584040135021,
+      "train_trades": 39,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "GAS-USDT",
+      "hl_name": "GAS",
+      "train_pnl": -36.94072489154426,
+      "test_pnl": -10.68979084708973,
+      "train_trades": 37,
+      "test_trades": 29,
+      "error": ""
+    },
+    {
+      "pair": "PENDLE-USDT",
+      "hl_name": "PENDLE",
+      "train_pnl": -14.380698551877925,
+      "test_pnl": 20.9008386331138,
+      "train_trades": 29,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "FET-USDT",
+      "hl_name": "FET",
+      "train_pnl": -21.06345863737342,
+      "test_pnl": -55.09898032371858,
+      "train_trades": 27,
+      "test_trades": 26,
+      "error": ""
+    },
+    {
+      "pair": "NEAR-USDT",
+      "hl_name": "NEAR",
+      "train_pnl": -20.822816042770143,
+      "test_pnl": -62.52240459080413,
+      "train_trades": 27,
+      "test_trades": 40,
+      "error": ""
+    },
+    {
+      "pair": "MEME-USDT",
+      "hl_name": "MEME",
+      "train_pnl": -24.111844841162164,
+      "test_pnl": -52.48165886995794,
+      "train_trades": 40,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "ORDI-USDT",
+      "hl_name": "ORDI",
+      "train_pnl": -43.5497557134392,
+      "test_pnl": -68.45581281047899,
+      "train_trades": 42,
+      "test_trades": 46,
+      "error": ""
+    },
+    {
+      "pair": "NEO-USDT",
+      "hl_name": "NEO",
+      "train_pnl": 12.95805951312908,
+      "test_pnl": -57.80843426904275,
+      "train_trades": 46,
+      "test_trades": 42,
+      "error": ""
+    },
+    {
+      "pair": "ZEN-USDT",
+      "hl_name": "ZEN",
+      "train_pnl": -0.15943891893012196,
+      "test_pnl": -36.713760151162134,
+      "train_trades": 49,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "FIL-USDT",
+      "hl_name": "FIL",
+      "train_pnl": -57.57504428816766,
+      "test_pnl": 18.205413059836484,
+      "train_trades": 39,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "PYTH-USDT",
+      "hl_name": "PYTH",
+      "train_pnl": 33.41660575383324,
+      "test_pnl": -14.743337176234634,
+      "train_trades": 29,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "SUSHI-USDT",
+      "hl_name": "SUSHI",
+      "train_pnl": -20.562904628593813,
+      "test_pnl": -83.16292808480706,
+      "train_trades": 30,
+      "test_trades": 45,
+      "error": ""
+    },
+    {
+      "pair": "IMX-USDT",
+      "hl_name": "IMX",
+      "train_pnl": -32.83727894542428,
+      "test_pnl": -28.147564677279174,
+      "train_trades": 34,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "1000BONK-USDT",
+      "hl_name": "kBONK",
+      "train_pnl": -29.23927127445805,
+      "test_pnl": -31.965912153775975,
+      "train_trades": 39,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "GMT-USDT",
+      "hl_name": "GMT",
+      "train_pnl": -23.58703807914534,
+      "test_pnl": -26.95967995557664,
+      "train_trades": 30,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "SUPER-USDT",
+      "hl_name": "SUPER",
+      "train_pnl": -9.08321854628868,
+      "test_pnl": -26.244914123143786,
+      "train_trades": 31,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "JUP-USDT",
+      "hl_name": "JUP",
+      "train_pnl": -23.24671778839793,
+      "test_pnl": -39.274222299244016,
+      "train_trades": 32,
+      "test_trades": 29,
+      "error": ""
+    },
+    {
+      "pair": "1000LUNC-USDT",
+      "hl_name": "kLUNC",
+      "train_pnl": -51.76979971196021,
+      "test_pnl": 2.89851345496212,
+      "train_trades": 47,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "RSR-USDT",
+      "hl_name": "RSR",
+      "train_pnl": 39.082680260877346,
+      "test_pnl": -3.7207873222174914,
+      "train_trades": 34,
+      "test_trades": 28,
+      "error": ""
+    },
+    {
+      "pair": "GALA-USDT",
+      "hl_name": "GALA",
+      "train_pnl": -19.221551490127307,
+      "test_pnl": -36.78034711368194,
+      "train_trades": 24,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "JTO-USDT",
+      "hl_name": "JTO",
+      "train_pnl": -69.28422017939583,
+      "test_pnl": 19.405528167992422,
+      "train_trades": 44,
+      "test_trades": 40,
+      "error": ""
+    },
+    {
+      "pair": "ACE-USDT",
+      "hl_name": "ACE",
+      "train_pnl": -13.590533307625558,
+      "test_pnl": -105.54830862531834,
+      "train_trades": 22,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "WIF-USDT",
+      "hl_name": "WIF",
+      "train_pnl": -73.43160388136546,
+      "test_pnl": -4.436750845276182,
+      "train_trades": 34,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "CAKE-USDT",
+      "hl_name": "CAKE",
+      "train_pnl": -16.45395612167208,
+      "test_pnl": -33.68205452384671,
+      "train_trades": 34,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "PEOPLE-USDT",
+      "hl_name": "PEOPLE",
+      "train_pnl": -8.193610086635218,
+      "test_pnl": -43.854567407205494,
+      "train_trades": 32,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "ENS-USDT",
+      "hl_name": "ENS",
+      "train_pnl": -52.332076832184974,
+      "test_pnl": -77.72289308993362,
+      "train_trades": 35,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "ETC-USDT",
+      "hl_name": "ETC",
+      "train_pnl": -32.588558424112506,
+      "test_pnl": -14.411443281949683,
+      "train_trades": 38,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "XAI-USDT",
+      "hl_name": "XAI",
+      "train_pnl": -23.719550689302604,
+      "test_pnl": -56.79840201602054,
+      "train_trades": 28,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "MANTA-USDT",
+      "hl_name": "MANTA",
+      "train_pnl": -49.07233428754805,
+      "test_pnl": -38.89689390604774,
+      "train_trades": 44,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "UMA-USDT",
+      "hl_name": "UMA",
+      "train_pnl": -59.07118053121443,
+      "test_pnl": -26.71761452469705,
+      "train_trades": 38,
+      "test_trades": 25,
+      "error": ""
+    },
+    {
+      "pair": "ONDO-USDT",
+      "hl_name": "ONDO",
+      "train_pnl": -31.004336787098282,
+      "test_pnl": -67.46560796878022,
+      "train_trades": 41,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "ALT-USDT",
+      "hl_name": "ALT",
+      "train_pnl": -29.05621485004026,
+      "test_pnl": -27.192387299234205,
+      "train_trades": 39,
+      "test_trades": 29,
+      "error": ""
+    },
+    {
+      "pair": "ZETA-USDT",
+      "hl_name": "ZETA",
+      "train_pnl": 7.0570661812554984,
+      "test_pnl": -49.23396191525239,
+      "train_trades": 28,
+      "test_trades": 49,
+      "error": ""
+    },
+    {
+      "pair": "DYM-USDT",
+      "hl_name": "DYM",
+      "train_pnl": -44.08048499962645,
+      "test_pnl": -25.75977511742664,
+      "train_trades": 36,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "W-USDT",
+      "hl_name": "W",
+      "train_pnl": -40.379148208611305,
+      "test_pnl": -50.41704428858789,
+      "train_trades": 35,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "STRK-USDT",
+      "hl_name": "STRK",
+      "train_pnl": -43.88831147747764,
+      "test_pnl": -68.1740264625126,
+      "train_trades": 28,
+      "test_trades": 43,
+      "error": ""
+    },
+    {
+      "pair": "TAO-USDT",
+      "hl_name": "TAO",
+      "train_pnl": -59.17068876799421,
+      "test_pnl": -16.153739333368257,
+      "train_trades": 34,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "AR-USDT",
+      "hl_name": "AR",
+      "train_pnl": -69.16080284265068,
+      "test_pnl": -43.44976115710584,
+      "train_trades": 30,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "1000FLOKI-USDT",
+      "hl_name": "kFLOKI",
+      "train_pnl": -37.03304175836694,
+      "test_pnl": -18.350211298795116,
+      "train_trades": 34,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "BOME-USDT",
+      "hl_name": "BOME",
+      "train_pnl": -2.5335447574106453,
+      "test_pnl": -88.04869809440287,
+      "train_trades": 33,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "ETHFI-USDT",
+      "hl_name": "ETHFI",
+      "train_pnl": -58.61803395204647,
+      "test_pnl": -20.35282439594343,
+      "train_trades": 45,
+      "test_trades": 31,
+      "error": ""
+    },
+    {
+      "pair": "ENA-USDT",
+      "hl_name": "ENA",
+      "train_pnl": -14.451409350291419,
+      "test_pnl": -39.23802099229859,
+      "train_trades": 31,
+      "test_trades": 40,
+      "error": ""
+    },
+    {
+      "pair": "TNSR-USDT",
+      "hl_name": "TNSR",
+      "train_pnl": -54.451854270915575,
+      "test_pnl": -26.644899118326226,
+      "train_trades": 44,
+      "test_trades": 42,
+      "error": ""
+    },
+    {
+      "pair": "SAGA-USDT",
+      "hl_name": "SAGA",
+      "train_pnl": -9.704077309589449,
+      "test_pnl": -31.46514858587689,
+      "train_trades": 38,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "MERL-USDT",
+      "hl_name": "MERL",
+      "train_pnl": -43.76418452211442,
+      "test_pnl": -64.04628522837137,
+      "train_trades": 41,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "HBAR-USDT",
+      "hl_name": "HBAR",
+      "train_pnl": -48.905703520104936,
+      "test_pnl": -24.228303248761307,
+      "train_trades": 45,
+      "test_trades": 27,
+      "error": ""
+    },
+    {
+      "pair": "POPCAT-USDT",
+      "hl_name": "POPCAT",
+      "train_pnl": -23.837055248327317,
+      "test_pnl": 11.034816734141415,
+      "train_trades": 39,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "EIGEN-USDT",
+      "hl_name": "EIGEN",
+      "train_pnl": -35.50613332298418,
+      "test_pnl": -17.689120461395657,
+      "train_trades": 40,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "REZ-USDT",
+      "hl_name": "REZ",
+      "train_pnl": -23.637184106813258,
+      "test_pnl": -48.63367916498828,
+      "train_trades": 43,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "NOT-USDT",
+      "hl_name": "NOT",
+      "train_pnl": 8.132385209281441,
+      "test_pnl": -58.71654809938805,
+      "train_trades": 37,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "TURBO-USDT",
+      "hl_name": "TURBO",
+      "train_pnl": -59.87237344086589,
+      "test_pnl": -12.244750493275001,
+      "train_trades": 39,
+      "test_trades": 43,
+      "error": ""
+    },
+    {
+      "pair": "BRETT-USDT",
+      "hl_name": "BRETT",
+      "train_pnl": -59.15758602691613,
+      "test_pnl": -49.87590011867829,
+      "train_trades": 37,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "IO-USDT",
+      "hl_name": "IO",
+      "train_pnl": -12.646535669455927,
+      "test_pnl": -85.63614869303117,
+      "train_trades": 35,
+      "test_trades": 46,
+      "error": ""
+    },
+    {
+      "pair": "ZK-USDT",
+      "hl_name": "ZK",
+      "train_pnl": -63.18647808688618,
+      "test_pnl": -48.494893569459535,
+      "train_trades": 39,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "RENDER-USDT",
+      "hl_name": "RENDER",
+      "train_pnl": 29.47665524349391,
+      "test_pnl": -48.2845640344341,
+      "train_trades": 43,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "POL-USDT",
+      "hl_name": "POL",
+      "train_pnl": -78.01986161651362,
+      "test_pnl": -15.567827373494854,
+      "train_trades": 44,
+      "test_trades": 45,
+      "error": ""
+    },
+    {
+      "pair": "CELO-USDT",
+      "hl_name": "CELO",
+      "train_pnl": -48.228341594746354,
+      "test_pnl": -10.308593442349379,
+      "train_trades": 20,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "HMSTR-USDT",
+      "hl_name": "HMSTR",
+      "train_pnl": -28.705480305110207,
+      "test_pnl": -95.96136982125182,
+      "train_trades": 36,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "GOAT-USDT",
+      "hl_name": "GOAT",
+      "train_pnl": -25.0574754213863,
+      "test_pnl": 32.185686607549705,
+      "train_trades": 36,
+      "test_trades": 40,
+      "error": ""
+    },
+    {
+      "pair": "MOODENG-USDT",
+      "hl_name": "MOODENG",
+      "train_pnl": -43.20160066429385,
+      "test_pnl": -19.83323551997424,
+      "train_trades": 47,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "GRASS-USDT",
+      "hl_name": "GRASS",
+      "train_pnl": -28.876495408980798,
+      "test_pnl": -107.61523040175818,
+      "train_trades": 32,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "PNUT-USDT",
+      "hl_name": "PNUT",
+      "train_pnl": -20.642177188245523,
+      "test_pnl": -33.14620405026859,
+      "train_trades": 33,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "XLM-USDT",
+      "hl_name": "XLM",
+      "train_pnl": -10.289630506732845,
+      "test_pnl": 5.985379786342249,
+      "train_trades": 35,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "SAND-USDT",
+      "hl_name": "SAND",
+      "train_pnl": -52.17965564683302,
+      "test_pnl": 4.673608589010595,
+      "train_trades": 36,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "IOTA-USDT",
+      "hl_name": "IOTA",
+      "train_pnl": -21.527990859026186,
+      "test_pnl": -38.72138490634075,
+      "train_trades": 32,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "ALGO-USDT",
+      "hl_name": "ALGO",
+      "train_pnl": -25.357758182149915,
+      "test_pnl": -5.844310437718875,
+      "train_trades": 31,
+      "test_trades": 26,
+      "error": ""
+    },
+    {
+      "pair": "HYPE-USDT",
+      "hl_name": "HYPE",
+      "train_pnl": -92.03443024836761,
+      "test_pnl": -13.012288003393929,
+      "train_trades": 33,
+      "test_trades": 31,
+      "error": ""
+    },
+    {
+      "pair": "ME-USDT",
+      "hl_name": "ME",
+      "train_pnl": 3.287771838751843,
+      "test_pnl": 10.921082712502917,
+      "train_trades": 37,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "MOVE-USDT",
+      "hl_name": "MOVE",
+      "train_pnl": -25.532587301681207,
+      "test_pnl": -64.01788990456066,
+      "train_trades": 45,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "VIRTUAL-USDT",
+      "hl_name": "VIRTUAL",
+      "train_pnl": -11.40019235860939,
+      "test_pnl": -8.368722408967873,
+      "train_trades": 37,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "PENGU-USDT",
+      "hl_name": "PENGU",
+      "train_pnl": -11.228979423761935,
+      "test_pnl": -44.83416888806308,
+      "train_trades": 36,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "USUAL-USDT",
+      "hl_name": "USUAL",
+      "train_pnl": -28.19928052399743,
+      "test_pnl": -7.40376227606669,
+      "train_trades": 35,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "FARTCOIN-USDT",
+      "hl_name": "FARTCOIN",
+      "train_pnl": -40.53901925965481,
+      "test_pnl": -17.396733350238826,
+      "train_trades": 30,
+      "test_trades": 31,
+      "error": ""
+    },
+    {
+      "pair": "AIXBT-USDT",
+      "hl_name": "AIXBT",
+      "train_pnl": -35.90446741777727,
+      "test_pnl": -1.9607485645204978,
+      "train_trades": 33,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "BIO-USDT",
+      "hl_name": "BIO",
+      "train_pnl": -50.06483282596457,
+      "test_pnl": -31.71393080914636,
+      "train_trades": 32,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "GRIFFAIN-USDT",
+      "hl_name": "GRIFFAIN",
+      "train_pnl": -36.06303433978711,
+      "test_pnl": -14.488347304353951,
+      "train_trades": 30,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "SPX-USDT",
+      "hl_name": "SPX",
+      "train_pnl": -44.86866410430825,
+      "test_pnl": -61.466780292685876,
+      "train_trades": 40,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "S-USDT",
+      "hl_name": "S",
+      "train_pnl": 1.8738466479764018,
+      "test_pnl": 25.711909212011754,
+      "train_trades": 43,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "MORPHO-USDT",
+      "hl_name": "MORPHO",
+      "train_pnl": -43.479686574313334,
+      "test_pnl": -52.27534117981894,
+      "train_trades": 48,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "TRUMP-USDT",
+      "hl_name": "TRUMP",
+      "train_pnl": -4.882859523713347,
+      "test_pnl": -43.04520786494005,
+      "train_trades": 30,
+      "test_trades": 28,
+      "error": ""
+    },
+    {
+      "pair": "MELANIA-USDT",
+      "hl_name": "MELANIA",
+      "train_pnl": -6.782998161831243,
+      "test_pnl": -68.18968788250929,
+      "train_trades": 42,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "ANIME-USDT",
+      "hl_name": "ANIME",
+      "train_pnl": -75.6185164049627,
+      "test_pnl": -61.54504967653768,
+      "train_trades": 46,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "VVV-USDT",
+      "hl_name": "VVV",
+      "train_pnl": 93.5911250107482,
+      "test_pnl": -26.14984249669829,
+      "train_trades": 40,
+      "test_trades": 45,
+      "error": ""
+    },
+    {
+      "pair": "BERA-USDT",
+      "hl_name": "BERA",
+      "train_pnl": 22.561096528130534,
+      "test_pnl": -58.91656765726191,
+      "train_trades": 49,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "LAYER-USDT",
+      "hl_name": "LAYER",
+      "train_pnl": -25.379046494413817,
+      "test_pnl": -20.146696367073886,
+      "train_trades": 33,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "KAITO-USDT",
+      "hl_name": "KAITO",
+      "train_pnl": -73.50228652486419,
+      "test_pnl": -26.675291709187555,
+      "train_trades": 41,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "NIL-USDT",
+      "hl_name": "NIL",
+      "train_pnl": -42.895485416511875,
+      "test_pnl": 13.718178933855922,
+      "train_trades": 30,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "PAXG-USDT",
+      "hl_name": "PAXG",
+      "train_pnl": -32.661125978262824,
+      "test_pnl": -21.087880418118402,
+      "train_trades": 38,
+      "test_trades": 45,
+      "error": ""
+    },
+    {
+      "pair": "BABY-USDT",
+      "hl_name": "BABY",
+      "train_pnl": -26.77950650783747,
+      "test_pnl": -70.29559269883529,
+      "train_trades": 35,
+      "test_trades": 27,
+      "error": ""
+    },
+    {
+      "pair": "WCT-USDT",
+      "hl_name": "WCT",
+      "train_pnl": 13.673756411562138,
+      "test_pnl": -36.74835450183751,
+      "train_trades": 38,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "HYPER-USDT",
+      "hl_name": "HYPER",
+      "train_pnl": -61.32643881278912,
+      "test_pnl": 9.256174928446814,
+      "train_trades": 45,
+      "test_trades": 33,
+      "error": ""
+    },
+    {
+      "pair": "ZORA-USDT",
+      "hl_name": "ZORA",
+      "train_pnl": -20.300177389878957,
+      "test_pnl": -59.72178990156291,
+      "train_trades": 39,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "INIT-USDT",
+      "hl_name": "INIT",
+      "train_pnl": -40.520640878476655,
+      "test_pnl": -20.459981280243657,
+      "train_trades": 34,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "NXPC-USDT",
+      "hl_name": "NXPC",
+      "train_pnl": -16.035641514094984,
+      "test_pnl": -24.058236721182677,
+      "train_trades": 38,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "SOPH-USDT",
+      "hl_name": "SOPH",
+      "train_pnl": -12.446876774334461,
+      "test_pnl": -60.232805709713034,
+      "train_trades": 41,
+      "test_trades": 28,
+      "error": ""
+    },
+    {
+      "pair": "RESOLV-USDT",
+      "hl_name": "RESOLV",
+      "train_pnl": -93.46256669822559,
+      "test_pnl": -0.07694158841763199,
+      "train_trades": 46,
+      "test_trades": 36,
+      "error": ""
+    },
+    {
+      "pair": "SYRUP-USDT",
+      "hl_name": "SYRUP",
+      "train_pnl": -33.497608907662894,
+      "test_pnl": -18.453439322433052,
+      "train_trades": 32,
+      "test_trades": 44,
+      "error": ""
+    },
+    {
+      "pair": "PUMP-USDT",
+      "hl_name": "PUMP",
+      "train_pnl": 7.007130219418334,
+      "test_pnl": -3.6801955000256132,
+      "train_trades": 39,
+      "test_trades": 30,
+      "error": ""
+    },
+    {
+      "pair": "PROVE-USDT",
+      "hl_name": "PROVE",
+      "train_pnl": -13.623841470604532,
+      "test_pnl": -50.22914145176538,
+      "train_trades": 32,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "XPL-USDT",
+      "hl_name": "XPL",
+      "train_pnl": 8.81441551858576,
+      "test_pnl": -25.321745373321804,
+      "train_trades": 31,
+      "test_trades": 40,
+      "error": ""
+    },
+    {
+      "pair": "WLFI-USDT",
+      "hl_name": "WLFI",
+      "train_pnl": -30.35834966779477,
+      "test_pnl": -58.05608577080008,
+      "train_trades": 32,
+      "test_trades": 49,
+      "error": ""
+    },
+    {
+      "pair": "LINEA-USDT",
+      "hl_name": "LINEA",
+      "train_pnl": -31.366404154724115,
+      "test_pnl": -4.310279087770096,
+      "train_trades": 36,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "SKY-USDT",
+      "hl_name": "SKY",
+      "train_pnl": -23.192859798292098,
+      "test_pnl": -15.969052184946671,
+      "train_trades": 37,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "ASTER-USDT",
+      "hl_name": "ASTER",
+      "train_pnl": -19.967678391612473,
+      "test_pnl": -39.76955036468675,
+      "train_trades": 34,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "AVNT-USDT",
+      "hl_name": "AVNT",
+      "train_pnl": -14.069516157183264,
+      "test_pnl": -81.75714491335759,
+      "train_trades": 31,
+      "test_trades": 44,
+      "error": ""
+    },
+    {
+      "pair": "STBL-USDT",
+      "hl_name": "STBL",
+      "train_pnl": -69.19060824972271,
+      "test_pnl": -28.083486800394102,
+      "train_trades": 38,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "0G-USDT",
+      "hl_name": "0G",
+      "train_pnl": -5.407272972282304,
+      "test_pnl": -20.117559274194527,
+      "train_trades": 35,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "HEMI-USDT",
+      "hl_name": "HEMI",
+      "train_pnl": -69.89465631714782,
+      "test_pnl": 8.626875231425391,
+      "train_trades": 35,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "2Z-USDT",
+      "hl_name": "2Z",
+      "train_pnl": -13.235354154036646,
+      "test_pnl": 6.429533769810172,
+      "train_trades": 37,
+      "test_trades": 46,
+      "error": ""
+    },
+    {
+      "pair": "ZEC-USDT",
+      "hl_name": "ZEC",
+      "train_pnl": -43.16714185115361,
+      "test_pnl": -31.34931472859461,
+      "train_trades": 27,
+      "test_trades": 28,
+      "error": ""
+    },
+    {
+      "pair": "MON-USDT",
+      "hl_name": "MON",
+      "train_pnl": -11.167614295366466,
+      "test_pnl": -58.50224306103573,
+      "train_trades": 34,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "MET-USDT",
+      "hl_name": "MET",
+      "train_pnl": -5.320351333607557,
+      "test_pnl": -77.43981643650336,
+      "train_trades": 40,
+      "test_trades": 46,
+      "error": ""
+    },
+    {
+      "pair": "MEGA-USDT",
+      "hl_name": "MEGA",
+      "train_pnl": -80.28958443999572,
+      "test_pnl": -54.23361086165687,
+      "train_trades": 38,
+      "test_trades": 34,
+      "error": ""
+    },
+    {
+      "pair": "CC-USDT",
+      "hl_name": "CC",
+      "train_pnl": -45.50298000041724,
+      "test_pnl": -15.284330440015086,
+      "train_trades": 31,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "ICP-USDT",
+      "hl_name": "ICP",
+      "train_pnl": -21.989710169795526,
+      "test_pnl": -60.37881320482031,
+      "train_trades": 35,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "AERO-USDT",
+      "hl_name": "AERO",
+      "train_pnl": 33.365536993406764,
+      "test_pnl": -55.059993392274414,
+      "train_trades": 37,
+      "test_trades": 37,
+      "error": ""
+    },
+    {
+      "pair": "STABLE-USDT",
+      "hl_name": "STABLE",
+      "train_pnl": -55.94618968341559,
+      "test_pnl": -61.844980965261584,
+      "train_trades": 49,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "FOGO-USDT",
+      "hl_name": "FOGO",
+      "train_pnl": -37.009058339825906,
+      "test_pnl": -30.062420556720443,
+      "train_trades": 35,
+      "test_trades": 44,
+      "error": ""
+    },
+    {
+      "pair": "LIT-USDT",
+      "hl_name": "LIT",
+      "train_pnl": -31.024960918331477,
+      "test_pnl": -32.03680944430364,
+      "train_trades": 33,
+      "test_trades": 47,
+      "error": ""
+    },
+    {
+      "pair": "XMR-USDT",
+      "hl_name": "XMR",
+      "train_pnl": -2.6830042307375086,
+      "test_pnl": -48.30566048384521,
+      "train_trades": 46,
+      "test_trades": 31,
+      "error": ""
+    },
+    {
+      "pair": "AXS-USDT",
+      "hl_name": "AXS",
+      "train_pnl": -86.62638455436547,
+      "test_pnl": -48.744682233926085,
+      "train_trades": 36,
+      "test_trades": 32,
+      "error": ""
+    },
+    {
+      "pair": "DASH-USDT",
+      "hl_name": "DASH",
+      "train_pnl": 7.604032267993797,
+      "test_pnl": -62.407537606562784,
+      "train_trades": 36,
+      "test_trades": 39,
+      "error": ""
+    },
+    {
+      "pair": "SKR-USDT",
+      "hl_name": "SKR",
+      "train_pnl": -42.12832684321308,
+      "test_pnl": -58.859176256678225,
+      "train_trades": 31,
+      "test_trades": 41,
+      "error": ""
+    },
+    {
+      "pair": "AZTEC-USDT",
+      "hl_name": "AZTEC",
+      "train_pnl": -47.56616276599808,
+      "test_pnl": -37.80720906501585,
+      "train_trades": 23,
+      "test_trades": 38,
+      "error": ""
+    },
+    {
+      "pair": "CHIP-USDT",
+      "hl_name": "CHIP",
+      "train_pnl": -7.253832129576682,
+      "test_pnl": -25.783003893111815,
+      "train_trades": 4,
+      "test_trades": 35,
+      "error": ""
+    },
+    {
+      "pair": "GRAM-USDT",
+      "hl_name": "GRAM",
+      "train_pnl": 0.0,
+      "test_pnl": -15.252788802238575,
+      "train_trades": 0,
+      "test_trades": 11,
+      "error": ""
+    }
+  ]
+}

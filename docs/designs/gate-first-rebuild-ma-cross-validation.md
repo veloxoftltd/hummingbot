@@ -177,6 +177,42 @@ BTC returned **+11.63%** over the identical window. A T-bill on the same $5,000 
 Artifact: `scripts/output/ma_cross_killtest_fixed_20260826_123428.csv`, the only file in that
 directory that may be cited.
 
+## Every controller, and every pair — both screened 2026-08-26
+
+**Nine controllers, zero passes.** `scripts/screen_controllers_causality.py` put every directional
+controller through the gate on BTC over 141 days. Five produce measurable signals and not one has
+a delay-0 alpha distinguishable from zero:
+
+| controller | trades | pnl% | delay-0 alpha | verdict |
+|---|---|---|---|---|
+| bollinger_v1 | 2,434 | −134.4 | +0.13 bps, t=+0.96 | NO_EDGE |
+| bollinger_v2 | 2,434 | −134.4 | +0.13 bps, t=+0.96 | NO_EDGE |
+| macd_bb_v1 | 143 | −9.0 | +1.03 bps, t=+1.24 | NO_EDGE |
+| ma_cross_mtf | 221 | −18.1 | −1.31 bps, t=−1.35 | NO_EDGE |
+| regime_flex_v1 | 4,658 | −286.8 | −0.11 bps, t=−0.80 | NO_EDGE |
+
+`ai_livestream` and `supertrend_v1` emit no signals at all; `bollingrid` and `dman_v3` crash;
+`multi_tf_filter`, `signal_confluence` and `slippage_tracker` are helpers, not controllers, so the
+directory holds nine controllers rather than twelve. `bollinger_v1` and `bollinger_v2` return
+byte-identical numbers, which is worth someone's attention on its own.
+
+**171 pairs, no selection signal.** `scripts/scan_hyperliquid_pairs.py` ran ma_cross_mtf over
+every Hyperliquid perp with a Binance proxy, 240 days split at the midpoint, to test the standing
+idea that scanning all pairs would surface tradeable ones:
+
+- profitable in TRAIN: 22/171 (13%). In TEST: 17/171 (10%).
+- Spearman rank correlation TRAIN → TEST: **−0.120** — slightly negative, not merely uninformative.
+- Of the **top 17 pairs selected on TRAIN, 0 were profitable in TEST.**
+- Their mean TEST result was **−39.76** against **−33.04** for the average pair: selecting the
+  in-sample winners did **worse** than picking at random.
+
+VVV was the best pair in the first half at +93.59 and lost money in the second. That only 13% were
+profitable in TRAIN — against the ~50% a coin flip gives — is the 12 bps round trip: expectancy is
+negative before selection begins, and selection does not rescue it.
+
+This is the same error as the original "20 of 24 pairs profitable", run deliberately at larger
+scale to show what it does. A ranked list of backtested pairs is not evidence.
+
 ## What the strategy actually is
 
 `TODOS.md` asked whether the config was mislabelled. Measured on the fixed code over the 141-day

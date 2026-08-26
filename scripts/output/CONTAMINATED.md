@@ -3,9 +3,10 @@
 Established 2026-08-26. These files are preserved as a record of what was measured,
 not as evidence of anything. No number in any of them survives scrutiny.
 
-**The one exception is `ma_cross_killtest_fixed_20260826_123428.csv`**, produced on 2026-08-26
-*after* the look-ahead was fixed. It is the honest measurement, and it is the only file here
-that may be cited. See "The clean result" at the bottom.
+**Two files are exceptions**, both produced on 2026-08-26 *after* the look-ahead was fixed:
+`ma_cross_killtest_fixed_20260826_123428.csv` and `hl_pair_scan_20260826_131236.csv`.
+They are honest measurements and the only files here that may be cited. See the bottom of this
+document.
 
 ## Why
 
@@ -100,3 +101,50 @@ taxed rather than of a real edge eroded by fees. And the take-profit fires on 0.
 
 For scale: BTC returned **+11.63%** over the identical window, and a T-bill on the same $5,000
 pays about $17/month for no work and no risk.
+
+
+---
+
+# ✅ The pair scan
+
+`hl_pair_scan_20260826_131236.csv` — all 171 Hyperliquid perps that have a Binance USDT
+proxy, ma_cross_mtf, 240 days split at the midpoint into TRAIN and TEST. Reproduce with:
+
+```
+python scripts/scan_hyperliquid_pairs.py --days 240
+```
+
+This was run to answer "can we test every Hyperliquid pair, find the profitable ones, and trade
+them?" The answer is **no**, and the scan says so on its own data.
+
+|  | TRAIN (~120d) | TEST (~120d) |
+|---|---|---|
+| pairs profitable | 22/171 (13%) | 17/171 (10%) |
+
+- **Spearman rank correlation TRAIN → TEST: −0.120.** Not merely uninformative — slightly
+  *negative*. Ranking pairs on the first half tells you nothing useful about the second.
+- **Of the top 17 pairs selected on TRAIN, 0 were profitable in TEST.** Not one.
+- Their mean TEST result was **−39.76** against **−33.04** for the average pair, so selecting
+  the in-sample winners produced a portfolio that did **worse** than picking at random.
+
+The individual cases make the point better than the aggregate:
+
+| pair | TRAIN | TEST |
+|---|---|---|
+| VVV | **+93.59** | −26.15 |
+| RSR | +39.08 | −3.72 |
+| PYTH | +33.42 | −14.74 |
+| AERO | +33.37 | −55.06 |
+| RENDER | +29.48 | −48.28 |
+| TRB | +13.97 | −69.31 |
+
+VVV was the single best pair in the first half by a wide margin. It lost money in the second.
+
+Note also that only 13% were profitable in TRAIN, well below the ~50% a coin flip would give.
+That is the 12 bps round-trip cost: the strategy's expectancy is negative before selection even
+starts, and selection does not rescue it.
+
+**This is the same error that produced the original "20 of 24 pairs profitable" claim**, run
+deliberately and at larger scale to show what it does. A ranked list of backtested pairs is not
+evidence. Scanning more pairs does not create edge; it creates more opportunities for noise to
+look like edge.
