@@ -96,3 +96,10 @@ coverage.xml
 .env
 
 **/.claude/settings.local.json
+
+# Local compose overrides
+.compose.env
+
+# Understand-Anything working dirs (knowledge-graph.json itself is tracked)
+.ua/.trash-*/
+.ua/intermediate/
