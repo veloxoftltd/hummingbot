@@ -213,6 +213,42 @@ negative before selection begins, and selection does not rescue it.
 This is the same error as the original "20 of 24 pairs profitable", run deliberately at larger
 scale to show what it does. A ranked list of backtested pairs is not evidence.
 
+## Market making: measured and closed (2026-08-27)
+
+The one remaining idea with a structural reason to pay was market making the thin end of the
+Hyperliquid book. 81 of 176 live perps quote a spread wider than the 3 bps maker round trip, and
+the basket needed only 0.004% of its $65M daily flow to clear the $17/month hurdle. That looked
+like the first real lead in the project.
+
+It is not. `scripts/record_hl_book.py` recorded top-of-book and trades for the 20 best coins;
+`scripts/analyze_adverse_selection.py` measured what price does after a resting quote is hit.
+11,654 simulated fills in 47 minutes:
+
+| horizon | net bps | t-stat | n | size-weighted |
+|---|---|---|---|---|
+| 1s | −18.19 | −28.4 | 2,117 | −18.21 |
+| 5s | −13.02 | −48.9 | 10,692 | −15.02 |
+| 10s | −11.39 | −45.3 | 11,601 | −14.36 |
+| 30s | −10.47 | −40.4 | 11,601 | −12.70 |
+| 60s | −10.71 | −30.4 | 11,601 | −12.52 |
+
+**The wide spreads are adverse-selection compensation, not free money.** Net edge is negative at
+every horizon. Adverse selection of 10–18 bps runs two to four times larger than the 2–5 bps
+half-spread actually on offer, so the sign is not a close call.
+
+Two caveats, neither of which rescues it. Prints within a single sweep are not independent —
+2.38 prints per timestamp — so the t-statistics are inflated by roughly 1.54x; corrected, they
+remain −18 to −32. And front-of-queue was assumed throughout, meaning **reality is worse than
+these numbers**: a real order rests behind existing depth and fills last, which is precisely when
+the queue is being run over.
+
+Size-weighted results are worse than equal-weighted, which is the textbook signature of informed
+flow: the bigger the trade that hits you, the more it knows.
+
+This closes the last structural idea. The venue is efficiently priced at this fee tier, which is
+the expected result — the spread is what liquidity is worth, and Hyperliquid's makers pay 1.5 bps
+rather than earning a rebate.
+
 ## What the strategy actually is
 
 `TODOS.md` asked whether the config was mislabelled. Measured on the fixed code over the 141-day
