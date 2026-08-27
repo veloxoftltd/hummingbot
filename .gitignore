@@ -103,3 +103,6 @@ coverage.xml
 # Understand-Anything working dirs (knowledge-graph.json itself is tracked)
 .ua/.trash-*/
 .ua/intermediate/
+
+# Raw book/trade recordings - hundreds of MB, regenerable by scripts/record_hl_book.py
+scripts/output/hl_recording/
