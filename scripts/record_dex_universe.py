@@ -127,6 +127,15 @@ def snapshot(wl: Dict[str, dict]) -> Dict[str, int]:
                     continue
                 vol, chg, tx = p.get("volume") or {}, p.get("priceChange") or {}, p.get("txns") or {}
                 h24 = tx.get("h24") or {}
+                # Buy share across windows, not just 24h. PONS on 2026-08-31 ran 58.3% buys over
+                # 24h, 53.6% over 6h and 33.9% over the last hour while up 42% - buy pressure
+                # decaying as price rose. Whether that decay precedes a top is testable only if
+                # the trajectory is recorded, so record all four windows.
+                bs = {}
+                for w in ("h24", "h6", "h1", "m5"):
+                    t = tx.get(w) or {}
+                    if t.get("buys") is not None or t.get("sells") is not None:
+                        bs[w] = [t.get("buys"), t.get("sells")]
                 fh.write(json.dumps({
                     "t": ts, "key": k,
                     "chain": p.get("chainId"), "dex": p.get("dexId"),
@@ -138,6 +147,7 @@ def snapshot(wl: Dict[str, dict]) -> Dict[str, int]:
                     "v24": vol.get("h24"), "v6": vol.get("h6"), "v1": vol.get("h1"),
                     "c24": chg.get("h24"), "c6": chg.get("h6"), "c1": chg.get("h1"),
                     "buys": h24.get("buys"), "sells": h24.get("sells"),
+                    "bs": bs,
                     "created": p.get("pairCreatedAt"),
                 }, separators=(",", ":")) + "\n")
                 stats["alive"] += 1
