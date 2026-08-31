@@ -109,3 +109,4 @@ scripts/output/hl_recording/
 
 # DEX universe snapshots - grows to hundreds of MB, regenerable going forward only
 scripts/output/dex_recording/snapshots/
+scripts/output/dex_history/
