@@ -106,3 +106,6 @@ coverage.xml
 
 # Raw book/trade recordings - hundreds of MB, regenerable by scripts/record_hl_book.py
 scripts/output/hl_recording/
+
+# DEX universe snapshots - grows to hundreds of MB, regenerable going forward only
+scripts/output/dex_recording/snapshots/
