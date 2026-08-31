@@ -245,6 +245,12 @@ the queue is being run over.
 Size-weighted results are worse than equal-weighted, which is the textbook signature of informed
 flow: the bigger the trade that hits you, the more it knows.
 
+**Confirmed 2026-08-31 over 3.8 days and 327,853 fills**, closing the one caveat that the original
+47-minute sample covered a single market regime. On a 28x larger sample spanning many regimes the
+result moved further negative, not toward zero: -13.33 bps at 1s, -12.29 at 5s, -12.84 at 10s,
+-13.16 at 30s, -13.92 at 60s, with size-weighted worse again at -15 to -16 throughout. The
+question is settled.
+
 This closes the last structural idea. The venue is efficiently priced at this fee tier, which is
 the expected result — the spread is what liquidity is worth, and Hyperliquid's makers pay 1.5 bps
 rather than earning a rebate.
