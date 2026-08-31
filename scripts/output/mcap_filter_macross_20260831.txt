@@ -1,0 +1,24 @@
+==============================================================================================
+MARKET-CAP FILTER + ChartArt MA CROSS - does each piece earn its place?
+  coins 241 | 50/100 EMA cross | vol floor $1,000,000/day
+  cost 10 bps per position change | LONG-ONLY
+==============================================================================================
+band                  coins    A filter   B filt+MA   C MA only       B - A  verdict
+------------------------------------------------------------------------------------
+micro   $1M-$10M          -   (too few coins qualify)
+small  $10M-$100M         9               ARTIFACT - collapses to 524.9%  discarded
+mid   $100M-$1B         116        2.5%        3.1%        6.4%        0.6%  MA adds nothing
+large      $1B+          68      -35.6%        4.8%        6.4%       40.4%  MA helps
+all       any cap       194       13.5%        6.8%        6.4%       -6.7%  MA HURTS
+------------------------------------------------------------------------------------
+BTC buy & hold                   -27.8%   <- the do-nothing benchmark
+
+  survivorship check: 5/241 surviving coins are still >90% below their
+  own peak. Worst drawdowns present: XPL -96%, HNT -94%, EIGEN -92%, 2Z -92%, AKE -92%
+  Coins that fell out of the top-N ranking entirely are NOT in this sample, so every
+  number above is optimistic.
+
+  DISCARDED as artifacts: small  $10M-$100M. Their returns came from a few
+  single-day moves above 50% on coins too illiquid to rebalance into at those
+  prices, which an equal-weight daily rebalance compounds into fiction.
+==============================================================================================

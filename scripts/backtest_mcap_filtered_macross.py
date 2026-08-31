@@ -113,7 +113,15 @@ def load() -> List[Coin]:
     return coins
 
 
-def run_band(coins: List[Coin], lo: float, hi: float, cost: float, long_only: bool) -> Dict:
+def run_band(coins: List[Coin], lo: float, hi: float, cost: float, long_only: bool,
+             drop_extremes: bool = False) -> Dict:
+    """
+    drop_extremes removes single-day moves beyond +/-50%. Those are concentrated in tiny,
+    illiquid coins, and an equal-weight daily rebalance compounds them into returns that no
+    one could have captured - you cannot buy a $1M-volume coin at yesterday's close after it
+    has moved 280%. If a band's result collapses when they are removed, the result WAS those
+    few days, not a strategy.
+    """
     idx = {c.cid: {d: i for i, d in enumerate(c.days)} for c in coins}
     all_days = sorted({d for c in coins for d in c.days})
     if len(all_days) < 2:
@@ -130,6 +138,8 @@ def run_band(coins: List[Coin], lo: float, hi: float, cost: float, long_only: bo
             if i0 is None or i1 is None or c.price[i0] <= 0:
                 continue
             ret = c.price[i1] / c.price[i0] - 1.0
+            if drop_extremes and abs(ret) > 0.5:
+                continue
             raw = c.signal[i0]                                   # decided at close of t0
             pos = max(raw, 0) if long_only else raw
 
@@ -182,11 +192,22 @@ def main(cost_bps: float, long_only: bool):
     print(hdr)
     print("-" * len(hdr))
 
+    fragile = []
     for label, lo, hi in BANDS:
         r = run_band(coins, lo, hi, cost, long_only)
         if not r or r["avg_eligible"] < 3:
             print(f"{label:<20} {'-':>6}   (too few coins qualify)")
             continue
+        rx = run_band(coins, lo, hi, cost, long_only, drop_extremes=True)
+
+        # A result that only exists because of a handful of >50% days is not a result.
+        if abs(r["A"]) > 1.0 and rx and abs(rx["A"]) < abs(r["A"]) * 0.25:
+            fragile.append(label.strip())
+            print(f"{label:<20} {r['avg_eligible']:>6.0f} "
+                  f"{'ARTIFACT - collapses to ' + format(rx['A'] * 100, '.1f') + '%':>44}"
+                  f"  discarded")
+            continue
+
         delta = r["B"] - r["A"]
         if delta > 0.05:
             v = "MA helps"
@@ -212,6 +233,11 @@ def main(cost_bps: float, long_only: bool):
           + ", ".join(f"{sym} {d * 100:.0f}%" for d, sym in worst))
     print("  Coins that fell out of the top-N ranking entirely are NOT in this sample, so every")
     print("  number above is optimistic.")
+    if fragile:
+        print()
+        print(f"  DISCARDED as artifacts: {', '.join(fragile)}. Their returns came from a few")
+        print("  single-day moves above 50% on coins too illiquid to rebalance into at those")
+        print("  prices, which an equal-weight daily rebalance compounds into fiction.")
     print("=" * 94)
 
 
