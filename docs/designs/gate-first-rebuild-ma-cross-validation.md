@@ -82,8 +82,13 @@ funding rate. All three fail in the profitable direction.
 
 **Do NOT** build a tenth directional controller, tune MA periods, or start funding arb.
 
-*Caveat: the dedicated funding-arb analysis agent failed (schema retry cap). That row is derived
-from probe data, not dedicated analysis — less firmly established than the others.*
+*Caveat RESOLVED 2026-08-31 — funding is now measured, not probed.* Realised funding over 21
+days across all 67 Hyperliquid perps with >$1M daily volume: **median +1.73% annualised, mean
++0.87%, and only 3 of 67 beat the 4.1% T-bill.** On $5,000 the median is $7.20/month gross,
+under half the risk-free rate, before the cost of both legs and the capital split across venues
+to hold a hedge. The live snapshot that made this look attractive — XMR at +58% annualised —
+averaged **+1.82%** over 21 days. It was a spike, like every other headline number in this
+project.
 
 ---
 
