@@ -1,0 +1,52 @@
+========================================================================================================
+DEFI YIELD SCREEN - real fee income only, emissions and IL excluded
+  17,315 pools -> 88 survive | capital $5,000 | T-bill hurdle $17/mo at 4.1%
+========================================================================================================
+project                  chain       symbol                 TVL $   base%    30d%  sigma    $/mo   excess
+---------------------------------------------------------------------------------------------------------
+maple                    Ethereum    USDC           2,696,008,238    5.03    4.88  0.086      21       +4
+jupiter-staked-sol       Solana      JUPSOL           531,068,571    5.37    5.69  0.058      22       +5
+usd-ai                   Arbitrum    SUSDAI           408,333,708    7.20    7.58  0.044      30      +13
+centrifuge-protocol      Ethereum    AUSD             389,599,247    5.05    5.30  0.105      21       +4
+onre                     Solana      ONYC             277,178,933   11.54   11.62  0.030      48      +31
+marinade-liquid-staking  Solana      MSOL             238,100,051    5.86    5.42  0.072      24       +7
+re                       Ethereum    REUSD            220,060,996    6.39    6.31  0.081      27      +10
+sky-lending              Ethereum    STUSDS           206,472,028    5.74    5.85  0.023      24       +7
+sanctum-infinity         Solana      INF              197,546,791    5.72    5.70  0.129      24       +7
+apyx-protocol            Ethereum    APXUSD           173,514,304   12.42   13.14  0.077      52      +35
+phantom-sol              Solana      PSOL             170,168,435    5.49    6.10  0.014      23       +6
+pareto-credit            Ethereum    USDC             168,494,337    8.02    8.04  0.007      33      +16
+hastra                   Solana      PRIME            148,557,851    5.64    5.96  0.038      24       +6
+fluid-lending            Ethereum    USDC             148,254,016    5.07    4.94  0.169      21       +4
+avant-avusd              Avalanche   SAVUSD           107,475,403    7.54    9.07  0.035      31      +14
+securitize-tokenized-aa  Ethereum    STAC             103,274,073    5.38    5.11  0.085      22       +5
+accountable              Monad       AUSD             102,687,262    6.55    6.84  0.033      27      +10
+helius-staked-sol        Solana      HSOL              94,822,756    5.07    5.55  0.047      21       +4
+tr-energy                Tron        TRX               93,297,005   11.70   11.34  0.057      49      +32
+saturn                   Ethereum    SUSDAT            80,385,268   14.78   18.29  1.391      62      +44
+plume-vaults             Plume Main  NOPAL             77,693,081    8.47   10.01  0.107      35      +18
+accountable              Monad       USDC              74,991,099   11.20   14.49  0.108      47      +30
+mainstreet               Ethereum    MSUSD             74,919,074    6.56    6.59  0.116      27      +10
+3jane-lending            Ethereum    USD3              67,493,326    6.94    6.84  0.108      29      +12
+midas-rwa                Ethereum    USDC              64,463,006    7.48    9.33  0.117      31      +14
+---------------------------------------------------------------------------------------------------------
+
+  median base APY 6.87%  ->  $29/month on $5,000
+  T-bill                    ->  $17/month, zero risk, zero effort
+  EXCESS FOR TAKING RISK    ->  $+12/month ($+138/year)
+
+  63/88 are stablecoin pools; 39/88 sit on Ethereum, where gas alone
+  can eat several months of that excess on a $5,000 position.
+
+  WHAT YOU ARE BEING PAID FOR - read before deciding, not after:
+    CREDIT   : a lender paying 8% on USDC has borrowers who can default. The spread
+               over T-bills is the premium for that, not an inefficiency.
+    CONTRACT : protocols get exploited every year. A Treasury bill cannot be hacked.
+    PEG      : USDC has broken its peg before (to $0.88 in March 2023).
+    EXIT     : some pools have lockups or withdrawal queues when everyone leaves at
+               once, which is exactly when you would want out.
+
+  The honest question is whether $+12/month justifies
+  exposing $5,000 of principal to those. That is a judgement about risk
+  appetite, and unlike every other idea tested here it needs no backtest to answer.
+========================================================================================================
