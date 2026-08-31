@@ -168,7 +168,7 @@ def summary():
     print("  backtests look brilliant.")
 
 
-def main(interval: float, once: bool):
+def main(interval: float, once: bool, snapshot_every: float):
     OUT.mkdir(parents=True, exist_ok=True)
 
     # Under launchd a slow run can still be going when the next hour fires. Two processes
@@ -191,12 +191,27 @@ def main(interval: float, once: bool):
     print(f"DEX UNIVERSE RECORDER - watchlist {len(wl):,} tokens, "
           f"{'single snapshot' if once else f'every {interval / 60:.0f} min'}", flush=True)
     while not stop["v"]:
+        # Discovery and snapshotting run at different rates on purpose. Discovery is three
+        # cheap calls and misses tokens if run rarely - the feeds only hold the latest 30, so
+        # anything that launches and dies between polls is never seen at all. Snapshotting is
+        # len(watchlist)/30 calls and is what generates the data volume. Polling discovery
+        # often and snapshotting hourly gets far better coverage of the launch stream at no
+        # extra storage cost.
         added = discover(wl)
         save_watchlist(wl)
-        st = snapshot(wl)
-        print(f"  [{datetime.now(timezone.utc):%Y-%m-%d %H:%M}] "
-              f"+{added} new | watchlist {len(wl):,} | "
-              f"{st['alive']:,} alive, {st['gone']:,} gone", flush=True)
+
+        stamp = OUT / "last_snapshot"
+        due = (not stamp.exists()
+               or time.time() - stamp.stat().st_mtime > snapshot_every)
+        if due:
+            st = snapshot(wl)
+            stamp.write_text(str(int(time.time())))
+            print(f"  [{datetime.now(timezone.utc):%Y-%m-%d %H:%M}] "
+                  f"+{added} new | watchlist {len(wl):,} | "
+                  f"{st['alive']:,} alive, {st['gone']:,} gone", flush=True)
+        else:
+            print(f"  [{datetime.now(timezone.utc):%Y-%m-%d %H:%M}] "
+                  f"+{added} new | watchlist {len(wl):,} | discovery only", flush=True)
         if once:
             try:
                 (OUT / "recorder.lock").unlink()
@@ -218,12 +233,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--interval", type=float, default=3600, help="seconds between snapshots")
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--snapshot-every", type=float, default=3300,
+                    help="seconds between FULL snapshots; discovery runs every invocation")
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()
     if a.summary:
         summary()
     else:
         try:
-            main(a.interval, a.once)
+            main(a.interval, a.once, a.snapshot_every)
         except KeyboardInterrupt:
             sys.exit(0)
