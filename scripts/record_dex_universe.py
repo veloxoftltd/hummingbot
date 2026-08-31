@@ -170,6 +170,16 @@ def summary():
 
 def main(interval: float, once: bool):
     OUT.mkdir(parents=True, exist_ok=True)
+
+    # Under launchd a slow run can still be going when the next hour fires. Two processes
+    # writing watchlist.json would corrupt the one file that cannot be regenerated.
+    lock = OUT / "recorder.lock"
+    if lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+        print(f"another run holds {lock} (age "
+              f"{time.time() - lock.stat().st_mtime:.0f}s); exiting")
+        return
+    lock.write_text(str(int(time.time())))
+
     wl = load_watchlist()
     stop = {"v": False}
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -188,11 +198,19 @@ def main(interval: float, once: bool):
               f"+{added} new | watchlist {len(wl):,} | "
               f"{st['alive']:,} alive, {st['gone']:,} gone", flush=True)
         if once:
+            try:
+                (OUT / "recorder.lock").unlink()
+            except FileNotFoundError:
+                pass
             break
         slept = 0.0
         while slept < interval and not stop["v"]:
             time.sleep(2)
             slept += 2
+    try:
+        (OUT / "recorder.lock").unlink()
+    except FileNotFoundError:
+        pass
     print("stopped")
 
 
