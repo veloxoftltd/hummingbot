@@ -46,6 +46,17 @@ SNAP = OUT / "snapshots"
 WATCHLIST = OUT / "watchlist.json"
 
 DISCOVERY = ("token-profiles/latest/v1", "token-boosts/latest/v1", "token-boosts/top/v1")
+
+# GeckoTerminal's global new-pool feed. DexScreener's three feeds surface tokens somebody PAID to
+# promote, which is a biased slice; this one is simply everything newly created, so it reaches the
+# launches nobody advertised. Those are exactly the ones that die quietly and that a
+# survivorship-free sample needs most.
+GT = "https://api.geckoterminal.com/api/v2"
+GT_PAGES = 5              # 20 pools per page
+GT_PACE = 2.5             # free tier is ~30 req/min, and the backfill shares that budget
+# GeckoTerminal and DexScreener disagree on a few network names; normalise so the same token
+# discovered by both sources does not become two watchlist entries.
+GT_CHAIN_ALIAS = {"eth": "ethereum", "polygon_pos": "polygon", "arbitrum": "arbitrum"}
 BATCH = 30                # DexScreener accepts up to 30 addresses per tokens/ call
 PACE = 0.35               # ~170 req/min, comfortably under the documented 300/min
 
@@ -71,23 +82,39 @@ def save_watchlist(wl: Dict[str, dict]):
     WATCHLIST.write_text(json.dumps(wl, indent=0))
 
 
-def discover(wl: Dict[str, dict]) -> int:
+def discover(wl: Dict[str, dict]) -> Dict[str, int]:
     """Add newly surfaced tokens. Existing entries are never removed - that is the whole design."""
-    added = 0
+    added = {"dexscreener": 0, "geckoterminal": 0}
     now = datetime.now(timezone.utc).isoformat()
+
+    def remember(chain: str, addr: str, src: str):
+        chain = GT_CHAIN_ALIAS.get(chain, chain)
+        key = f"{chain}:{addr}"
+        if key not in wl:
+            wl[key] = {"chain": chain, "address": addr, "first_seen": now, "src": src}
+            added[src] += 1
+
     for ep in DISCOVERY:
         rows = get(f"https://api.dexscreener.com/{ep}")
-        if not rows:
-            continue
-        for row in rows:
-            chain, addr = row.get("chainId"), row.get("tokenAddress")
-            if not chain or not addr:
-                continue
-            key = f"{chain}:{addr}"
-            if key not in wl:
-                wl[key] = {"chain": chain, "address": addr, "first_seen": now}
-                added += 1
+        if rows:
+            for row in rows:
+                if row.get("chainId") and row.get("tokenAddress"):
+                    remember(row["chainId"], row["tokenAddress"], "dexscreener")
         time.sleep(PACE)
+
+    for page in range(1, GT_PAGES + 1):
+        d = get(f"{GT}/networks/new_pools?page={page}")
+        rows = (d or {}).get("data") or []
+        if not rows:
+            break
+        for row in rows:
+            bt = ((row.get("relationships") or {}).get("base_token") or {}).get("data") or {}
+            tid = bt.get("id")            # "<network>_<tokenaddress>"
+            if tid and "_" in tid:
+                net, addr = tid.split("_", 1)
+                remember(net, addr, "geckoterminal")
+        time.sleep(GT_PACE)
+
     return added
 
 
@@ -207,7 +234,8 @@ def main(interval: float, once: bool, snapshot_every: float):
         # len(watchlist)/30 calls and is what generates the data volume. Polling discovery
         # often and snapshotting hourly gets far better coverage of the launch stream at no
         # extra storage cost.
-        added = discover(wl)
+        add = discover(wl)
+        added = add["dexscreener"] + add["geckoterminal"]
         save_watchlist(wl)
 
         stamp = OUT / "last_snapshot"
@@ -217,11 +245,13 @@ def main(interval: float, once: bool, snapshot_every: float):
             st = snapshot(wl)
             stamp.write_text(str(int(time.time())))
             print(f"  [{datetime.now(timezone.utc):%Y-%m-%d %H:%M}] "
-                  f"+{added} new | watchlist {len(wl):,} | "
+                  f"+{added} new (ds {add['dexscreener']}, gt {add['geckoterminal']}) | "
+                  f"watchlist {len(wl):,} | "
                   f"{st['alive']:,} alive, {st['gone']:,} gone", flush=True)
         else:
             print(f"  [{datetime.now(timezone.utc):%Y-%m-%d %H:%M}] "
-                  f"+{added} new | watchlist {len(wl):,} | discovery only", flush=True)
+                  f"+{added} new (ds {add['dexscreener']}, gt {add['geckoterminal']}) | "
+                  f"watchlist {len(wl):,} | discovery only", flush=True)
         if once:
             try:
                 (OUT / "recorder.lock").unlink()
