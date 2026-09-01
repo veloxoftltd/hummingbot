@@ -1,0 +1,23 @@
+====================================================================================================
+STATISTICAL ARBITRAGE - PRE-REGISTERED
+  coins 216 | select on first half, trade second half only
+  corr>=0.7  half-life 2.0-30.0d  entry |z|>=2.0  max hold 20d  cost 12 bps/leg/side
+====================================================================================================
+  303 daily bars | selection on bars 0-151, trading on 151-303
+
+  pairs passing selection on the FIRST half: 1337
+  out-of-sample trades: 7825 across 1337 pairs
+    mean net return/trade : +11.689%
+    median               : +10.103%
+    win rate             : 78.7%
+    t across PAIRS       : +29.17
+    pairs profitable OOS : 1115/1337
+
+  SHUFFLE CONTROL (random pairs, same rules): mean +9.728%/trade over 7249 trades
+  EXCESS over random pairing: +1.961 pp
+
+  VERDICT: ARTIFACT. Random pairs score essentially the same, so the result is a
+  property of the entry/exit mechanic, not of any relationship between the legs.
+  Entering at |z|>=2 against a rolling mean and exiting at z=0 books a gain as the
+  window slides; on spreads this volatile that looks like an edge and is not one.
+====================================================================================================

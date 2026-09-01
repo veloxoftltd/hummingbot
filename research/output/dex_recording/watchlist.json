@@ -5458,5 +5458,179 @@
 "address": "13ECoBH9AVS1psP1ZzJeeGWxYTAXW3KN3yU2KBkdpump",
 "first_seen": "2026-09-01T08:28:36.101633+00:00",
 "src": "geckoterminal"
+},
+"robinhood:0xF3cB74a44885D7Ac7df1454301EB421136a56c5d": {
+"chain": "robinhood",
+"address": "0xF3cB74a44885D7Ac7df1454301EB421136a56c5d",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"solana:GNB9MA4a3VmnJPNSEwU8awFyqpYDnY9A257axnCpug87": {
+"chain": "solana",
+"address": "GNB9MA4a3VmnJPNSEwU8awFyqpYDnY9A257axnCpug87",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"robinhood:0xda4c225519a6ac10c646955823178d1e695d8ba5": {
+"chain": "robinhood",
+"address": "0xda4c225519a6ac10c646955823178d1e695d8ba5",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"solana:74zs8u4goicYThHkd26SygmU11XTsCQFUSfqmxUpump": {
+"chain": "solana",
+"address": "74zs8u4goicYThHkd26SygmU11XTsCQFUSfqmxUpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"robinhood:0x6c45402008748a1195b82c73897fAE38885285c5": {
+"chain": "robinhood",
+"address": "0x6c45402008748a1195b82c73897fAE38885285c5",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"solana:DvP66AAAxpHqy3xCcbSBUuJFGU2XF4QVwiqsjuW1puMP": {
+"chain": "solana",
+"address": "DvP66AAAxpHqy3xCcbSBUuJFGU2XF4QVwiqsjuW1puMP",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"solana:9SYSR472VbfbmG1yXNxZZqHJtw4pBKzyAe2QcPTApump": {
+"chain": "solana",
+"address": "9SYSR472VbfbmG1yXNxZZqHJtw4pBKzyAe2QcPTApump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"solana:6kZabJFwDELM4gKWGtrGBnJ6839pycDrjyqAy9FLpump": {
+"chain": "solana",
+"address": "6kZabJFwDELM4gKWGtrGBnJ6839pycDrjyqAy9FLpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"robinhood:0xD6B1A7F2631Be6841C9FEBB41336E0F4C59aa0a8": {
+"chain": "robinhood",
+"address": "0xD6B1A7F2631Be6841C9FEBB41336E0F4C59aa0a8",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"robinhood:0x96765066f6a040a21EB027167D2315B707c82633": {
+"chain": "robinhood",
+"address": "0x96765066f6a040a21EB027167D2315B707c82633",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "dexscreener"
+},
+"solana:22uS9q78hAYnjMBccqxihSaNs9cJmMiR5HkSph4Gpump": {
+"chain": "solana",
+"address": "22uS9q78hAYnjMBccqxihSaNs9cJmMiR5HkSph4Gpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"bsc:0xfe189e97832da1573e4e4ff034f4ffc3a15c7777": {
+"chain": "bsc",
+"address": "0xfe189e97832da1573e4e4ff034f4ffc3a15c7777",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:GEhibTQTtDfZo1ePULKGpwCu6mE1r1v6difYfT4tpump": {
+"chain": "solana",
+"address": "GEhibTQTtDfZo1ePULKGpwCu6mE1r1v6difYfT4tpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"robinhood:0x14efc8f725236b8a7725e08d29550ee55c2af977": {
+"chain": "robinhood",
+"address": "0x14efc8f725236b8a7725e08d29550ee55c2af977",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"base:0x14623e710e0bb81a275cf501554ccd1c8d40eeb5": {
+"chain": "base",
+"address": "0x14623e710e0bb81a275cf501554ccd1c8d40eeb5",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"robinhood:0xd4c2e464b6632f71698fbe02d62af1919b57212f": {
+"chain": "robinhood",
+"address": "0xd4c2e464b6632f71698fbe02d62af1919b57212f",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:99pUaz8erhLFikxP3TD3p5SWBsz2s82vGwDNuHZQ7777": {
+"chain": "solana",
+"address": "99pUaz8erhLFikxP3TD3p5SWBsz2s82vGwDNuHZQ7777",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"robinhood:0x7a3dc63e2991a0939c4c42811815e53edafac5d3": {
+"chain": "robinhood",
+"address": "0x7a3dc63e2991a0939c4c42811815e53edafac5d3",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:Bbw8DkHsPuAjPWNuX5yZ4oDP11A83wVJ6oJo3uLkpump": {
+"chain": "solana",
+"address": "Bbw8DkHsPuAjPWNuX5yZ4oDP11A83wVJ6oJo3uLkpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:FPeXwqYoxgB5V8U9h8CzoGWJWThWAvjMdP3kG6jBpump": {
+"chain": "solana",
+"address": "FPeXwqYoxgB5V8U9h8CzoGWJWThWAvjMdP3kG6jBpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:AEFJYvpkgQ4iF5JrujN3f4rY9Bg2iStD3sqreDgXpump": {
+"chain": "solana",
+"address": "AEFJYvpkgQ4iF5JrujN3f4rY9Bg2iStD3sqreDgXpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:FvZy1NcEp77TiNcGZ323TEF5RAtDY5QqsXmQhkzupump": {
+"chain": "solana",
+"address": "FvZy1NcEp77TiNcGZ323TEF5RAtDY5QqsXmQhkzupump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:FcR1M5FQUW6nZjRgFcFjLJJG4APZB1FshkyqReBtpump": {
+"chain": "solana",
+"address": "FcR1M5FQUW6nZjRgFcFjLJJG4APZB1FshkyqReBtpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:76URLCaY1PJpqcXTNKf5U8FtF168khF3r1TWDXAxpump": {
+"chain": "solana",
+"address": "76URLCaY1PJpqcXTNKf5U8FtF168khF3r1TWDXAxpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"robinhood:0xe6435dfced713f31bd0f6c63396f37bc55416943": {
+"chain": "robinhood",
+"address": "0xe6435dfced713f31bd0f6c63396f37bc55416943",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"robinhood:0x3caf5c24a931707c0076dd9a93d1b0209a42f185": {
+"chain": "robinhood",
+"address": "0x3caf5c24a931707c0076dd9a93d1b0209a42f185",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:XMBkEmc29hkabZ3qKCTHr2tNcXgvqZdktHytyVLpump": {
+"chain": "solana",
+"address": "XMBkEmc29hkabZ3qKCTHr2tNcXgvqZdktHytyVLpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:CvmzLWEun5d9EQ9J6nPTbzhLe2khLrvLhnSmAuiFpump": {
+"chain": "solana",
+"address": "CvmzLWEun5d9EQ9J6nPTbzhLe2khLrvLhnSmAuiFpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
+},
+"solana:5rZHUi8pmPmcYqFtnVdbfn4DovSeuHiCaJjEo3uxpump": {
+"chain": "solana",
+"address": "5rZHUi8pmPmcYqFtnVdbfn4DovSeuHiCaJjEo3uxpump",
+"first_seen": "2026-09-01T08:49:15.204404+00:00",
+"src": "geckoterminal"
 }
 }
