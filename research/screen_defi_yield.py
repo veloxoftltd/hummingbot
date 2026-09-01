@@ -29,8 +29,8 @@ visible as the size of the risk.
 Gas matters at this size. A $50 Ethereum round trip on $5,000 is 1% - about four months of the
 excess yield - so the chain is reported alongside the rate.
 
-Run: python scripts/screen_defi_yield.py
-     python scripts/screen_defi_yield.py --capital 5000 --min-tvl 5000000
+Run: python research/screen_defi_yield.py
+     python research/screen_defi_yield.py --capital 5000 --min-tvl 5000000
 """
 import argparse
 import json

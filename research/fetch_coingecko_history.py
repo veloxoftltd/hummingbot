@@ -16,8 +16,8 @@ Free tier limits shape this: 365 days maximum, and roughly one request per sever
 429s. Every coin is cached to disk on arrival and the run is resumable, so an interrupted fetch
 costs nothing.
 
-Run: python scripts/fetch_coingecko_history.py            # top 250 by market cap
-     python scripts/fetch_coingecko_history.py -n 400
+Run: python research/fetch_coingecko_history.py            # top 250 by market cap
+     python research/fetch_coingecko_history.py -n 400
 """
 import argparse
 import json
@@ -28,7 +28,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CACHE = ROOT / "scripts" / "output" / "coingecko_cache"
+CACHE = ROOT / "research" / "output" / "coingecko_cache"
 API = "https://api.coingecko.com/api/v3"
 DAYS = 365
 PACE = 6.0          # seconds between calls; the free tier 429s well below this

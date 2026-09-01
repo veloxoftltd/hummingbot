@@ -13,13 +13,13 @@ available per day - because a 50 bps spread on a coin that trades $35k/day yield
 to measure anything, and a 3.1 bps spread on a busy coin yields plenty but little per fill.
 
 Storage is newline-delimited JSON, one file per coin per UTC hour, under
-  scripts/output/hl_recording/<coin>/<YYYYMMDD_HH>.jsonl
+  research/output/hl_recording/<coin>/<YYYYMMDD_HH>.jsonl
 Each line is a book snapshot ({"t","type":"book","bid","ask","bid_sz","ask_sz"}) or a trade
 ({"t","type":"trade","px","sz","side"}), where "t" is the exchange timestamp in ms and side "A"
 means the taker sold into the bid.
 
-Run: python scripts/record_hl_book.py                # 20 coins, runs until stopped
-     python scripts/record_hl_book.py --coins BOME,GAS,W --hours 48
+Run: python research/record_hl_book.py                # 20 coins, runs until stopped
+     python research/record_hl_book.py --coins BOME,GAS,W --hours 48
 """
 import argparse
 import asyncio
@@ -36,7 +36,7 @@ from typing import Dict, List, Optional
 import websockets
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "scripts" / "output" / "hl_recording"
+OUT_DIR = ROOT / "research" / "output" / "hl_recording"
 INFO_URL = "https://api.hyperliquid.xyz/info"
 WS_URL = "wss://api.hyperliquid.xyz/ws"
 

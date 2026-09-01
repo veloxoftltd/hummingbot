@@ -21,13 +21,13 @@ Discovery polls three DexScreener endpoints (latest profiles, latest boosts, top
 between them surface roughly 80 fresh tokens per poll across solana, robinhood, bsc, base and
 hyperevm. The watchlist is the accumulating union.
 
-Storage: scripts/output/dex_recording/
+Storage: research/output/dex_recording/
     watchlist.json          every (chain, address) ever seen, with first_seen
     snapshots/YYYYMMDD.jsonl one line per token per snapshot
 
-Run: python scripts/record_dex_universe.py                 # hourly, until stopped
-     python scripts/record_dex_universe.py --once          # single snapshot
-     python scripts/record_dex_universe.py --summary       # what has been collected so far
+Run: python research/record_dex_universe.py                 # hourly, until stopped
+     python research/record_dex_universe.py --once          # single snapshot
+     python research/record_dex_universe.py --summary       # what has been collected so far
 """
 import argparse
 import json
@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Dict
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "scripts" / "output" / "dex_recording"
+OUT = ROOT / "research" / "output" / "dex_recording"
 SNAP = OUT / "snapshots"
 WATCHLIST = OUT / "watchlist.json"
 
@@ -79,7 +79,9 @@ def load_watchlist() -> Dict[str, dict]:
 
 
 def save_watchlist(wl: Dict[str, dict]):
-    WATCHLIST.write_text(json.dumps(wl, indent=0))
+    # trailing newline keeps the repo's end-of-file-fixer hook from rewriting
+    # this file on every commit while the recorder is running
+    WATCHLIST.write_text(json.dumps(wl, indent=0) + "\n")
 
 
 def discover(wl: Dict[str, dict]) -> Dict[str, int]:

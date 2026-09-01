@@ -20,10 +20,10 @@ unfixable-from-here limitation, and it points the usual way: the survivors in th
 better than the true population. It is nonetheless enormously better than a universe assembled
 from what is alive today, which is what every launchpad backtest actually uses.
 
-Cache: scripts/output/dex_history/<chain>__<address>.json  (resumable; re-runs cost nothing)
+Cache: research/output/dex_history/<chain>__<address>.json  (resumable; re-runs cost nothing)
 
-Run: python scripts/backfill_dex_history.py
-     python scripts/backfill_dex_history.py --timeframe day --limit 500
+Run: python research/backfill_dex_history.py
+     python research/backfill_dex_history.py --timeframe day --limit 500
 """
 import argparse
 import json
@@ -34,8 +34,8 @@ from pathlib import Path
 from typing import Optional
 
 ROOT = Path(__file__).resolve().parent.parent
-REC = ROOT / "scripts" / "output" / "dex_recording"
-CACHE = ROOT / "scripts" / "output" / "dex_history"
+REC = ROOT / "research" / "output" / "dex_recording"
+CACHE = ROOT / "research" / "output" / "dex_history"
 GT = "https://api.geckoterminal.com/api/v2"
 PACE = 2.2                 # free tier is ~30 req/min; two calls per token
 

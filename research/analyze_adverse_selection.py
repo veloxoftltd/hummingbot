@@ -39,8 +39,8 @@ WHAT THIS CANNOT TELL YOU
     It also says nothing about fill rate at a real queue position, inventory exit on illiquid
     coins, the volume-linked request cap, or how competitors respond to a new quoter.
 
-Run: python scripts/analyze_adverse_selection.py
-     python scripts/analyze_adverse_selection.py --coin BOME
+Run: python research/analyze_adverse_selection.py
+     python research/analyze_adverse_selection.py --coin BOME
 """
 import argparse
 import json
@@ -52,7 +52,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
-REC_DIR = ROOT / "scripts" / "output" / "hl_recording"
+REC_DIR = ROOT / "research" / "output" / "hl_recording"
 
 MAKER_FEE_BPS = 1.5
 HORIZONS = (1, 5, 10, 30, 60)          # seconds

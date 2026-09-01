@@ -28,8 +28,8 @@ THE ARMS
     B  FILTERED  plus the momentum filter under test
 The comparison that matters is B - A. If a filter cannot beat the gate it is decoration.
 
-Run: python scripts/analyze_dex_universe.py
-     python scripts/analyze_dex_universe.py --cost-bps 500
+Run: python research/analyze_dex_universe.py
+     python research/analyze_dex_universe.py --cost-bps 500
 """
 import argparse
 import json
@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
-CACHE = ROOT / "scripts" / "output" / "dex_history"
+CACHE = ROOT / "research" / "output" / "dex_history"
 
 # ----------------------------------------------------------------- PRE-REGISTERED CONSTANTS
 AGE_BANDS_H = [(0, 6), (6, 24), (24, 72), (72, 168)]     # hours since pool creation, at entry

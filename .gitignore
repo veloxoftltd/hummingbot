@@ -105,8 +105,12 @@ coverage.xml
 .ua/intermediate/
 
 # Raw book/trade recordings - hundreds of MB, regenerable by scripts/record_hl_book.py
-scripts/output/hl_recording/
+research/output/hl_recording/
 
 # DEX universe snapshots - grows to hundreds of MB, regenerable going forward only
-scripts/output/dex_recording/snapshots/
-scripts/output/dex_history/
+research/output/dex_recording/snapshots/
+research/output/dex_history/
+research/output/dex_recording/last_snapshot
+research/output/dex_recording/recorder.lock
+research/output/dex_recording/launchd.log
+research/output/dex_recording/launchd.err

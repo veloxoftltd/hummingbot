@@ -30,8 +30,8 @@ dead tokens, which is why this is possible at all, but the ranking is still take
 present. Results are therefore optimistic, and the report quantifies by how much using the
 drawdown distribution of the coins that ARE present.
 
-Run: python scripts/backtest_mcap_filtered_macross.py
-     python scripts/backtest_mcap_filtered_macross.py --cost-bps 0
+Run: python research/backtest_mcap_filtered_macross.py
+     python research/backtest_mcap_filtered_macross.py --cost-bps 0
 """
 import argparse
 import json
@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
-CACHE = ROOT / "scripts" / "output" / "coingecko_cache"
+CACHE = ROOT / "research" / "output" / "coingecko_cache"
 
 SHORT, LONG = 50, 100          # ChartArt defaults
 BANDS = [

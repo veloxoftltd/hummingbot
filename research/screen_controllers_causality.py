@@ -13,8 +13,8 @@ Each controller gets three checks:
   3. causality gate - backtest one pair, then run forward_return_decay over the resulting
                      features. Reports LEAK_SUSPECTED / NO_EDGE / PASS / INSUFFICIENT_DATA.
 
-Run: python scripts/screen_controllers_causality.py
-     python scripts/screen_controllers_causality.py --pair ETH-USDT --days 141
+Run: python research/screen_controllers_causality.py
+     python research/screen_controllers_causality.py --pair ETH-USDT --days 141
 """
 import argparse
 import asyncio

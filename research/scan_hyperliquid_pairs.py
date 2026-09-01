@@ -21,8 +21,8 @@ Hyperliquid is in BacktestingDataProvider.EXCLUDED_CONNECTORS, so Binance USDT p
 the data proxy, matching each Hyperliquid contract by base asset (Hyperliquid's 'k' prefix means
 the 1000x contract, e.g. kPEPE -> 1000PEPE).
 
-Run: python scripts/scan_hyperliquid_pairs.py
-     python scripts/scan_hyperliquid_pairs.py --days 280 --limit 40
+Run: python research/scan_hyperliquid_pairs.py
+     python research/scan_hyperliquid_pairs.py --days 280 --limit 40
 """
 import argparse
 import asyncio
